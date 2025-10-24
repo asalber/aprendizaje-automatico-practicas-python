@@ -1,0 +1,598 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  spanish,
+  a4paper,
+]{scrreport}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+\ifLuaTeX
+\usepackage[bidi=basic]{babel}
+\else
+\usepackage[bidi=default]{babel}
+\fi
+% get rid of language-specific shorthands (see #6817):
+\let\LanguageShortHands\languageshorthands
+\def\languageshorthands#1{}
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+%\newfontfamily\Ubuntu[Mapping=tex-text]{Ubuntu}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta,arrows}
+\usetikzlibrary{angles,quotes}
+\pgfplotsset{grid style={dashed,mygray}}
+% Colors
+\definecolor{myblue}{rgb}{0.067,0.529,0.871}
+\definecolor{mypurple}{rgb}{0.859,0.071,0.525}
+\definecolor{myred}{rgb}{1.0, 0.13, 0.32}
+\definecolor{mygreen}{rgb}{0.01, 0.75, 0.24}
+\definecolor{myblack}{gray}{0.1}
+\definecolor{mygray}{gray}{0.8}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\Ext}{Ext}
+\DeclareMathOperator{\Fr}{Fr}
+\DeclareMathOperator{\Adh}{Adh}
+\DeclareMathOperator{\Ac}{Ac}
+\DeclareMathOperator{\sen}{sen}
+\makeatletter
+\@ifpackageloaded{bookmark}{}{\usepackage{bookmark}}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Tabla de contenidos}
+\else
+  \newcommand\contentsname{Tabla de contenidos}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{Listado de Figuras}
+\else
+  \newcommand\listfigurename{Listado de Figuras}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{Listado de Tablas}
+\else
+  \newcommand\listtablename{Listado de Tablas}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figura}
+\else
+  \newcommand\figurename{Figura}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Tabla}
+\else
+  \newcommand\tablename{Tabla}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listado}
+\newcommand*\listoflistings{\listof{codelisting}{Listado de Listados}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Prácticas de Aprendizaje Automático con Python},
+  pdfauthor={Alfredo Sánchez Alberca},
+  pdflang={es},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Prácticas de Aprendizaje Automático con Python}
+\author{Alfredo Sánchez Alberca}
+\date{2024-01-06}
+\begin{document}
+\begin{titlepage}
+
+%\AddToShipoutPicture*{\put(0,0){\includegraphics[scale=0.8]{img/background2}}} % Imagen de fondo, requiere el paquete eso-pic.
+\begin{center}
+\vspace*{5cm}
+
+\Huge
+{\textbf{\textsf{Prácticas de Aprendizaje Automático con Python}}}
+
+\vspace{0.5cm}
+\LARGE
+{\textbf{\textsf{}}}
+
+\vspace{1.5cm}
+
+\includegraphics[width=0.4\textwidth]{img/logos/sticker.png}
+\end{center}
+
+\vfill
+
+\begin{flushleft}
+\begin{tabular}{ll}
+\includegraphics[width=0.1\textwidth]{img/logos/aprendeconalf.png} & \parbox[b]{5cm}{\Large\textsf{Alfredo
+Sánchez
+Alberca}\\ \textsf{asalber@ceu.es} \\ \textsf{https://aprendeconalf.es}}
+\end{tabular}
+\end{flushleft}
+\end{titlepage}
+\renewcommand*\contentsname{Tabla de contenidos}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+
+\bookmarksetup{startatroot}
+
+\chapter*{Prefacio}\label{prefacio}
+\addcontentsline{toc}{chapter}{Prefacio}
+
+\markboth{Prefacio}{Prefacio}
+
+¡Bienvenido a Prácticas de Aprendizaje Automático con Python!
+
+Este sitio presenta una recopilación de prácticas de Aprendizaje
+Automático (Machine Learning) con el lenguaje de programación
+\href{https://www.python.org/}{Python}.
+
+No es un sitio para aprender a programar con Python, ya que solo enseña
+el uso del lenguaje y de algunos de sus paquetes para implementar los
+algoritmos más comunes de Aprendizaje Automático. Además, para poder
+realizar estas prácticas, es necesario tener un mínimo conocimiento de
+los tipos de datos y las funciones básicas de Python, así como de los
+paquetes \href{https://pandas.pydata.org/}{\texttt{pandas}}, para el
+preprocesamiento de datos, \href{https://numpy.org/}{\texttt{numpy}},
+para el cálculo numérico y
+\href{https://matplotlib.org/}{\texttt{matplotlib}}, para la
+visualización de datos. Para quienes estén interesados en aprender a
+programar en este lenguaje y conocer estos paquetes, os recomiendo leer
+este \href{https://aprendeconalf.es/docencia/python/manual/}{manual de
+Python}.
+
+\section*{Licencia}\label{licencia}
+\addcontentsline{toc}{section}{Licencia}
+
+\markright{Licencia}
+
+Esta obra está bajo una licencia Atribución/Reconocimiento -- No
+comercial -- CompartirIgual 4.0 Internacional de Creative Commons. Para
+ver una copia de esta licencia, visite
+(https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+Con esta licencia eres libre de:
+
+\begin{itemize}
+\tightlist
+\item
+  Copiar, distribuir y mostrar este material en cualquier medio.
+\item
+  Realizar modificaciones de este material.
+\end{itemize}
+
+Bajo las siguientes condiciones:
+
+\begin{itemize}
+\item
+  \textbf{Atribución} Usted debe dar crédito de manera adecuada ,
+  brindar un enlace a la licencia, e indicar si se han realizado cambios
+  . Puede hacerlo en cualquier forma razonable, pero no de forma tal que
+  sugiera que usted o su uso tienen el apoyo de la licenciante.
+\item
+  \textbf{No comercial} Usted no puede hacer uso del material con
+  propósitos comerciales.
+\item
+  \textbf{Compartir Igual} Si altera o transforma esta obra, o genera
+  una obra derivada, sólo puede distribuir la obra generada bajo una
+  licencia idéntica a ésta.
+\end{itemize}
+
+Al reutilizar o distribuir la obra, tiene que dejar bien claro los
+términos de la licencia de esta obra.
+
+Estas condiciones pueden no aplicarse si se obtiene el permiso del
+titular de los derechos de autor.
+
+Nada en esta licencia menoscaba o restringe los derechos morales del
+autor.
+
+© 2025 por Alfredo Sánchez Alberca trabajo licenciado bajo CC BY-NC-SA
+4.0
+
+\bookmarksetup{startatroot}
+
+\chapter{Introducción a Python}\label{introducciuxf3n-a-python}
+
+La gran potencia de cómputo alcanzada por los ordenadores ha convertido
+a los mismos en poderosas herramientas al servicio de todas aquellas
+disciplinas que, como la Estadística, requieren manejar un gran volumen
+de datos. Actualmente, prácticamente nadie se plantea hacer un estudio
+estadístico serio sin la ayuda de un buen programa de análisis de datos.
+
+\textbf{Python} es un potente lenguaje de programación que incluye
+multitud de funciones para la visualización y el análisis de datos. Fue
+creado por Guido van Rossum en 1990 aunque actualmente es desarrollado y
+mantenido por la \href{https://www.python.org/psf/}{Python Software
+Foundation}.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.25\linewidth,height=\textheight,keepaspectratio]{img/logos/logo-python.png}
+
+}
+
+\caption{Logotipo de Python}
+
+\end{figure}%
+
+Las ventajas de Python frente a otros programas habituales de análisis
+de datos, como pueden ser SPSS, SAS o Matlab, son múltiples:
+
+\begin{itemize}
+\tightlist
+\item
+  Es software libre de código abierto (certificado por la OSI). Eso
+  quiere decir que, además de ser gratuito, podemos modificar libremente
+  el su código.. Puede descargarse desde la web
+  \url{http://www.python.org/}.
+\item
+  Es multiplataforma. Existen versiones para Windows, Mac, Linux y otras
+  plataformas.
+\item
+  Está avalado por la \href{https://www.python.org/psf/}{Python Software
+  Foundation} y por una enorme comunidad de científicos y
+  desarrolladores distribuida por todo el mundo que lo utiliza como
+  estándar para el análisis de datos.
+\item
+  Es interpretable y compilable.
+\item
+  Es un lenguaje maduro.
+\item
+  Cuenta con multitud de paquetes para todo tipo de análisis
+  estadísticos y representaciones gráficas, desde los más habituales,
+  hasta los más novedosos y sofisticados que no incluyen otros
+  programas. Los paquetes están organizados y documentados en el
+  repositorio oficial \href{https://pypi.org/}{Python Package Index
+  (PyPI)} desde donde pueden descargarse libremente.
+\item
+  Existen multitud de libros, manuales y tutoriales libres que permiten
+  su aprendizaje e ilustran el análisis estadístico de datos en
+  distintas disciplinas científicas como las Matemáticas, la Física, la
+  Biología, la Psicología, la Medicina, etc.
+\end{itemize}
+
+Por otro lado, Python se ha convertido en el lenguaje más utilizado en
+\textbf{Ciencia de Datos} (Data Science) y en \textbf{Inteligencia
+Artificial} (IA), sobre todo en \textbf{Aprendizaje Automático} (Machine
+Learning), por lo que su conocimiento abre un amplio abanico de
+posibilidades profesionales.
+
+\section{Instalación de Python}\label{instalaciuxf3n-de-python}
+
+Python puede descargarse desde el \href{https://www.python.org/}{sitio
+web oficial de Python} o desde el repositorio principal de paquetes de
+Python \href{https://pypi.org/}{PyPI}. Basta con descargar el archivo de
+instalación correspondiente al sistema operativo de nuestro ordenador y
+realizar la instalación como cualquier otro programa.
+
+El intérprete de Python se arranca desde la terminal, aunque en Windows
+incorpora su propia aplicación, pero es muy básica. En general, para
+trabajos serios, conviene utilizar un entorno de desarrollo para Python.
+
+\section{Entornos de desarrollo}\label{entornos-de-desarrollo}
+
+Por defecto el entorno de trabajo de Python es en línea de comandos, lo
+que significa que los cálculos y los análisis se realizan mediante
+comandos o instrucciones que el usuario teclea en una ventana de texto.
+No obstante, existen distintas interfaces gráficas de usuario que
+facilitan su uso, sobre todo para usuarios noveles. Algunas de ellas,
+como las que se enumeran a continuación, son completos entornos de
+desarrollo que facilitan la gestión de cualquier proyecto:
+
+\begin{itemize}
+\item
+  \href{https://jupyter.org/}{Jupyter Lab}. Es un entorno de desarrollo
+  interactivo que permite la creación de documentos que contienen
+  código, texto, gráficos. Está muy extendido entre los científicos de
+  datos y los investigadores en general, ya que permite combinar código,
+  resultados y documentación en un mismo documento. Es el entorno que
+  utilizan algunos servicios en la nube como
+  \href{https://colab.research.google.com/}{Google Colab} o
+  \href{https://www.kaggle.com/}{Kaggle}.
+
+  \begin{figure}[H]
+
+  {\centering \includegraphics[width=8.33333in,height=\textheight,keepaspectratio]{img/introduccion/jupyter-python.png}
+
+  }
+
+  \caption{Entorno de desarrollo Jupyter Lab}
+
+  \end{figure}%
+\item
+  \href{https://code.visualstudio.com/}{Visual Studio Code}. Es un
+  entorno de desarrollo de propósito general ampliamente extendido y uno
+  de los más utilizados para el desarrollo en Python. Incluye multitud
+  de extensiones para facilitar la escritura, depuración y ejecución de
+  código Python, así como para la gestión de proyectos.
+
+  \begin{figure}[H]
+
+  {\centering \includegraphics[width=8.33333in,height=\textheight,keepaspectratio]{img/introduccion/vscode-python.png}
+
+  }
+
+  \caption{Entorno de desarrollo Visual Studio Code}
+
+  \end{figure}%
+\item
+  \href{https://www.jetbrains.com/pycharm/}{PyCharm}. Es uno de los
+  entornos de desarrollo más completos y potentes para Python. Incluye
+  multitud de herramientas para facilitar la escritura, depuración y
+  ejecución de código Python, así como para la gestión de proyectos.
+
+  \begin{figure}[H]
+
+  {\centering \includegraphics[width=8.33333in,height=\textheight,keepaspectratio]{img/introduccion/pycharm.png}
+
+  }
+
+  \caption{Entorno de desarrollo PyCharm}
+
+  \end{figure}%
+\item
+  \href{https://www.rstudio.com/}{RStudio}. Es el entorno de desarrollo
+  más extendido entre los usuarios de R, pero también permite el
+  desarrollo en otros lenguajes como Python.
+
+  \begin{figure}[H]
+
+  {\centering \includegraphics[width=8.33333in,height=\textheight,keepaspectratio]{img/introduccion/rstudio-python.jpg}
+
+  }
+
+  \caption{Entorno de desarrollo RStudio}
+
+  \end{figure}%
+\end{itemize}
+
+\section{Gestión de paquetes}\label{gestiuxf3n-de-paquetes}
+
+Python es un lenguaje de programación modular, lo que significa que su
+funcionalidad se extiende mediante paquetes o módulos. Los módulos son
+colecciones de funciones, datos y documentación sobre el uso de esas
+funciones o conjuntos de datos.
+
+El repositorio de paquetes más importante es
+\href{https://pypi.org/}{Python Package Index (PyPI)}, pero también está
+bastante extendido el uso de otros repositorios como
+\href{https://www.anaconda.com/}{Anaconda} o
+\href{https://conda-forge.org/}{Conda-Forge}.
+
+\subsection{Gestión de paquetes desde
+PyPI}\label{gestiuxf3n-de-paquetes-desde-pypi}
+
+Para instalar un paquete del repositorio PyPI se utiliza el gestor de
+paquetes \texttt{pip}, que viene incluido en las instalaciones recientes
+de Python. Por ejemplo, para instalar el paquete \texttt{matplotlib} que
+es uno de los paquetes más utilizados para realizar gráficos en Python,
+basta con ejecutar el siguiente comando en la terminal:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{pip}\NormalTok{ install matplotlib}
+\end{Highlighting}
+\end{Shaded}
+
+Para actualizar un paquete ya instalado, se utiliza el siguiente
+comando:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{pip}\NormalTok{ install }\AttributeTok{{-}{-}upgrade}\NormalTok{ matplotlib}
+\end{Highlighting}
+\end{Shaded}
+
+Y para eliminar un paquete instalado, se utiliza el siguiente comando:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{pip}\NormalTok{ uninstall matplotlib}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Gestión de paquetes desde
+Conda-Forge}\label{gestiuxf3n-de-paquetes-desde-conda-forge}
+
+Para instalar un paquete del repositorio Conda-Forge se utiliza el
+gestor de paquetes \texttt{conda}, que no viene incluido en la
+instalación estándar de Python, pero puede instalarse fácilmente
+mediante la instalación de \href{https://www.anaconda.com/}{Anaconda} o
+\href{https://docs.conda.io/en/latest/miniconda.html}{Miniconda}.
+Recomendamos especialmente Miniconda, ya que es una instalación ligera
+que permite instalar únicamente los paquetes que se necesitan.
+
+Por ejemplo, para instalar el paquete \texttt{seaborn} que es otro de
+los paquetes más utilizados para realizar gráficos en Python, basta con
+ejecutar el siguiente comando en la terminal:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{conda}\NormalTok{ install }\AttributeTok{{-}c}\NormalTok{ conda{-}forge seaborn}
+\end{Highlighting}
+\end{Shaded}
+
+Para actualizar un paquete ya instalado, se utiliza el siguiente
+comando:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{conda}\NormalTok{ update seaborn}
+\end{Highlighting}
+\end{Shaded}
+
+Y para eliminar un paquete instalado, se utiliza el siguiente comando:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{conda}\NormalTok{ remove seaborn}
+\end{Highlighting}
+\end{Shaded}
+
+
+
+
+
+\end{document}

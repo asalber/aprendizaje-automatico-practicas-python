@@ -1,0 +1,52 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Prácticas de Aprendizaje Automático con Python",
+    "section": "",
+    "text": "Prefacio\n¡Bienvenido a Prácticas de Aprendizaje Automático con Python!\nEste sitio presenta una recopilación de prácticas de Aprendizaje Automático (Machine Learning) con el lenguaje de programación Python.\nNo es un sitio para aprender a programar con Python, ya que solo enseña el uso del lenguaje y de algunos de sus paquetes para implementar los algoritmos más comunes de Aprendizaje Automático. Además, para poder realizar estas prácticas, es necesario tener un mínimo conocimiento de los tipos de datos y las funciones básicas de Python, así como de los paquetes pandas, para el preprocesamiento de datos, numpy, para el cálculo numérico y matplotlib, para la visualización de datos. Para quienes estén interesados en aprender a programar en este lenguaje y conocer estos paquetes, os recomiendo leer este manual de Python.",
+    "crumbs": [
+      "Prefacio"
+    ]
+  },
+  {
+    "objectID": "index.html#licencia",
+    "href": "index.html#licencia",
+    "title": "Prácticas de Aprendizaje Automático con Python",
+    "section": "Licencia",
+    "text": "Licencia\nEsta obra está bajo una licencia Atribución/Reconocimiento – No comercial – CompartirIgual 4.0 Internacional de Creative Commons. Para ver una copia de esta licencia, visite (https://creativecommons.org/licenses/by-nc-sa/4.0/)\nCon esta licencia eres libre de:\n\nCopiar, distribuir y mostrar este material en cualquier medio.\nRealizar modificaciones de este material.\n\nBajo las siguientes condiciones:\n\nAtribución Usted debe dar crédito de manera adecuada , brindar un enlace a la licencia, e indicar si se han realizado cambios . Puede hacerlo en cualquier forma razonable, pero no de forma tal que sugiera que usted o su uso tienen el apoyo de la licenciante.\nNo comercial Usted no puede hacer uso del material con propósitos comerciales.\nCompartir Igual Si altera o transforma esta obra, o genera una obra derivada, sólo puede distribuir la obra generada bajo una licencia idéntica a ésta.\n\nAl reutilizar o distribuir la obra, tiene que dejar bien claro los términos de la licencia de esta obra.\nEstas condiciones pueden no aplicarse si se obtiene el permiso del titular de los derechos de autor.\nNada en esta licencia menoscaba o restringe los derechos morales del autor.\n© 2025 por Alfredo Sánchez Alberca trabajo licenciado bajo CC BY-NC-SA 4.0",
+    "crumbs": [
+      "Prefacio"
+    ]
+  },
+  {
+    "objectID": "01-introduccion.html",
+    "href": "01-introduccion.html",
+    "title": "1  Introducción a Python",
+    "section": "",
+    "text": "1.1 Instalación de Python\nLa gran potencia de cómputo alcanzada por los ordenadores ha convertido a los mismos en poderosas herramientas al servicio de todas aquellas disciplinas que, como la Estadística, requieren manejar un gran volumen de datos. Actualmente, prácticamente nadie se plantea hacer un estudio estadístico serio sin la ayuda de un buen programa de análisis de datos.\nPython es un potente lenguaje de programación que incluye multitud de funciones para la visualización y el análisis de datos. Fue creado por Guido van Rossum en 1990 aunque actualmente es desarrollado y mantenido por la Python Software Foundation.\nLas ventajas de Python frente a otros programas habituales de análisis de datos, como pueden ser SPSS, SAS o Matlab, son múltiples:\nPor otro lado, Python se ha convertido en el lenguaje más utilizado en Ciencia de Datos (Data Science) y en Inteligencia Artificial (IA), sobre todo en Aprendizaje Automático (Machine Learning), por lo que su conocimiento abre un amplio abanico de posibilidades profesionales.\nPython puede descargarse desde el sitio web oficial de Python o desde el repositorio principal de paquetes de Python PyPI. Basta con descargar el archivo de instalación correspondiente al sistema operativo de nuestro ordenador y realizar la instalación como cualquier otro programa.\nEl intérprete de Python se arranca desde la terminal, aunque en Windows incorpora su propia aplicación, pero es muy básica. En general, para trabajos serios, conviene utilizar un entorno de desarrollo para Python.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción a Python</span>"
+    ]
+  },
+  {
+    "objectID": "01-introduccion.html#entornos-de-desarrollo",
+    "href": "01-introduccion.html#entornos-de-desarrollo",
+    "title": "1  Introducción a Python",
+    "section": "1.2 Entornos de desarrollo",
+    "text": "1.2 Entornos de desarrollo\nPor defecto el entorno de trabajo de Python es en línea de comandos, lo que significa que los cálculos y los análisis se realizan mediante comandos o instrucciones que el usuario teclea en una ventana de texto. No obstante, existen distintas interfaces gráficas de usuario que facilitan su uso, sobre todo para usuarios noveles. Algunas de ellas, como las que se enumeran a continuación, son completos entornos de desarrollo que facilitan la gestión de cualquier proyecto:\n\nJupyter Lab. Es un entorno de desarrollo interactivo que permite la creación de documentos que contienen código, texto, gráficos. Está muy extendido entre los científicos de datos y los investigadores en general, ya que permite combinar código, resultados y documentación en un mismo documento. Es el entorno que utilizan algunos servicios en la nube como Google Colab o Kaggle.\n\n\n\nEntorno de desarrollo Jupyter Lab\n\n\nVisual Studio Code. Es un entorno de desarrollo de propósito general ampliamente extendido y uno de los más utilizados para el desarrollo en Python. Incluye multitud de extensiones para facilitar la escritura, depuración y ejecución de código Python, así como para la gestión de proyectos.\n\n\n\nEntorno de desarrollo Visual Studio Code\n\n\nPyCharm. Es uno de los entornos de desarrollo más completos y potentes para Python. Incluye multitud de herramientas para facilitar la escritura, depuración y ejecución de código Python, así como para la gestión de proyectos.\n\n\n\nEntorno de desarrollo PyCharm\n\n\nRStudio. Es el entorno de desarrollo más extendido entre los usuarios de R, pero también permite el desarrollo en otros lenguajes como Python.\n\n\n\nEntorno de desarrollo RStudio",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción a Python</span>"
+    ]
+  },
+  {
+    "objectID": "01-introduccion.html#gestión-de-paquetes",
+    "href": "01-introduccion.html#gestión-de-paquetes",
+    "title": "1  Introducción a Python",
+    "section": "1.3 Gestión de paquetes",
+    "text": "1.3 Gestión de paquetes\nPython es un lenguaje de programación modular, lo que significa que su funcionalidad se extiende mediante paquetes o módulos. Los módulos son colecciones de funciones, datos y documentación sobre el uso de esas funciones o conjuntos de datos.\nEl repositorio de paquetes más importante es Python Package Index (PyPI), pero también está bastante extendido el uso de otros repositorios como Anaconda o Conda-Forge.\n\n1.3.1 Gestión de paquetes desde PyPI\nPara instalar un paquete del repositorio PyPI se utiliza el gestor de paquetes pip, que viene incluido en las instalaciones recientes de Python. Por ejemplo, para instalar el paquete matplotlib que es uno de los paquetes más utilizados para realizar gráficos en Python, basta con ejecutar el siguiente comando en la terminal:\npip install matplotlib\nPara actualizar un paquete ya instalado, se utiliza el siguiente comando:\npip install --upgrade matplotlib\nY para eliminar un paquete instalado, se utiliza el siguiente comando:\npip uninstall matplotlib\n\n\n1.3.2 Gestión de paquetes desde Conda-Forge\nPara instalar un paquete del repositorio Conda-Forge se utiliza el gestor de paquetes conda, que no viene incluido en la instalación estándar de Python, pero puede instalarse fácilmente mediante la instalación de Anaconda o Miniconda. Recomendamos especialmente Miniconda, ya que es una instalación ligera que permite instalar únicamente los paquetes que se necesitan.\nPor ejemplo, para instalar el paquete seaborn que es otro de los paquetes más utilizados para realizar gráficos en Python, basta con ejecutar el siguiente comando en la terminal:\nconda install -c conda-forge seaborn\nPara actualizar un paquete ya instalado, se utiliza el siguiente comando:\nconda update seaborn\nY para eliminar un paquete instalado, se utiliza el siguiente comando:\nconda remove seaborn",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introducción a Python</span>"
+    ]
+  }
+]

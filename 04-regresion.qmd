@@ -1,0 +1,810 @@
+---
+title: Regresión
+lang: es
+---
+
+El aprendizaje supervisado abarca técnicas para clasificar o predecir una variable respuesta a partir de un conjunto de variables predictivas.
+Los modelos de aprendizaje basados en regresión son modelos bastante simples que pueden utilizarse para predecir variables cuantitativas (regresión lineal o no lineal) o cualitativas (regresión logística). Esta práctica contiene ejercicios que muestran como construir modelos de aprendizaje de regresión lineal, no lineal y regresión logística con R y el paquete `tidymodels`.
+
+## Ejercicios Resueltos
+
+Para la realización de esta práctica se requieren los siguientes paquetes:
+
+```r
+library(tidyverse) 
+# Incluye los siguientes paquetes:
+# - readr: para la lectura de ficheros csv. 
+# - dplyr: para el preprocesamiento y manipulación de datos.
+# - ggplot2: para la visualización de datos.
+library(tidymodels)
+# Incluye los siguientes paquetes:
+# - recipes: para la preparación de los datos. 
+# - parsnip: para la creación de modelos.
+# - workflows: para la creación de flujos de trabajo.
+# - rsample: para la creación de particiones de los datos.
+# - yardstick: para la evaluación de modelos.
+# - tune: para la optimización de hiperparámetros.
+library(skimr) # para el análisis exploratorio de datos.
+library(GGally) # para la visualización de matrices de correlación.
+library(plotly) # para la visualización interactiva de gráficos.
+library(knitr) # para el formateo de tablas.
+```
+
+:::{#exr-regresion-medidas-fisicas}
+El conjunto de datos [medidas-fisicas.csv](datos/medidas-fisicas.csv) contiene un conjunto de datos con la edad, sexo, estatura (cm), peso (kg) y el deporte que hacen una muestra de personas (días a la semana).
+
+a.  Cargar los datos del archivo [`medidas-fisicas.csv`](https://aprendeconalf.es/aprendizaje-automatico-practicas-r/datos/medidas-fisicas.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(tidyverse)
+    # Cargamos los datos del fichero CSV en un data frame.
+    df <- read.csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-r/datos/medidas-fisicas.csv", stringsAsFactors = TRUE)
+    # Mostramos un resumen de los datos.
+    glimpse(df)
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(skimr)
+    # Realizamos un análisis exploratorio de los datos.
+    skim(df) 
+    ```
+    :::
+
+a.  Preprocesar el conjunto de datos filtrando las personas mayores de edad y eliminando las filas con con datos perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Filtramos las personas mayores de edad.
+    df <- df  |> filter(Edad >= 18)  |> 
+        # Eliminamos las filas con datos perdidos.
+        drop_na()
+    ```
+    :::
+
+a.  Dibujar un diagrama de relación entre todos los pares de variables del conjunto de datos diferenciando por el sexo de las personas.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Se puede utilizar la función `ggpairs` del paquete `GGally` para dibujar un diagrama de relación entre todos los pares de variables del conjunto de datos. Asociar el sexo a la dimensión del color.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(GGally)
+    # Dibujamos un diagrama de relación entre todos los pares de variables del conjunto de datos diferenciando por el sexo.
+    ggpairs(df, aes(color = Sexo, alpha = 0.5))
+    ```
+    :::
+
+a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 80% de los datos y un subconjunto de test con el 20% restante.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`initial_split`](https://rsample.tidymodels.org/reference/initial_split.html) del paquete [`rsample`](https://rsample.tidymodels.org/) para dividir el conjunto de datos en entrenamiento y test.
+
+    Parámetros:
+    - `data`: el data frame con los datos.
+    - `prop`: la proporción del conjunto de datos que se utilizará para el conjunto de entrenamiento (en este caso, 0.8 para el 80%).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(tidymodels)
+    # Establecemos una semilla aleatoria para la reproducibilidad.
+    set.seed(123)
+    # Dividimos el conjunto de datos en entrenamiento (80%) y test (20%).
+    df_particion <- initial_split(df, prop = 0.8)
+    # Extraemos el conjunto de datos de entrenamiento.
+    df_entrenamiento <- training(df_particion)
+    # Extraemos el conjunto de datos de test.
+    df_test <- testing(df_particion)
+    ```
+    :::
+
+a.  Dibujar el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Dibujamos el diagrama de dispersión de la estatura y el peso.
+    diagrama_dispersion <- ggplot(df_entrenamiento, aes(x = Estatura, y = Peso)) +
+      geom_point() +
+      labs(title = "Diagrama de dispersión de Estatura y Peso")
+    diagrama_dispersion
+    ```
+    :::
+
+a.  Construir un modelo de regresión lineal para predecir el peso en función de la estatura.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función `lm` del paquete `base` para crear un modelo de regresión lineal con la fórmula `Peso ~ Estatura` para indicar que el peso es la variable dependiente y la estatura es la variable independiente.
+
+    O bien, utilizar la función `linear_reg` del paquete `tidymodels` para crear un modelo de regresión lineal y usar la función `set_engine` para establecer el motor de cálculo como "lm" (mínimos cuadrados).
+    Una vez definido el tipo de modelo, utilizar la función `fit` para ajustar el modelo a los datos, pasándole la fórmula `Peso ~ Estatura` para indicar que el peso es la variable dependiente y la estatura es la variable independiente.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    :::{.panel-tabset}
+    ## Base
+
+    ```{r}
+    library(knitr)
+    # Creamos un modelo de regresión lineal.
+    modelo <- lm(Peso ~ Estatura, data = df_entrenamiento)
+    # Mostramos un resumen del modelo.
+    tidy(modelo) |> kable()
+    ```
+
+    ## Tidymodels
+
+    ```{r}
+    library(knitr)
+    # Creamos un modelo de regresión lineal.
+    modelo <- linear_reg() |>  
+        # Establecemos como motor de cálculo el ajuste por mínimos cuadrados.
+        set_engine("lm") |> 
+        # Establecemos el modo del modelo como regresión.
+        set_mode("regression")
+
+    modelo_entrenado <- modelo |>
+        # Entrenamos el modelo con los datos de entrenamiento.
+        fit(Peso ~ Estatura, data = df_entrenamiento) 
+
+    # Mostramos un resumen del modelo.
+    tidy(modelo_entrenado) |> kable()
+    ```
+    :::
+    :::
+
+a.  Dibujar el modelo de regresión lineal sobre el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Dibujamos el modelo de regresión lineal sobre el diagrama de dispersión de la estatura y el peso.
+    diagrama_dispersion + geom_smooth(method = "lm") 
+    ```
+    :::
+
+a.  Predecir el peso de las personas del conjunto de test utilizando el modelo de regresión lineal ajustado.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función `predict` del paquete `base` para predecir el peso de las personas del conjunto de test. Pasar el modelo ajustado y el conjunto de datos de test como argumentos.
+
+    Parámetros:
+    - `new_data`: el conjunto de datos de test.
+    
+    O bien usar la función [`augment`](https://parsnip.tidymodels.org/reference/augment.html) del paquete [`parsnip`](https://parsnip.tidymodels.org/index.html) para añadir al conjunto de test las probabilidades cada especie de pingüino.
+
+    Parámetros:
+    - `new_data`: el conjunto de datos de test.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    
+    :::{.panel-tabset}
+    ## Base
+
+    ```{r}
+    # Añadimos al conjunto de datos de test las predicciones del peso según el modelo ajustado.
+    df_test <- df_test |>
+        mutate(Peso_Predicho = predict(modelo_entrenado, new_data = df_test)$.pred)  
+    head(df_test) |> kable()
+    ```
+
+    ## Tidymodels
+
+    ```{r}
+    # Añadimos al conjunto de datos de test las predicciones del peso según el modelo ajustado.
+    modelo_entrenado |> augment(new_data = df_test) |> 
+        head() |> 
+        kable()
+    ```
+    :::
+    :::
+
+a.  Dibujar los errores predictivos entre el peso real y el peso predicho en el conjunto de datos de test.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Dibujamos los errores predictivos entre el peso real y el peso predicho en el conjunto de datos de test.
+    ggplot(df_test, aes(x = Peso, y = Peso_Predicho)) +
+      geom_abline(slope = 1, intercept = 0, color = "red") +
+      geom_point() +
+      geom_segment(aes(xend = Peso, yend = Peso), color = "blue", alpha = 0.5) +
+      labs(title = "Errores predictivos (líneas verticales) entre Peso Real y Predicho",
+           x = "Peso Real",
+           y = "Peso Predicho")
+    ```
+    :::
+
+a.  Evaluar el modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación ($R^2$).
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    
+    Usar la función [`metrics`](https://yardstick.tidymodels.org/reference/metrics.html) del paquete [`yardstick`](https://yardstick.tidymodels.org/) para calcular las métricas de evaluación del modelo.
+
+    Parámetros:
+    - `truth`: la variable respuesta (en este caso, `Especie`).
+    - `estimate`: la variable con las predicciones modelo (en este caso, `Peso_Predicho`).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Evaluamos el modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación (R^2).
+    df_test |> metrics(truth = Peso, estimate = Peso_Predicho) |> 
+        kable()
+    ```
+    :::
+
+a.  Incluir en el modelo de regresión lineal la variable sexo como variable categórica y volver a ajustar el modelo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Creamos otro modelo de regresión lineal añadiendo al modelo anterior la variable predictiva Sexo.
+    modelo_entrenado_sexo <- modelo |>
+        # Ajustamos el nuevo modelo con los datos del conjunto de entrenamiento.
+        fit(Peso ~ Estatura * Sexo, data = df_entrenamiento)
+
+    # Mostramos un resumen del nuevo modelo.
+    tidy(modelo_entrenado_sexo) |> 
+        kable()
+    ```
+    :::
+
+a.  Dibujar el modelo de regresión lineal con la variable sexo sobre el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    
+    ```{r}
+    # Dibujamos el modelo de regresión lineal con la variable sexo sobre el diagrama de dispersión de la estatura y el peso.
+    df_entrenamiento  |> ggplot(aes(x = Estatura, y = Peso, color = Sexo)) +
+        geom_point() +
+        geom_smooth(method = "lm") 
+        labs(title = "Diagrama de dispersión de Estatura y Peso según Sexo") 
+    ```
+    :::
+
+a.  Predecir el peso de las personas del conjunto de test utilizando el modelo de regresión lineal ajustado con la variable sexo y evaluar el nuevo modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación ($R^2$). ¿Qué conclusiones puedes sacar de la comparación entre los dos modelos?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r prediccion}
+    # Añadimos al conjunto de datos de test las predicciones del peso según el nuevo modelo ajustado.
+    modelo_entrenado_sexo |> augment(new_data = df_test) |> 
+        # Calculamos las métricas de evaluación del nuevo modelo.
+        metrics(truth = Peso, estimate = .pred) |> 
+        kable()
+    ```
+
+    El error cuadrático medio no ha disminuido, por lo que la inclusión de la variable sexo no ha mejorado el modelo.
+    :::
+
+
+a.  Construir un nuevo modelo que explique el peso en función de la estatura y el deporte que practican las personas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Creamos un nuevo modelo de regresión lineal añadiendo al modelo inicial la variable predictiva DiasDeporte.
+    modelo_entrenado_deporte <- modelo |>
+        # Ajustamos el nuevo modelo con los datos del conjunto de entrenamiento.
+        fit(Peso ~ Estatura + DiasDeporte, data = df_entrenamiento)
+
+    # Mostramos un resumen del nuevo modelo.
+    tidy(modelo_entrenado_deporte) |> 
+        kable()
+    ```
+    :::
+
+a.  Dibujar el modelo de regresión lineal con la variable deporte sobre el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Dibujamos el modelo de regresión lineal con la variable deporte sobre el diagrama de dispersión de la estatura y el peso.
+    df_entrenamiento  |> ggplot(aes(x = Estatura, y = Peso, color = DiasDeporte)) +
+        geom_point() +
+        geom_smooth(method = "lm") +
+        labs(title = "Diagrama de dispersión de Estatura y Peso según Días de Deporte") 
+    ```
+    :::
+
+a.  Evaluar el nuevo modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación ($R^2$). ¿Qué conclusiones puedes sacar ahora?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Añadimos al conjunto de datos de test las predicciones del peso según el nuevo modelo ajustado.
+    modelo_entrenado_deporte |> augment(new_data = df_test) |> 
+        # Calculamos las métricas de evaluación del nuevo modelo.
+        metrics(truth = Peso, estimate = .pred) |> 
+        kable()
+    ```
+
+    El error cuadrático medio ha disminuido un poco, pero aún así la inclusión de la variable deporte no ha mejorado mucho el modelo.
+    :::
+:::
+
+:::{#exr-regresion-dieta}
+El fichero [`dieta.csv`](datos/dieta.csv) contiene información sobre el los kilos perdidos con una dieta de adelgazamiento.
+
+a.  Crear un data frame con los datos de la dieta a partir del fichero [`dieta.csv`](https://aprendeconalf.es/estadistica-practicas-r/datos/dieta.csv).
+
+    :::{.callout-tip collapse="true"} 
+    ## Solución
+
+    ```{r}
+    library(tidyverse)
+    # Cargamos los datos del fichero CSV en un data frame.
+    df <- read.csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-r/datos/dieta.csv", stringsAsFactors = TRUE)
+    # Mostramos un resumen de los datos.
+    glimpse(df)
+    ```
+    :::
+
+a.  Dibujar el diagrama de dispersión de los kilos perdidos en función del número de días con la dieta. ¿Qué tipo de modelo de regresión se ajusta mejor a la nube de puntos?
+
+    :::{.callout-tip collapse="true"} 
+    ## Solución
+    ```{r}
+    # Dibujamos el diagrama de dispersión de los kilos perdidos en función del número de días con la dieta.
+    ggplot(df, aes(x = dias, y = peso_perdido)) +
+        geom_point() +
+        labs(title = "Diagrama de dispersión del peso perdido y los días de dieta", x = "Días de dieta", y = "Peso perdido en Kg")
+    ```
+    La nube de puntos es bastante difusa aunque parece apreciarse una tendencia logarítmica o sigmoidal.
+    :::
+
+a.  Dividir el conjunto de datos en un subconjunto de entrenamiento con el 75% de los datos y un subconjunto de test con el 25% restante.
+
+    :::{.callout-tip collapse="true"} 
+    ## Solución
+
+    ```{r}
+    library(tidymodels)
+    # Establecemos una semilla aleatoria para la reproducibilidad.
+    set.seed(123) 
+    # Dividimos el conjunto de datos en entrenamiento (75%) y test (25%)
+    df_particion <- initial_split(df, prop = 0.75)
+    # Extraemos el conjunto de datos de entrenamiento.
+    df_entrenamiento <- training(df_particion)
+    # Extraemos el conjunto de datos de test.
+    df_test <- testing(df_particion)
+    ```
+    :::
+
+a.  Ajustar un modelo de regresión sigmoidal a los datos de la dieta y evaluarlo mediante validación cruzada con 5 pliegues.
+    
+    :::{.callout-tip collapse="true"} 
+    ## Solución
+
+    ```{r}
+    library(knitr)
+    # Definimos el modelo de regresión lineal.
+    modelo <- linear_reg() |> 
+        # Establecemos como motor de cálculo el ajuste por mínimos cuadrados.
+        set_engine("lm") 
+
+    # Establecemos una semilla aleatoria para la reproducibilidad.
+    set.seed(123)
+    # Definimos el conjunto de validación mediante validación cruzada con 10 pliegues.
+    df_cv <- vfold_cv(df_entrenamiento, v = 5)
+
+    # Creamos un flujo de trabajo para entrenar el modelo.
+    workflow() |>
+        # Añadimos el modelo de regresión lineal.
+        add_model(modelo) |> 
+        # Añadimos la fórmula del modelo de regresión sigmoidal.
+        add_formula(log(peso_perdido) ~ I(1/dias))  |>
+        # Añadimos el conjunto de datos de validación.
+        fit_resamples(resamples = df_cv)  |>
+        # Calculamos las métricas de evaluación del modelo.
+        collect_metrics() |> 
+        kable() 
+    ```
+    :::
+
+a.  Ajustar un modelo de regresión inverso a los datos de la dieta y evaluarlo mediante validación cruzada con 5 pliegues.
+
+    :::{.callout-tip collapse="true"} 
+    ## Solución
+
+    ```{r}
+    workflow() |> 
+        # Añadimos el modelo de regresión lineal.
+        add_model(modelo) |> 
+        # Añadimos la fórmula del modelo de regresión inverso.
+        add_formula(peso_perdido ~ I(1/dias))  |>
+        # Añadimos el conjunto de datos de validación.
+        fit_resamples(resamples = df_cv)  |>
+        # Calculamos las métricas de evaluación del modelo.
+        collect_metrics() |> 
+        kable() 
+    ```
+    :::
+
+a.  Ajustar un modelo de regresión potencial a los datos de la dieta y evaluarlo mediante validación cruzada con 5 pliegues.
+
+    :::{.callout-tip collapse="true"} 
+    ## Solución
+
+    ```{r}
+    workflow() |> 
+        # Añadimos el modelo de regresión lineal.
+        add_model(modelo) |> 
+        # Añadimos la fórmula del modelo de regresión potencial.
+        add_formula(log(peso_perdido) ~ log(dias))  |>
+        # Añadimos el conjunto de datos de validación.
+        fit_resamples(resamples = df_cv)  |>
+        # Calculamos las métricas de evaluación del modelo.
+        collect_metrics() |> 
+        kable() 
+    ```
+    :::
+:::
+
+:::{#exr-regresion-infartos}
+El fichero [`infartos.csv`](datos/infartos.csv) contiene información sobre distintas variables fisiológicas relacionadas con el riesgo de infarto de una muestra de personas. Las variables que contienen son:
+
+- `Edad`: Edad del paciente (años)
+- `Sexo`: Sexo del paciente (H: hombre, M: mujer)
+- `DolorPecho`: Tipo de dolor torácico (TA: angina típica, ATA: angina atípica, NAP: dolor no anginoso, ASY: asintomático)
+- `PresionArterial`: Presión arterial sistólica en reposo (mm Hg)
+- `Colesterol`: Colesterol sérico (mm/dl)
+-  `Glucemia`: Glucemia en ayunas (1: si glucemia en ayunas > 120 mg/dl, 0: de lo contrario)
+- `Electro`: resultados del electrocardiograma en reposo (Normal: normal, ST: anomalía onda ST-T (inversiones de onda T y/o elevación o depresión de ST > 0,05 mV), LVH: hipertrofia ventricular izquierda probable o definitiva según criterios de Estes)
+- `Pulsaciones`: Frecuencia cardíaca máxima alcanzada (valor numérico entre 60 y 202)
+- `AnginaEjercicio`: Angina inducida por ejercicio (S: sí, N: no)
+- `DepresionST`: Depresión del segmento ST inducida por el ejercicio (valor numérico de la depresión).
+- `PendienteST`: Pendiente del segmento ST en el pico de ejercicio (Ascendente, Plano, Descencdente).
+- `Infarto`: Riesgo de infarto (1: Sí, 0: No)
+
+a.  Cargar los datos del archivo [`infartos.csv`](datos/infartos.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución 
+
+    ```{r}
+    library(tidyverse)
+    # Cargamos los datos del fichero CSV en un data frame.
+    df <- read.csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-r/datos/infartos.csv", stringsAsFactors = TRUE)
+    # Mostramos un resumen de los datos.
+    glimpse(df)
+    ```
+    :::
+
+a.  Convertir las variables cualitativas en factores.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+        
+    ```{r}
+    # Convertimos las variables Infarto y Glucemia en factores.
+    df <- df |> mutate(Infarto = factor(Infarto, levels = c("0", "1"), labels = c("No", "Sí")),
+        Glucemia = factor(Glucemia, levels = c("0", "1"), labels = c("No", "Sí")))
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(skimr)
+    # Realizamos un análisis exploratorio de los datos.
+    skim(df) 
+    ```
+    :::
+
+a.  Dibujar un diagrama de relación entre todos los pares de variables del conjunto de datos diferenciando por el riesgo de infarto.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    
+    ```{r}
+    library(GGally)
+    df |> ggpairs(aes(color = Infarto, alpha = 0.5))
+    ```
+    :::
+
+a.  Dibujar los diagramas de barras con la distribución de frecuencias de las variables cualitativas según el riesgo de infarto.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Seleccionamos los factores.
+    df |> select(where(is.factor)) |> 
+        # Convertimos el data frame en formato largo.
+        pivot_longer(cols = where(is.factor) & !all_of("Infarto"), names_to = "variable", values_to = "valor") |> 
+        # Dibujamos el diagrama de barras de las variables cualitativas coloreando según el riesgo de infarto.
+        ggplot(aes(x = valor, fill = Infarto)) +
+        # Separamos los diagramas para cada variable.
+        facet_wrap(~ variable, scales = "free") +
+        geom_bar() +
+        labs(title = "Distribución de frecuencias de variables cualitativas")
+    ```
+    :::
+
+a.  Dibujar los diagramas de cajas de las variables numéricas según el riesgo de infarto.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Seleccionamos las variables numéricas.
+    df |> select(Infarto, where(is.numeric)) |>
+        # Convertimos el data frame en formato largo. 
+        pivot_longer(cols = where(is.numeric), names_to = "variable", values_to = "valor") |>
+        # Dibujamos el diagrama de cajas de las variables numéricas coloreando según el riesgo de infarto.
+        ggplot(aes(x = Infarto, y = valor, fill = Infarto)) +
+        geom_boxplot() +
+        # Separamos los diagramas para cada variable.
+        facet_wrap(~ variable, scales = "free") +
+        labs(title = "Diagramas de cajas de las variables numéricas según Infarto")
+    ```
+    :::
+
+a.  Dibujar un diagrama de correlación entre las variables numéricas del conjunto de datos.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`ggcorr`](https://ggobi.github.io/ggally/reference/ggcorr.html) del paquete [`GGally`](https://ggobi.github.io/ggally/) para dibujar un diagrama de correlación entre las variables numéricas del conjunto de datos. 
+    
+    Parámetros:
+    - `label = TRUE` para mostrar las etiquetas de correlación.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Seleccionamos las variables numéricas.
+    df |> select_if(is.numeric) |> 
+        # Dibujamos el diagrama de correlación entre las variables numéricas.
+        ggcorr(label = TRUE, label_size = 5)
+    ```
+    :::
+
+a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 80% de los datos y un subconjunto de test con el 20% restante.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(tidymodels)
+    # Establecemos una semilla aleatoria para la reproducibilidad.
+    set.seed(123)
+    # Dividimos el conjunto de datos en entrenamiento (80%) y test (20%) estratificando por la variable Infarto.
+    df_particion <- initial_split(df, prop = 0.8, strata = "Infarto")
+    # Extraemos el conjunto de datos de entrenamiento.
+    df_entrenamiento <- training(df_particion)
+    # Extraemos el conjunto de datos de test.   
+    df_test <- testing(df_particion)
+    ```
+    :::
+
+a.  Preprocesar el conjunto de datos de entrenamiento para eliminar las variables numéricas con alta correlación, normalizar las variables numéricas y crear variables dummy para las variables categóricas.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`recipe`](https://recipes.tidymodels.org/reference/recipe.html) del paquete [recipes](https://recipes.tidymodels.org/) incluido en la colección de paquetes [`tidymodels`](https://www.tidymodels.org/) para crear una receta de preprocesamiento. 
+    
+    Parmámetros:
+    - `Infarto ~.` para indicar que la variable `Especie` es la variable respuesta y se deben utilizar todas las demás variables como predictivas.
+  
+    Después, utilizar la función [`step_normalize`](https://recipes.tidymodels.org/reference/step_normalize.html) para normalizar las variables numéricas.
+    
+    Parámetros:
+    - `all_numeric_predictors()` para indicar que se deben utilizar todas las variables numéricas.
+
+    Y usar también la función [`step_dummy`](https://recipes.tidymodels.org/reference/step_dummy.html) para crear variables dummy para las variables categóricas.
+
+    Parámetros:
+    - `all_nominal_predictors()` para indicar que se deben utilizar todas las variables categóricas.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Creamos una receta de preprocesamiento para el conjunto de datos de entrenamiento indicando que la variable respuesta es Infarto y las variables predictivas todas las demás.
+    receta <- recipe(Infarto ~ ., data = df_entrenamiento) |> 
+        # Eliminamos las variables numéricas con alta correlación para evitar colinealidad.
+        step_corr(all_numeric_predictors(), threshold = 0.8) |> 
+        # Normalizamos las variables predictivas numéricas.
+        step_normalize(all_numeric_predictors()) |> 
+        # Creamos variables dummy para las variables categóricas.
+        step_dummy(all_nominal_predictors()) 
+    summary(receta)
+    ```
+    :::
+
+a.  Ajustar un modelo de regresión logística a los datos de entrenamiento utilizando la receta de preprocesamiento definida anteriormente.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Usar la función [`logistic_reg`](https://parsnip.tidymodels.org/reference/logistic_reg.html) del paquete [`parsnip`](https://parsnip.tidymodels.org/index.html) para crear un modelo de regresión logística y establecer el motor de cálculo como "glm" (máxima verosimilitud) y el modo de clasificación para que devuelva la clase predicha.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    library(knitr)
+    # Definimos el modelo de regresión logística.
+    modelo <- logistic_reg() |>
+        # Establecemos como motor de cálculo el ajuste por máxima verosimilitud. 
+        set_engine("glm") |>
+        # Establecemos el modo del modelo como clasificación.
+        set_mode("classification") 
+
+    # Creamos un flujo de trabajo para entrenar el modelo.
+    modelo_entrenado <- workflow() |> 
+        # Añadimos la receta de preprocesamiento.
+        add_recipe(receta) |> 
+        # Añadimos el modelo de regresión logística.
+        add_model(modelo) |>
+        # Entrenamos el modelo a los datos de entrenamiento.
+        fit(data = df_entrenamiento) 
+
+    tidy(modelo_entrenado) |> 
+    kable()
+    ```
+    :::
+
+a.  Usar el modelo de regresión logística ajustado para predecir el riesgo de infarto en el conjunto de test y mostrar las primeras 10 predicciones.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    ```{r}
+    # Predecimos el riesgo de infarto en el conjunto de test utilizando el modelo de regresión logística ajustado.
+    modelo_entrenado |> predict(new_data = df_test) |> 
+        head() |> 
+        kable()
+    ```
+    :::
+
+a.  Añadir al conjunto de test la clase predicha con el modelo de regresión logística, así como las probabilidades de infarto predichas.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Usar la función [`augment`](https://parsnip.tidymodels.org/reference/augment.html?q=augment#null) del paquete [`parsnip`](https://parsnip.tidymodels.org/index.html) para añadir al conjunto de test las probabilidades de infarto predichas por el modelo de regresión logística.
+
+    Parámetros:
+    - `new_data`: el conjunto de datos de test.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Añadimos al conjunto de test las probabilidades de infarto predichas por el modelo de regresión logística.
+    df_test <- modelo_entrenado |> augment(new_data = df_test)
+    df_test |> head() |> 
+        kable()
+    ```
+    :::
+
+a.  Evaluar el rendimiento del modelo de regresión logística en el conjunto de test utilizando las siguientes métricas de clasificación: precisión, sensibilidad, especificidad, exactitud, recall y F1-score.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`metric_set`](https://yardstick.tidymodels.org/reference/metric_set.html) del paquete [`yardstick`](https://yardstick.tidymodels.org/index.html) para crear un conjunto de métricas de clasificación y pasarle el conjunto de datos de test aumentado con las probabilidades de infarto predichas.
+
+    Las métricas más habituales se calculan a partir de la matriz de confusión.
+
+    |                    | **Predicción Positiva** | **Predicción Negativa** |
+    |--------------------|-------------------------|-------------------------|
+    | **Real Positivo**  | VP (Verdaderos Positivos) | FN (Falsos Negativos) |
+    | **Real Negativo**  | FP (Falsos Positivos)   | VN (Verdaderos Negativos) |
+
+    - Exactitud (Accuracy): Proporción de predicciones correctas sobre el total de predicciones: (VP + VN) / (VP + VN + FP + FN). Es la métrica más básica.
+    - Precisión (Precision): Proporción de predicciones positivas correctas. Mide qué tan "preciso" es el modelo cuando predice positivo: VP / (VP + FP).
+    - Sensibilidad/Recall: Proporción de casos positivos reales que fueron correctamente clasificados por el modelo: VP / (VP + FN). También se llama "tasa de verdaderos positivos".
+    - Especificidad: Proporción de casos negativos reales que fueron correctamente clasificados por el modelo: VN / (VN + FP). Es la "tasa de verdaderos negativos".
+    - F1-score: Media armónica entre precisión y recall: 2 × (Precisión × Recall) / (Precisión + Recall). Es útil cuando quieres balancear tanto la precisión como el recall, especialmente con clases desbalanceadas.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    ```{r}
+    # Creamos un conjunto de métricas de clasificación incluyendo exactitud, sensibilidad, especificidad, precisión y F1-score.
+    metricas <- metric_set(accuracy, sensitivity, specificity, precision, f_meas)
+    # Calculamos las métricas de clasificación en el conjunto de test.
+    df_test |> metricas(truth = Infarto, estimate = .pred_class) |> 
+        kable()
+    ```
+    :::
+
+a.  Dibujar la curva ROC del modelo de regresión logística y calcular el área bajo la curva (AUC).
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`roc_curve`](https://yardstick.tidymodels.org/reference/roc_curve.html) del paquete [`yardstick`](https://yardstick.tidymodels.org/index.html) para calcular la curva ROC y la función [`roc_auc`](https://yardstick.tidymodels.org/reference/roc_auc.html) para calcular el área bajo la curva (AUC).
+
+    Parámetros:
+    - `truth`: variable de verdad (real).
+    - `.pred_No`: probabilidad de la clase negativa.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{r}
+    # Dibujamos la curva ROC del modelo de regresión logística.
+    df_test|> roc_curve(truth = Infarto, .pred_No) |>
+        autoplot()
+
+    # Calculamos el área bajo la curva (AUC).
+    df_test |> roc_auc(truth = Infarto, .pred_No) |>
+        kable()
+    ```
+    :::
+:::
+
+## Ejercicios propuestos
+
+:::{#exr-regresion-neonatos}
+El conjunto de datos [`neonatos`](datos/neonatos.csv) contiene información sobre una muestra de 320 recién nacidos en un hospital durante un año que cumplieron el tiempo normal de gestación. 
+
+a.  Crear un data frame a con los datos de los neonatos a partir del fichero anterior.
+
+a.  Construir la recta de regresión del peso de los recién nacidos sobre el número de cigarros fumados al día por las madres. ¿Existe una relación lineal fuerte entre el peso y el número de cigarros?
+
+a.  Dibujar la recta de regresión calculada en el apartado anterior. ¿Por qué la recta no se ajusta bien a la nube de puntos?
+
+a.  Calcular y dibujar la recta de regresión del peso de los recién nacidos sobre el número de cigarros fumados al día por las madres en el grupo de las madres que si fumaron durante el embarazo. ¿Es este modelo mejor o pero que la recta del apartado anterior? 
+
+a.  Según este modelo, ¿cuánto disminuirá el peso del recién nacido por cada cigarro más diario que fume la madre? 
+
+a.  Según el modelo anterior, ¿qué peso tendrá un recién nacido de una madre que ha fumado 5 cigarros diarios durante el embarazo? ¿Y si la madre ha fumado 30 cigarros diarios durante el embarazo? ¿Son fiables estas predicciones?
+
+a.  ¿Existe la misma relación lineal entre el peso de los recién nacidos y el número de cigarros fumados al día por las madres que fumaron durante el embarazo en el grupo de las madres menores de 20 y en el grupo de las madres mayores de 20? ¿Qué se puede concluir?
+:::
+
+:::{#exr-regresion-glaucoma}
+El conjunto de datos [`glaucoma.csv`](datos/glaucoma.csv) contiene información sobre el grosor de los sectores de los anillos peripalilares de la capa de fibras nerviosas de la retina obtenidos mediante tomografía de coherencia óptica (OTC) en pacientes con y sin glaucoma. En la OTC se toman 4 anillos con distintos radios (BMO, 3.5 mm, 4.1 mm y 4.7 mm) y para cada anillo se miden 6 sectores (Nasal Superior, Nasal, Nasal Inferior, Temporal Inferior, Temporal y Temporal Superior) y también la media global. Los datos están ya normalizados.
+
+a.  Crear un data frame con los datos del fichero [`glaucoma`](datos/glaucoma.csv).
+
+a.  Construir un modelo de regresión logística para predecir si un paciente tiene glaucoma o no a partir de los datos de la OTC. Utilizar la variable `Glaucoma` como variable dependiente y las variables de los anillos y sectores como variables independientes.
+
+a.  Evaluar el modelo de regresión logística calculando la matriz de confusión y las métricas de clasificación. Dibujar la curva ROC del modelo.
+:::

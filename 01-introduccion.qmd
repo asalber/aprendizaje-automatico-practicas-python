@@ -1,0 +1,99 @@
+---
+title: Introducción a Python
+lang: es
+---
+
+La gran potencia de cómputo alcanzada por los ordenadores ha convertido a los mismos en poderosas herramientas al servicio de todas aquellas disciplinas que, como la Estadística, requieren manejar un gran volumen de datos.
+Actualmente, prácticamente nadie se plantea hacer un estudio estadístico serio sin la ayuda de un buen programa de análisis de datos.
+
+**Python** es un potente lenguaje de programación que incluye multitud de funciones para la visualización y el análisis de datos. Fue creado por Guido van Rossum en 1990 aunque actualmente es desarrollado y mantenido por la [Python Software Foundation](https://www.python.org/psf/). 
+
+![Logotipo de Python](img/logos/logo-python.png){width=25%}
+
+Las ventajas de Python frente a otros programas habituales de análisis de datos, como pueden ser SPSS, SAS o Matlab, son múltiples:
+
+- Es software libre de código abierto (certificado por la OSI). Eso quiere decir que, además de ser gratuito, podemos modificar libremente el su código.. Puede descargarse desde la web \url{http://www.python.org/}.
+- Es multiplataforma. Existen versiones para Windows, Mac, Linux y otras plataformas.
+- Está avalado por la [Python Software Foundation](https://www.python.org/psf/) y por una enorme comunidad de científicos y desarrolladores distribuida por todo el mundo que lo utiliza como estándar para el análisis de datos.
+- Es interpretable y compilable.
+- Es un lenguaje maduro.
+- Cuenta con multitud de paquetes para todo tipo de análisis estadísticos y representaciones gráficas, desde los más habituales, hasta los más novedosos y sofisticados que no incluyen otros programas. Los paquetes están organizados y documentados en el repositorio oficial [Python Package Index (PyPI)](https://pypi.org/) desde donde pueden descargarse libremente.
+- Existen multitud de libros, manuales y tutoriales libres que permiten su aprendizaje e ilustran el análisis estadístico de datos en distintas disciplinas científicas como las Matemáticas, la Física, la Biología, la Psicología, la Medicina, etc.
+
+Por otro lado, Python se ha convertido en el lenguaje más utilizado en **Ciencia de Datos** (Data Science) y en **Inteligencia Artificial** (IA), sobre todo en **Aprendizaje Automático** (Machine Learning),  por lo que su conocimiento abre un amplio abanico de posibilidades profesionales.
+
+## Instalación de Python
+
+Python puede descargarse desde el [sitio web oficial de Python](https://www.python.org/) o desde el repositorio principal de paquetes de Python [PyPI](https://pypi.org/). Basta con descargar el archivo de instalación correspondiente al sistema operativo de nuestro ordenador y realizar la instalación como cualquier otro programa.
+
+El intérprete de Python se arranca desde la terminal, aunque en Windows incorpora su propia aplicación, pero es muy básica. En general, para trabajos serios, conviene utilizar un entorno de desarrollo para Python.
+
+## Entornos de desarrollo 
+
+Por defecto el entorno de trabajo de Python es en línea de comandos, lo que significa que los cálculos y los análisis se realizan mediante comandos o instrucciones que el usuario teclea en una ventana de texto. No obstante, existen distintas interfaces gráficas de usuario que facilitan su uso, sobre todo para usuarios noveles. Algunas de ellas, como las que se enumeran a continuación, son completos entornos de desarrollo que facilitan la gestión de cualquier proyecto:
+
+-   [Jupyter Lab](https://jupyter.org/). Es un entorno de desarrollo interactivo que permite la creación de documentos que contienen código, texto, gráficos. Está muy extendido entre los científicos de datos y los investigadores en general, ya que permite combinar código, resultados y documentación en un mismo documento. Es el entorno que utilizan algunos servicios en la nube como [Google Colab](https://colab.research.google.com/) o [Kaggle](https://www.kaggle.com/).
+
+    ![Entorno de desarrollo Jupyter Lab](img/introduccion/jupyter-python.png){width=800}
+
+-   [Visual Studio Code](https://code.visualstudio.com/). Es un entorno de desarrollo de propósito general ampliamente extendido y uno de los más utilizados para el desarrollo en Python. Incluye multitud de extensiones para facilitar la escritura, depuración y ejecución de código Python, así como para la gestión de proyectos.
+
+    ![Entorno de desarrollo Visual Studio Code](img/introduccion/vscode-python.png){width=800}
+
+-   [PyCharm](https://www.jetbrains.com/pycharm/). Es uno de los entornos de desarrollo más completos y potentes para Python. Incluye multitud de herramientas para facilitar la escritura, depuración y ejecución de código Python, así como para la gestión de proyectos.
+
+    ![Entorno de desarrollo PyCharm](img/introduccion/pycharm.png){width=800}
+
+-   [RStudio](https://www.rstudio.com/). Es el entorno de desarrollo más extendido entre los usuarios de R, pero también permite el desarrollo en otros lenguajes como Python.
+
+    ![Entorno de desarrollo RStudio](img/introduccion/rstudio-python.jpg){width=800}
+
+## Gestión de paquetes
+
+Python es un lenguaje de programación modular, lo que significa que su funcionalidad se extiende mediante paquetes o módulos. Los módulos son colecciones de funciones, datos y documentación sobre el uso de esas funciones o conjuntos de datos. 
+
+El repositorio de paquetes más importante es [Python Package Index (PyPI)](https://pypi.org/), pero también está bastante extendido el uso de otros repositorios como [Anaconda](https://www.anaconda.com/) o [Conda-Forge](https://conda-forge.org/).
+
+### Gestión de paquetes desde PyPI
+
+Para instalar un paquete del repositorio PyPI se utiliza el gestor de paquetes `pip`, que viene incluido en las instalaciones recientes de Python.
+Por ejemplo, para instalar el paquete `matplotlib` que es uno de los paquetes más utilizados para realizar gráficos en Python, basta con ejecutar el siguiente comando en la terminal:
+
+```bash
+pip install matplotlib
+```
+
+Para actualizar un paquete ya instalado, se utiliza el siguiente comando:
+
+```bash
+pip install --upgrade matplotlib
+```
+
+Y para eliminar un paquete instalado, se utiliza el siguiente comando:
+
+```bash
+pip uninstall matplotlib
+```
+
+### Gestión de paquetes desde Conda-Forge
+
+Para instalar un paquete del repositorio Conda-Forge se utiliza el gestor de paquetes `conda`, que no viene incluido en la instalación estándar de Python, pero puede instalarse fácilmente mediante la instalación de [Anaconda](https://www.anaconda.com/) o [Miniconda](https://docs.conda.io/en/latest/miniconda.html). Recomendamos especialmente Miniconda, ya que es una instalación ligera que permite instalar únicamente los paquetes que se necesitan.
+
+Por ejemplo, para instalar el paquete `seaborn` que es otro de los paquetes más utilizados para realizar gráficos en Python, basta con ejecutar el siguiente comando en la terminal:
+
+```bash
+conda install -c conda-forge seaborn
+```
+
+Para actualizar un paquete ya instalado, se utiliza el siguiente comando:
+
+```bash
+conda update seaborn
+```
+
+Y para eliminar un paquete instalado, se utiliza el siguiente comando:
+
+```bash
+conda remove seaborn
+```
+
