@@ -989,6 +989,220 @@ a.  Dibujar la curva ROC del modelo de regresión logística y calcular el área
     :::
 :::
 
+:::{#exr-regresion-viviendas}
+El conjunto de datos [`viviendas.csv`](datos/viviendas.csv) contiene información sobre el precio de venta de viviendas en una ciudad. En este ejercicio construiremos paso a paso un modelo de regresión lineal mediante el algoritmo del descenso del gradiente, para ver cómo funciona por dentro.
+
+a.  Cargar los datos del archivo [`viviendas.csv`](datos/viviendas.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/viviendas.csv")
+    df.head()
+    ```
+    :::
+
+a.  Dibujar un diagrama de dispersión entre el precio y el area de las viviendas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    x = df["area"].to_numpy(dtype=float)
+    y = df["precio"].to_numpy(dtype=float)
+    plt.scatter(x, y, alpha=0.5)
+    plt.xlabel("Área")
+    plt.ylabel("Precio (€)")
+    plt.show()
+    ```
+    :::
+
+a.  Definir un modelo lineal que explique el precio en función del área de las viviendas.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Un modelo lineal tiene ecuación $y = \theta_1 + \theta_2 x$.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    def modelo_lineal(theta, x):
+        return theta[0] + theta[1] * x
+    ```
+    :::
+
+a.  Inicializar los parámetros del modelo lineal con valores nulos y dibujar el modelo sobre el diagrama de dispersión.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    theta = np.zeros(2)
+    x_recta = np.linspace(x.min(), x.max(), 100)
+    plt.scatter(x, y, alpha=0.5)
+    plt.plot(x_recta, modelo_lineal(theta, x_recta), color="tab:red")
+    plt.xlabel("Área")
+    plt.ylabel("Precio (€)")
+    plt.show()
+    ```
+    :::
+
+a.  Definir una función de coste para el modelo lineal y evaluar el coste para el modelo lineal construido con los parámetros iniciales. A la vista del coste obtenido, ¿cómo de bueno es el modelo?
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    La función de coste para un modelo lineal es el error cuadrático medio.
+    $$ J(\theta) = \frac{1}{2m} \sum_{i=1}^{m} (h_\theta(x^{(i)}) - y^{(i)})^2 $$
+    donde $h_\theta$ es el modelo, $h_\theta(x^{(i)})$ es la predicción del modelo para el ejemplo $i$-ésimo, $y^{(i)}$ es el valor real observado para el ejemplo $i$-ésimo, y $m$ es el número de ejemplos.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    def coste(theta, x, y):
+        return np.sum((modelo_lineal(theta, x) - y) ** 2) / (2 * len(y))
+
+    print(f"Coste inicial: {coste(theta, x, y):.4e}")
+    ```
+
+    El coste es enorme porque el modelo predice un precio de 0 para todas las viviendas. Su raíz cuadrada (multiplicada por 2) da una idea del error típico, que es del orden de los millones de euros, igual que los propios precios.
+    :::
+
+a.  ¿En qué dirección debemos modificar los parámetros del modelo para mejorar el modelo?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    En la dirección opuesta al gradiente de la función de coste, que es la dirección en la que el coste decrece más rápidamente. Las derivadas parciales del coste son
+    $$
+    \frac{\partial J}{\partial \theta_1} = \frac{1}{m}\sum_{i=1}^m (h_\theta(x^{(i)}) - y^{(i)}), \qquad
+    \frac{\partial J}{\partial \theta_2} = \frac{1}{m}\sum_{i=1}^m (h_\theta(x^{(i)}) - y^{(i)})x^{(i)}.
+    $$
+
+    ```{python}
+    def gradiente(theta, x, y):
+        residuos = modelo_lineal(theta, x) - y
+        return np.array([residuos.mean(), (residuos * x).mean()])
+
+    gradiente(theta, x, y)
+    ```
+
+    Las dos derivadas son negativas, así que hay que aumentar los dos parámetros. Observa que la derivada respecto a la pendiente es miles de veces mayor que la derivada respecto al término independiente, porque está multiplicada por el área.
+    :::
+
+a.  Crear una función para modificar los pesos del modelo lineal mediante el algoritmo del gradiente descendente, y aplicarla a los parámetros actuales tomando una tasa de aprendizaje de $10^{-8}$. ¿Cómo han cambiado los parámetros del modelo? Dibujar el modelo actualizado sobre el diagrama de dispersión. ¿Cómo ha cambiado el coste?
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El algoritmo del gradiente descendente actualiza los parámetros del modelo de acuerdo a la siguiente regla:
+    $$
+    \theta_j = \theta_j - \eta \frac{\partial J(\theta)}{\partial \theta_j}
+    $$
+    donde $\eta$ es la tasa de aprendizaje y $\frac{\partial J(\theta)}{\partial \theta_j}$ es la derivada parcial de la función de coste con respecto al parámetro $\theta_j$.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    def descenso_gradiente(theta, x, y, eta):
+        return theta - eta * gradiente(theta, x, y)
+
+    theta = descenso_gradiente(np.zeros(2), x, y, eta=1e-8)
+    print(f"Parámetros: {theta}")
+    print(f"Coste: {coste(theta, x, y):.4e}")
+    plt.scatter(x, y, alpha=0.5)
+    plt.plot(x_recta, modelo_lineal(theta, x_recta), color="tab:red")
+    plt.xlabel("Área")
+    plt.ylabel("Precio (€)")
+    plt.show()
+    ```
+
+    La pendiente ha aumentado mucho y el término independiente casi nada. El coste se ha reducido aproximadamente a la mitad.
+    :::
+
+a.  Repetir el proceso de actualización de los parámetros del modelo mediante el algoritmo del gradiente descendente durante 9 iteraciones más y dibujar los modelos actualizados.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    theta = np.zeros(2)
+    costes = [coste(theta, x, y)]
+    plt.scatter(x, y, alpha=0.3, color="gray")
+    colores = plt.cm.viridis(np.linspace(0, 1, 10))
+    for i in range(10):
+        theta = descenso_gradiente(theta, x, y, eta=1e-8)
+        costes.append(coste(theta, x, y))
+        plt.plot(x_recta, modelo_lineal(theta, x_recta), color=colores[i], label=f"Iteración {i + 1}")
+    plt.xlabel("Área")
+    plt.ylabel("Precio (€)")
+    plt.legend(fontsize=7)
+    plt.show()
+    ```
+    :::
+
+a.  Dibujar un gráfico con la evolución del coste del modelo a lo largo de las iteraciones. ¿Cómo se comporta el coste a lo largo de las iteraciones?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    plt.plot(costes, marker="o")
+    plt.xlabel("Iteración")
+    plt.ylabel("Coste")
+    plt.show()
+    ```
+
+    El coste disminuye muy rápidamente en las primeras iteraciones y después cada vez más despacio, a medida que los parámetros se acercan al mínimo.
+    :::
+
+a.  ¿Hasta qué iteración habrá que llegar para conseguir un reducción del coste menor de un $0.0001\%$?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    theta = np.zeros(2)
+    costes = [coste(theta, x, y)]
+    while True:
+        theta = descenso_gradiente(theta, x, y, eta=1e-8)
+        costes.append(coste(theta, x, y))
+        if (costes[-2] - costes[-1]) / costes[-2] < 1e-6:
+            break
+    print(f"Iteraciones: {len(costes) - 1}")
+    print(f"Parámetros: {theta}")
+    print(f"Coste: {costes[-1]:.4e}")
+    ```
+
+    Comparamos con los coeficientes de mínimos cuadrados obtenidos con las ecuaciones normales.
+
+    ```{python}
+    print(f"Mínimos cuadrados: {ajustar_mco(x, y)}")
+    ```
+
+    La pendiente se parece bastante a la de mínimos cuadrados, pero el término independiente está todavía muy lejos de su valor óptimo. Como las derivadas respecto a cada parámetro tienen escalas muy distintas, con una tasa de aprendizaje tan pequeña el término independiente apenas se mueve, y el criterio de parada se cumple mucho antes de llegar al mínimo. Por eso conviene normalizar las variables antes de aplicar el descenso del gradiente.
+    :::
+
+a.  ¿Qué sucede si se utiliza una tasa de aprendizaje $\eta = 0.0001$? ¿Cómo afecta al coste y a la convergencia del modelo?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    theta = np.zeros(2)
+    for i in range(5):
+        theta = descenso_gradiente(theta, x, y, eta=1e-4)
+        print(f"Iteración {i + 1}: coste = {coste(theta, x, y):.4e}")
+    ```
+
+    Con una tasa de aprendizaje demasiado grande, cada paso se pasa del mínimo y llega a un punto con un coste mayor que el anterior, por lo que el coste crece sin control y el algoritmo diverge.
+    :::
+:::
+
 ## Ejercicios propuestos
 
 :::{#exr-regresion-neonatos}

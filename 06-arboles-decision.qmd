@@ -235,15 +235,15 @@ a.  Dibujar el árbol de decisión construido.
     Escribimos una función recursiva que muestra el árbol en forma de texto con sangrías.
 
     ```{python}
-    def imprimir_arbol(nodo, nombres, sangria=""):
+    def imprimir_arbol(nodo, nombres, sangria="", clase="Infarto"):
         if "variable" not in nodo:
-            print(f"{sangria}-> P(Infarto) = {nodo['prob']:.2f} (n = {nodo['n']})")
+            print(f"{sangria}-> P({clase}) = {nodo['prob']:.2f} (n = {nodo['n']})")
             return
         nombre, umbral = nombres[nodo["variable"]], nodo["umbral"]
         print(f"{sangria}{nombre} <= {umbral:.2f}")
-        imprimir_arbol(nodo["izq"], nombres, sangria + "|   ")
+        imprimir_arbol(nodo["izq"], nombres, sangria + "|   ", clase)
         print(f"{sangria}{nombre} > {umbral:.2f}")
-        imprimir_arbol(nodo["der"], nombres, sangria + "|   ")
+        imprimir_arbol(nodo["der"], nombres, sangria + "|   ", clase)
 
     imprimir_arbol(arbol, X.columns)
     ```
@@ -568,6 +568,523 @@ a.  Dibujar un diagrama con la importancia de las variables del bosque aleatorio
     ```
 
     A diferencia del árbol individual, en el bosque la importancia está mucho más repartida entre las variables, ya que al considerar pocas variables en cada división, todas acaban usándose en algún árbol. Las más importantes son la pendiente del segmento ST, la depresión del segmento ST y las pulsaciones.
+    :::
+:::
+
+:::{#exr-arboles-decision-tenis}
+El conjunto de datos [`tenis.csv`](datos/tenis.csv) contiene información sobre las condiciones meteorológicas de varios días y si se pudo jugar al tenis o no.
+
+a.  Cargar los datos del archivo [`tenis.csv`](datos/tenis.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/tenis.csv")
+    df
+    ```
+    :::
+
+a.  Crear un diagrama de barras que muestre la distribución de frecuencias de cada variable meteorológica según si se pudo jugar al tenis o no. ¿Qué variable meteorológica parece tener más influencia en la decisión de jugar al tenis?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    meteorologicas = ["Cielo", "Temperatura", "Humedad", "Viento"]
+    fig, axes = plt.subplots(1, 4, figsize=(14, 3.5))
+    for variable, ax in zip(meteorologicas, axes):
+        sns.countplot(data=df, x=variable, hue="Tenis", ax=ax)
+    plt.tight_layout()
+    plt.show()
+    ```
+
+    La variable `Cielo` parece la más influyente: cuando está nublado siempre se juega. La humedad también influye bastante: con humedad normal casi siempre se juega.
+    :::
+
+a.  Calcular la impureza del conjunto de datos utilizando el índice de Gini.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El [índice de Gini](https://en.wikipedia.org/wiki/Decision_tree_learning#Gini_impurity) se calcula mediante la fórmula
+    $$ GI = 1 - \sum_{i=1}^{n} p_i^2 $$
+    donde $p_i$ es la proporción de cada clase en el conjunto de datos y $n$ es el número de clases.
+
+    El índice de Gini toma valores entre $0$ y $1-\frac{1}{n}$ ($0.5$ en el caso de clasificación binaria), donde $0$ indica que todas las instancias pertenecen a una sola clase (mínima impureza) y $1-\frac{1}{n}$ indica que las instancias están distribuidas uniformemente entre todas las clases (máxima impureza).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Definimos una función que calcula el índice de Gini de un vector con cualquier número de clases.
+
+    ```{python}
+    def indice_gini(etiquetas):
+        _, frecuencias = np.unique(etiquetas, return_counts=True)
+        p = frecuencias / frecuencias.sum()
+        return 1 - np.sum(p ** 2)
+
+    indice_gini(df["Tenis"])
+    ```
+    :::
+
+a.  ¿Qué reducción del índice Gini se obtiene si dividimos el conjunto de ejemplos según la variable `Humedad`? ¿Y si dividimos el conjunto con respecto a la variable `Viento`?
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    La reducción del índice de Gini se calcula como la diferencia entre el índice de Gini del conjunto original y el índice de Gini del conjunto dividido.
+    $$ \Delta GI = GI_{original} - GI_{dividido} $$
+    donde el índice de Gini del conjunto dividido es la media ponderada de los índices de Gini de los subconjuntos resultantes de la división.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    def reduccion_gini(df, variable, objetivo="Tenis"):
+        gini_dividido = sum(len(grupo) / len(df) * indice_gini(grupo[objetivo]) 
+                            for _, grupo in df.groupby(variable))
+        return indice_gini(df[objetivo]) - gini_dividido
+
+    print(f"Reducción con Humedad: {reduccion_gini(df, 'Humedad'):.4f}")
+    print(f"Reducción con Viento: {reduccion_gini(df, 'Viento'):.4f}")
+    ```
+
+    Calculando la reducción para todas las variables vemos cuál elegiría un árbol de decisión para la primera división.
+
+    ```{python}
+    pd.Series({v: reduccion_gini(df, v) for v in meteorologicas}).sort_values(ascending=False)
+    ```
+
+    La variable que más reduce la impureza es `Cielo`, que confirma lo que se intuía en los diagramas de barras.
+    :::
+
+a.  Construir un árbol de decisión que explique si se puede jugar al tenis en función de las variables meteorológicas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Convertimos las variables categóricas en variables indicadoras para poder usar los árboles binarios.
+
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Reutilizamos la función `construir_arbol` del ejercicio anterior.
+
+    ```{python}
+    X_tenis = pd.get_dummies(df[meteorologicas], dtype=float)
+    y_tenis = (df["Tenis"] == "Sí").astype(int)
+    arbol_tenis = construir_arbol(X_tenis.to_numpy(), y_tenis.to_numpy(), max_profundidad=10)
+    imprimir_arbol(arbol_tenis, X_tenis.columns, clase="Tenis")
+    ```
+
+    Como en cada división solo se pueden usar variables indicadoras, la primera división no separa las tres categorías del cielo a la vez, sino que separa una de ellas del resto.
+
+    ## scikit-learn
+
+    ```{python}
+    arbol_tenis_sk = DecisionTreeClassifier(random_state=123).fit(X_tenis, df["Tenis"])
+    print(export_text(arbol_tenis_sk, feature_names=list(X_tenis.columns)))
+    ```
+    :::
+    :::
+
+a.  Visualizar el árbol de decisión construido.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    plt.figure(figsize=(12, 6))
+    plot_tree(arbol_tenis_sk, feature_names=X_tenis.columns, class_names=arbol_tenis_sk.classes_, filled=True)
+    plt.show()
+    ```
+    :::
+:::
+
+:::{#exr-arboles-decision-pinguinos}
+El conjunto de datos [pingüinos.csv](datos/pingüinos.csv) contiene un conjunto de datos sobre tres especies de pingüinos con las siguientes variables:
+
+- Especie: Especie de pingüino (Adelie, Chinstrap o Gentoo).
+- Isla: Isla del archipiélago Palmer donde se realizó la observación.
+- Longitud_pico: Longitud del pico (mm).
+- Profundidad_pico: Profundidad del pico (mm)
+- Longitud_ala: Longitud de la aleta en (mm).
+- Peso: Masa corporal (g).
+- Sexo: Sexo (macho, hembra)
+
+a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/pingüinos.csv")
+    df.head()
+    ```
+    :::
+
+a.  Hacer un análisis de los datos perdidos en el data frame. 
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.isna().sum()
+    ```
+    :::
+
+a.  Eliminar del data frame los casos con valores perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = df.dropna().reset_index(drop=True)
+    df.shape
+    ```
+    :::
+
+a.  Crear diagramas que muestren la distribución de frecuencias de cada variable según la especie de pingüino. ¿Qué variable parece tener más influencia en la especie de pingüino?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    numericas_p = ["Longitud_pico", "Profundidad_pico", "Longitud_ala", "Peso"]
+    fig, axes = plt.subplots(2, 3, figsize=(14, 8))
+    for variable, ax in zip(numericas_p, axes.flat):
+        sns.histplot(data=df, x=variable, hue="Especie", element="step", ax=ax)
+    for variable, ax in zip(["Isla", "Sexo"], axes.flat[4:]):
+        sns.countplot(data=df, x=variable, hue="Especie", ax=ax)
+    plt.tight_layout()
+    plt.show()
+    ```
+
+    La longitud del pico separa bien a los Adelie del resto, y la profundidad del pico, la longitud del ala y el peso separan bien a los Gentoo del resto. La isla también es muy informativa: los Chinstrap solo están en Dream y los Gentoo solo en Biscoe.
+    :::
+
+a.  ¿Cuál es la reducción de la impureza del conjunto de datos si dividimos el conjunto de datos en dos conjuntos según si la longitud del pico es mayor o menor que 44 mm?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Reutilizamos la función `indice_gini` del ejercicio anterior, que funciona con cualquier número de clases.
+
+    ```{python}
+    def reduccion_umbral(x, etiquetas, umbral):
+        izq = x <= umbral
+        gini_dividido = izq.mean() * indice_gini(etiquetas[izq]) + (~izq).mean() * indice_gini(etiquetas[~izq])
+        return indice_gini(etiquetas) - gini_dividido
+
+    x_pico = df["Longitud_pico"].to_numpy()
+    especies = df["Especie"].to_numpy()
+    print(f"Gini inicial: {indice_gini(especies):.4f}")
+    print(f"Reducción con umbral 44: {reduccion_umbral(x_pico, especies, 44):.4f}")
+    ```
+    :::
+
+a.  Determinar el valor óptimo de división del conjunto de datos según la longitud del pico. Para ello, calcular la reducción de la impureza para cada valor de longitud del pico y dibujar el resultado.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Los umbrales candidatos son los puntos medios entre valores consecutivos distintos de la variable.
+
+    ```{python}
+    valores = np.unique(x_pico)
+    umbrales = (valores[:-1] + valores[1:]) / 2
+    reducciones = np.array([reduccion_umbral(x_pico, especies, u) for u in umbrales])
+    optimo = umbrales[reducciones.argmax()]
+    plt.plot(umbrales, reducciones)
+    plt.axvline(optimo, color="tab:red", linestyle="--")
+    plt.xlabel("Umbral de la longitud del pico (mm)")
+    plt.ylabel("Reducción del índice de Gini")
+    plt.show()
+    print(f"Umbral óptimo: {optimo} mm, reducción: {reducciones.max():.4f}")
+    ```
+    :::
+
+a.  Dividir aleatoriamente el dataframe en un conjunto de entrenamiento y un conjunto de test con proporciones $3/4$ y $1/4$ respectivamente.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Barajamos los índices de las filas con una permutación aleatoria.
+
+    ```{python}
+    rng = np.random.default_rng(123)
+    indices = rng.permutation(len(df))
+    corte = int(0.75 * len(df))
+    df_entrenamiento, df_test = df.iloc[indices[:corte]], df.iloc[indices[corte:]]
+    len(df_entrenamiento), len(df_test)
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    df_entrenamiento, df_test = train_test_split(df, test_size=0.25, random_state=123)
+    len(df_entrenamiento), len(df_test)
+    ```
+    :::
+    :::
+
+a.  Construir un árbol de decisión con el conjunto de entrenamiento sin tener en cuenta la variable `Isla` y visualizarlo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    def predictoras_pinguinos(d):
+        return pd.get_dummies(d[numericas_p + ["Sexo"]], columns=["Sexo"], drop_first=True, dtype=float)
+
+    X_ent_p, X_test_p = predictoras_pinguinos(df_entrenamiento), predictoras_pinguinos(df_test)
+    arbol_p = DecisionTreeClassifier(random_state=123).fit(X_ent_p, df_entrenamiento["Especie"])
+    plt.figure(figsize=(16, 8))
+    plot_tree(arbol_p, feature_names=X_ent_p.columns, class_names=arbol_p.classes_, filled=True, fontsize=8)
+    plt.show()
+    ```
+    :::
+
+a.  Predecir la especie de los pingüinos del conjunto de test y calcular la matriz de confusión de las predicciones.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    pred_p = arbol_p.predict(X_test_p)
+    pd.crosstab(df_test["Especie"], pred_p, rownames=["Real"], colnames=["Predicción"])
+    ```
+    :::
+
+a.  Calcular la precisión del modelo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    La precisión (exactitud) es la proporción de predicciones correctas sobre el total de predicciones.
+
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    np.mean(pred_p == df_test["Especie"].to_numpy())
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    metrics.accuracy_score(df_test["Especie"], pred_p)
+    ```
+    :::
+    :::
+:::
+
+:::{#exr-arboles-decision-vinos-buenos}
+El fichero [`vinos.csv`](datos/vinos.csv) contiene información sobre las características de una muestra de vinos portugueses de la denominación "Vinho Verde" (las variables se describen en la @exr-arboles-decision-vinos).
+
+a.  Crear un data frame con los datos de los vinos a partir del fichero [`vinos.csv`](datos/vinos.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/vinos.csv")
+    df.head()
+    ```
+    :::
+
+a.  Mostrar los tipos de cada variable del data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.dtypes
+    ```
+    :::
+
+a.  Hacer un análisis de los datos perdidos en el data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.isna().sum()
+    ```
+    :::
+
+a.  Se considera que un vino es bueno si tiene una puntuación de calidad mayor que $6.5$. Recodificar la variable `calidad` en una variable categórica que tome el valor 1 si la calidad es mayor que $6.5$ y 0 en caso contrario.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df["bueno"] = (df["calidad"] > 6.5).astype(int)
+    df["bueno"].value_counts()
+    ```
+
+    Solo alrededor del 19% de los vinos son buenos, así que las clases están desequilibradas.
+    :::
+
+a.  Dividir el data frame en un data frame con las variables predictivas y un vector con la variable objetivo `bueno`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Hay que excluir la variable `calidad` de las predictivas, ya que a partir de ella se define la variable objetivo.
+
+    ```{python}
+    X = df.drop(columns=["calidad", "bueno"])
+    y = df["bueno"]
+    X.shape
+    ```
+    :::
+
+a.  Para poder entrenar un modelo de un arbol de decisión, las variables predictivas deben ser cuantitativas. Transformar las variables categóricas en variables numéricas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    X["tipo"] = (X["tipo"] == "tinto").astype(int)
+    X.dtypes
+    ```
+    :::
+
+a.  Definir un modelo de árbol de decisión con profundidad máxima 3.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    modelo_vino = DecisionTreeClassifier(max_depth=3, random_state=123)
+    ```
+    :::
+
+a.  Evaluar el modelo tomando un 70% de ejemplos en el conjunto de entrenamiento y un 30% en el conjunto de test. Utilizar como métrica la precisión.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    X_ent, X_tst, y_ent, y_tst = train_test_split(X, y, test_size=0.3, stratify=y, random_state=123)
+    modelo_vino.fit(X_ent, y_ent)
+    print(f"Exactitud en test: {metrics.accuracy_score(y_tst, modelo_vino.predict(X_tst)):.4f}")
+    ```
+
+    Hay que tener en cuenta que un modelo que dijese que ningún vino es bueno ya acertaría en torno al 81% de los casos, así que esta exactitud no es tan buena como parece.
+    :::
+
+a.  Evaluar el modelo mediante validación cruzada estratificada usando las métricas de la pérdida de entropía cruzada, la matriz de confusión, la tasa de verdaderos positivos, la tasa de verdaderos negativos, el valor predictivo positivo, el valor predictivo negativo y la precisión. ¿Es un buen modelo?
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`cross_val_predict`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_val_predict.html) de `scikit-learn` para obtener, para cada caso, la predicción del modelo entrenado en los pliegues en los que ese caso no estaba. A partir de estas predicciones se pueden calcular todas las métricas.
+
+    - Tasa de verdaderos positivos (sensibilidad): VP / (VP + FN).
+    - Tasa de verdaderos negativos (especificidad): VN / (VN + FP).
+    - Valor predictivo positivo (precisión): VP / (VP + FP).
+    - Valor predictivo negativo: VN / (VN + FN).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    from sklearn.model_selection import cross_val_predict
+    pliegues = StratifiedKFold(n_splits=5, shuffle=True, random_state=123)
+    proba_cv = cross_val_predict(modelo_vino, X, y, cv=pliegues, method="predict_proba")[:, 1]
+    pred_cv = (proba_cv > 0.5).astype(int)
+    vn, fp, fn, vp = metrics.confusion_matrix(y, pred_cv).ravel()
+    print(metrics.confusion_matrix(y, pred_cv))
+    pd.Series({
+        "Entropía cruzada": metrics.log_loss(y, proba_cv),
+        "Tasa de verdaderos positivos": vp / (vp + fn),
+        "Tasa de verdaderos negativos": vn / (vn + fp),
+        "Valor predictivo positivo": vp / (vp + fp),
+        "Valor predictivo negativo": vn / (vn + fn),
+        "Exactitud": (vp + vn) / len(y)})
+    ```
+
+    No es un buen modelo: aunque la exactitud parece alta, la tasa de verdaderos positivos es baja, es decir, el modelo no detecta la mayoría de los vinos buenos.
+    :::
+
+a.  Construir árboles de decisión con profundidades máximas de 2 a 10 y evaluar el modelo con validación cruzada estratificada. ¿Cuál es la profundidad máxima que da mejor resultado?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    busqueda_prof = GridSearchCV(DecisionTreeClassifier(random_state=123), {"max_depth": range(2, 11)}, 
+                                 cv=pliegues, scoring="accuracy")
+    busqueda_prof.fit(X, y)
+    print(busqueda_prof.best_params_)
+    pd.DataFrame(busqueda_prof.cv_results_)[["param_max_depth", "mean_test_score", "std_test_score"]]
+    ```
+    :::
+
+a.  Dibujar la curva de aprendizaje del modelo en función de la profundidad del árbol de decisión.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`validation_curve`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.validation_curve.html) de `scikit-learn`, que devuelve la métrica en los conjuntos de entrenamiento y de validación para cada valor de un hiperparámetro.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    from sklearn.model_selection import validation_curve
+    profundidades = np.arange(2, 21)
+    exact_ent, exact_val = validation_curve(DecisionTreeClassifier(random_state=123), X, y, param_name="max_depth",
+                                            param_range=profundidades, cv=pliegues, scoring="accuracy")
+    plt.plot(profundidades, exact_ent.mean(axis=1), marker="o", label="Entrenamiento")
+    plt.plot(profundidades, exact_val.mean(axis=1), marker="o", label="Validación")
+    plt.xlabel("Profundidad máxima")
+    plt.ylabel("Exactitud")
+    plt.legend()
+    plt.show()
+    ```
+
+    La exactitud en entrenamiento crece con la profundidad hasta llegar a 1 (el árbol memoriza los datos), mientras que la exactitud en validación crece mucho más despacio: a partir de cierta profundidad el árbol empieza a sobreajustar.
+    :::
+
+a.  Construir un árbol de decisión con la profundidad máxima que da mejor resultado y visualizarlo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Para que el árbol se pueda leer, dibujamos solo sus primeros niveles con el parámetro `max_depth` de `plot_tree`.
+
+    ```{python}
+    arbol_vino = busqueda_prof.best_estimator_
+    plt.figure(figsize=(18, 7))
+    plot_tree(arbol_vino, feature_names=X.columns, class_names=["No", "Sí"], filled=True, max_depth=3, fontsize=8)
+    plt.show()
+    ```
+    :::
+
+a.  ¿Cuál es la importancia de cada variable en el modelo?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    pd.Series(arbol_vino.feature_importances_, index=X.columns).sort_values().plot.barh()
+    plt.xlabel("Importancia")
+    plt.show()
+    ```
+    :::
+
+a.  Predecir la calidad de los 10 primeros vinos del conjunto de ejemplos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El método `predict_proba` devuelve la probabilidad de cada clase y el método `predict` la clase más probable.
+
+    ```{python}
+    pd.DataFrame({"P(no bueno)": arbol_vino.predict_proba(X.head(10))[:, 0],
+                  "P(bueno)": arbol_vino.predict_proba(X.head(10))[:, 1],
+                  "Predicción": arbol_vino.predict(X.head(10)),
+                  "Real": y.head(10)})
+    ```
     :::
 :::
 
