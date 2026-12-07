@@ -476,7 +476,7 @@ window.Quarto = {
 H = f(XW_1 + b_1), \qquad \hat Y = g(HW_2 + b_2),
 \]</span> donde <span class="math inline">\(X\)</span> es la matriz de datos, <span class="math inline">\(W_1, W_2\)</span> son las matrices de pesos, <span class="math inline">\(b_1, b_2\)</span> los vectores de sesgos y <span class="math inline">\(g\)</span> la función de activación de la capa de salida (sigmoide para clasificación binaria, <em>softmax</em> para clasificación multiclase).</p>
 <p>El aprendizaje en una red neuronal consiste en ajustar los pesos de las conexiones para minimizar el error entre la salida predicha y la salida real. Para ello se utiliza el algoritmo de <em>descenso del gradiente</em>: se calcula el gradiente de la función de pérdida respecto a cada peso mediante el algoritmo de <em>retropropagación</em> (que no es más que la regla de la cadena aplicada capa a capa) y se actualizan los pesos en la dirección contraria al gradiente.</p>
-<p>En esta práctica utilizaremos <a href="https://pytorch.org/">PyTorch</a>, una de las librerías de aprendizaje profundo más utilizadas. PyTorch trabaja con <em>tensores</em> (arrays multidimensionales similares a los de <code>numpy</code>) y es capaz de calcular automáticamente los gradientes de cualquier operación realizada con ellos (<em>autograd</em>). Para entender bien lo que ocurre en el entrenamiento, primero construiremos la red manejando directamente los tensores de pesos y escribiendo nosotros mismos el bucle de entrenamiento, y después veremos cómo simplificar el código con los módulos <code>torch.nn</code> y <code>torch.optim</code>.</p>
+<p>En esta práctica utilizaremos <a href="https://pytorch.org/">PyTorch</a>, una de las librerías de aprendizaje profundo más utilizadas. PyTorch trabaja con <em>tensores</em> (arrays multidimensionales similares a los de <code>numpy</code>) y es capaz de calcular automáticamente los gradientes de cualquier operación realizada con ellos (<em>autograd</em>). Para entender bien lo que ocurre en el entrenamiento, primero construiremos la red manejando directamente los tensores de pesos y escribiendo nosotros mismos el bucle de entrenamiento, y después veremos cómo simplificar el código con los módulos <code>torch.nn</code> y <code>torch.optim</code>. Por último, en cada solución hay también una pestaña con la versión en <a href="https://keras.io/">Keras 3</a>, una librería de alto nivel que permite definir y entrenar redes neuronales con muy pocas líneas y que puede funcionar sobre PyTorch, TensorFlow o JAX. Aquí la usaremos con PyTorch como motor de cálculo (<em>backend</em>), de modo que por debajo se ejecuta exactamente el mismo tipo de operaciones con tensores que hemos programado a mano.</p>
 <section id="ejercicios-resueltos" class="level2" data-number="7.1">
 <h2 data-number="7.1" class="anchored" data-anchor-id="ejercicios-resueltos"><span class="header-section-number">7.1</span> Ejercicios Resueltos</h2>
 <p>Para la realización de esta práctica se requieren los siguientes paquetes:</p>
@@ -486,8 +486,11 @@ H = f(XW_1 + b_1), \qquad \hat Y = g(HW_2 + b_2),
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns            <span class="co"># para gráficos estadísticos.</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch                     <span class="co"># para los tensores y la diferenciación automática.</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn             <span class="co"># para definir redes neuronales.</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split, StratifiedKFold  <span class="co"># para particionar los datos.</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> metrics      <span class="co"># para las métricas de evaluación.</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>os.environ[<span class="st">"KERAS_BACKEND"</span>] <span class="op">=</span> <span class="st">"torch"</span>  <span class="co"># Keras 3 usará PyTorch como motor de cálculo.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> keras                     <span class="co"># para definir y entrenar redes neuronales con una API de alto nivel.</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split, StratifiedKFold  <span class="co"># para particionar los datos.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> metrics      <span class="co"># para las métricas de evaluación.</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div id="exr-redes-neuronales-cancer" class="theorem exercise">
 <p><span class="theorem-title"><strong>Ejercicio 7.1</strong></span> El conjunto de datos <a href="datos/cancer-mama.csv">cancer-mama.csv</a> contiene información sobre las características de núcleos de células mamarias obtenidas de imágenes digitalizadas tanto de células cancerosas como no cancerosas obtenidas por biopsia. Las variables que contiene son:</p>
 <ul>
@@ -518,7 +521,7 @@ H = f(XW_1 + b_1), \qquad \hat Y = g(HW_2 + b_2),
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="2697fe2f" class="cell" data-execution_count="3">
+<div id="b969ed45" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/cancer-mama.csv"</span>).drop(columns<span class="op">=</span><span class="st">"ID"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -635,7 +638,7 @@ H = f(XW_1 + b_1), \qquad \hat Y = g(HW_2 + b_2),
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="eec5118f" class="cell" data-execution_count="4">
+<div id="236b574d" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
@@ -819,7 +822,7 @@ H = f(XW_1 + b_1), \qquad \hat Y = g(HW_2 + b_2),
 </div>
 </div>
 </div>
-<div id="5cb0d5bf" class="cell" data-execution_count="5">
+<div id="f39eb3e7" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Diagnostico"</span>].value_counts()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
 <pre><code>Diagnostico
@@ -845,7 +848,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="4593861b" class="cell" data-execution_count="6">
+<div id="9d305747" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sns.pairplot(df, hue<span class="op">=</span><span class="st">"Diagnostico"</span>, plot_kws<span class="op">=</span>{<span class="st">"alpha"</span>: <span class="fl">0.5</span>, <span class="st">"s"</span>: <span class="dv">10</span>}, height<span class="op">=</span><span class="fl">1.5</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -872,7 +875,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="460e33c8" class="cell" data-execution_count="7">
+<div id="2dcb4fb7" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"Diagnostico"</span>).to_numpy()</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> (df[<span class="st">"Diagnostico"</span>] <span class="op">==</span> <span class="st">"M"</span>).astype(<span class="bu">int</span>).to_numpy()</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>X_entrenamiento, X_test, y_entrenamiento, y_test <span class="op">=</span> train_test_split(X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">123</span>)</span>
@@ -898,7 +901,7 @@ Name: count, dtype: int64</code></pre>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Normalizamos con las medias y desviaciones típicas del conjunto de entrenamiento y convertimos los arrays de <code>numpy</code> en tensores de PyTorch con la función <a href="https://pytorch.org/docs/stable/generated/torch.tensor.html"><code>torch.tensor</code></a>. PyTorch trabaja por defecto con números reales de 32 bits (<code>float32</code>).</p>
-<div id="f050e76f" class="cell" data-execution_count="8">
+<div id="2fafb58c" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>medias, desviaciones <span class="op">=</span> X_entrenamiento.mean(axis<span class="op">=</span><span class="dv">0</span>), X_entrenamiento.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>Xe <span class="op">=</span> torch.tensor((X_entrenamiento <span class="op">-</span> medias) <span class="op">/</span> desviaciones, dtype<span class="op">=</span>torch.float32)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Xt <span class="op">=</span> torch.tensor((X_test <span class="op">-</span> medias) <span class="op">/</span> desviaciones, dtype<span class="op">=</span>torch.float32)</span>
@@ -936,6 +939,7 @@ L = -\frac{1}{n}\sum_{i=1}^n \left[y_i\log(\hat p_i) + (1-y_i)\log(1-\hat p_i)\r
 </ol>
 <p>Una <em>época</em> es una pasada completa por todos los casos del conjunto de entrenamiento, normalmente dividido en lotes pequeños (descenso del gradiente estocástico por lotes).</p>
 <p>Con el módulo <a href="https://pytorch.org/docs/stable/nn.html"><code>torch.nn</code></a> se puede definir la red como una secuencia de capas con <a href="https://pytorch.org/docs/stable/generated/torch.nn.Sequential.html"><code>nn.Sequential</code></a>, <a href="https://pytorch.org/docs/stable/generated/torch.nn.Linear.html"><code>nn.Linear</code></a> y <a href="https://pytorch.org/docs/stable/generated/torch.nn.ReLU.html"><code>nn.ReLU</code></a>, y con el módulo <a href="https://pytorch.org/docs/stable/optim.html"><code>torch.optim</code></a> se puede delegar la actualización de los pesos en un optimizador como <a href="https://pytorch.org/docs/stable/generated/torch.optim.SGD.html"><code>SGD</code></a> o <a href="https://pytorch.org/docs/stable/generated/torch.optim.Adam.html"><code>Adam</code></a>.</p>
+<p>En Keras 3 la red se define con <a href="https://keras.io/api/models/sequential/"><code>keras.Sequential</code></a> y capas <a href="https://keras.io/api/layers/core_layers/dense/"><code>keras.layers.Dense</code></a>, se configura con el método <a href="https://keras.io/api/models/model_training_apis/#compile-method"><code>compile</code></a> (optimizador, función de pérdida y métricas) y se entrena con el método <a href="https://keras.io/api/models/model_training_apis/#fit-method"><code>fit</code></a>, que implementa internamente el bucle de entrenamiento por épocas y lotes.</p>
 </div>
 </div>
 </div>
@@ -952,11 +956,11 @@ L = -\frac{1}{n}\sum_{i=1}^n \left[y_i\log(\hat p_i) + (1-y_i)\log(1-\hat p_i)\r
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Tensores y autograd</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">nn.Module y optimizador</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Tensores y autograd</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">nn.Module y optimizador</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Keras 3</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <p>Creamos los tensores de pesos de cada capa con valores iniciales aleatorios pequeños. El argumento <code>requires_grad=True</code> indica a PyTorch que debe registrar las operaciones que se hagan con ellos para poder calcular después los gradientes.</p>
-<div id="6abca763" class="cell" data-execution_count="9">
+<div id="58c9978b" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">123</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>n_entradas, n_ocultas <span class="op">=</span> Xe.shape[<span class="dv">1</span>], <span class="dv">10</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1037,7 +1041,7 @@ L = -\frac{1}{n}\sum_{i=1}^n \left[y_i\log(\hat p_i) + (1-y_i)\log(1-\hat p_i)\r
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <p>El mismo modelo se puede definir de forma más compacta con <code>nn.Sequential</code>. La capa <code>nn.Linear(10, 10)</code> contiene internamente la matriz de pesos y el vector de sesgos, y el optimizador <code>torch.optim.SGD</code> realiza la actualización <span class="math inline">\(w \leftarrow w - \eta\,\nabla_w L\)</span> con el método <code>step()</code>.</p>
-<div id="3c45a738" class="cell" data-execution_count="10">
+<div id="336e4f2a" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_red(n_entradas, n_ocultas, n_salidas<span class="op">=</span><span class="dv">1</span>):</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nn.Sequential(nn.Linear(n_entradas, n_ocultas), nn.ReLU(), nn.Linear(n_ocultas, n_salidas))</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1075,6 +1079,94 @@ L = -\frac{1}{n}\sum_{i=1}^n \left[y_i\log(\hat p_i) + (1-y_i)\log(1-\hat p_i)\r
 </div>
 <p>La función de pérdida <a href="https://pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html"><code>nn.BCEWithLogitsLoss</code></a> es la entropía cruzada binaria aplicada directamente sobre los logits, igual que nuestra función <code>entropia_cruzada_binaria</code>.</p>
 </div>
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
+<p>En Keras la capa de salida suele llevar la activación sigmoide, de modo que la red devuelve directamente la probabilidad, y la pérdida es <code>"binary_crossentropy"</code>. Todo el bucle de entrenamiento (barajar, recorrer los lotes, calcular la pérdida, retropropagar y actualizar los pesos) lo realiza el método <code>fit</code>. Keras acepta directamente arrays de <code>numpy</code>.</p>
+<div id="71dcc842" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>keras.utils.set_random_seed(<span class="dv">123</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>Xe_np, Xt_np <span class="op">=</span> Xe.numpy(), Xt.numpy()</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_red_keras(n_entradas, n_ocultas):</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    modelo <span class="op">=</span> keras.Sequential([</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        keras.Input(shape<span class="op">=</span>(n_entradas,)),</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        keras.layers.Dense(n_ocultas, activation<span class="op">=</span><span class="st">"relu"</span>),   <span class="co"># capa oculta</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        keras.layers.Dense(<span class="dv">1</span>, activation<span class="op">=</span><span class="st">"sigmoid"</span>)         <span class="co"># capa de salida</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    modelo.<span class="bu">compile</span>(optimizer<span class="op">=</span>keras.optimizers.SGD(learning_rate<span class="op">=</span><span class="fl">0.1</span>),</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>                   loss<span class="op">=</span><span class="st">"binary_crossentropy"</span>, metrics<span class="op">=</span>[<span class="st">"accuracy"</span>])</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> modelo</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>modelo_keras <span class="op">=</span> crear_red_keras(n_entradas, <span class="dv">10</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>modelo_keras.summary()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold">Model: "sequential"</span>
+</pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃<span style="font-weight: bold"> Layer (type)                    </span>┃<span style="font-weight: bold"> Output Shape           </span>┃<span style="font-weight: bold">       Param # </span>┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                   │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">10</span>)             │           <span style="color: #00af00; text-decoration-color: #00af00">110</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_1 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">1</span>)              │            <span style="color: #00af00; text-decoration-color: #00af00">11</span> │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+</pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Total params: </span><span style="color: #00af00; text-decoration-color: #00af00">121</span> (484.00 B)
+</pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">121</span> (484.00 B)
+</pre>
+</div>
+<div class="cell-output cell-output-display">
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace"><span style="font-weight: bold"> Non-trainable params: </span><span style="color: #00af00; text-decoration-color: #00af00">0</span> (0.00 B)
+</pre>
+</div>
+</div>
+<div id="c656e2d9" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>historial_keras <span class="op">=</span> modelo_keras.fit(Xe_np, y_entrenamiento, epochs<span class="op">=</span><span class="dv">2</span>, batch_size<span class="op">=</span><span class="dv">32</span>, verbose<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(historial_keras.history)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">accuracy</th>
+<th data-quarto-table-cell-role="th">loss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>0.797802</td>
+<td>0.502326</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>0.925275</td>
+<td>0.261665</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Con el motor de PyTorch, cada capa <code>Dense</code> guarda sus pesos en tensores de PyTorch, que podemos inspeccionar.</p>
+<div id="f17a601a" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>[(w.path, <span class="bu">tuple</span>(w.shape)) <span class="cf">for</span> w <span class="kw">in</span> modelo_keras.weights]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<pre><code>[('sequential/dense/kernel', (10, 10)),
+ ('sequential/dense/bias', (10,)),
+ ('sequential/dense_1/kernel', (10, 1)),
+ ('sequential/dense_1/bias', (1,))]</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <p>Para comprobar que entendemos lo que hace <code>backward()</code>, calculamos a mano los gradientes de la pérdida aplicando la regla de la cadena (retropropagación) y los comparamos con los que calcula PyTorch. Si <span class="math inline">\(Z_1 = XW_1 + b_1\)</span>, <span class="math inline">\(H = \mathrm{ReLU}(Z_1)\)</span>, <span class="math inline">\(z = HW_2 + b_2\)</span> y <span class="math inline">\(L\)</span> es la entropía cruzada binaria, entonces <span class="math display">\[
@@ -1084,23 +1176,23 @@ L = -\frac{1}{n}\sum_{i=1}^n \left[y_i\log(\hat p_i) + (1-y_i)\log(1-\hat p_i)\r
 \frac{\partial L}{\partial Z_1} = \frac{\partial L}{\partial H} \odot \mathbb{1}_{Z_1 &gt; 0},\quad
 \frac{\partial L}{\partial W_1} = X^\top \frac{\partial L}{\partial Z_1}.
 \]</span></p>
-<div id="8c3d1ea3" class="cell" data-execution_count="11">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>W1, b1, W2, b2 <span class="op">=</span> pesos</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Gradientes calculados por autograd.</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>perdida <span class="op">=</span> entropia_cruzada_binaria(red(Xe, pesos), ye)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>perdida.backward()</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Gradientes calculados a mano.</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    Z1 <span class="op">=</span> Xe <span class="op">@</span> W1 <span class="op">+</span> b1</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> torch.relu(Z1)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> torch.sigmoid(H <span class="op">@</span> W2 <span class="op">+</span> b2).squeeze(<span class="dv">1</span>)</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    dz <span class="op">=</span> ((p <span class="op">-</span> ye) <span class="op">/</span> <span class="bu">len</span>(ye)).unsqueeze(<span class="dv">1</span>)</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    dW2, db2 <span class="op">=</span> H.T <span class="op">@</span> dz, dz.<span class="bu">sum</span>(<span class="dv">0</span>)</span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    dZ1 <span class="op">=</span> (dz <span class="op">@</span> W2.T) <span class="op">*</span> (Z1 <span class="op">&gt;</span> <span class="dv">0</span>)</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    dW1, db1 <span class="op">=</span> Xe.T <span class="op">@</span> dZ1, dZ1.<span class="bu">sum</span>(<span class="dv">0</span>)</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, manual, w <span class="kw">in</span> [(<span class="st">"W1"</span>, dW1, W1), (<span class="st">"b1"</span>, db1, b1), (<span class="st">"W2"</span>, dW2, W2), (<span class="st">"b2"</span>, db2, b2)]:</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(nombre, torch.allclose(manual, w.grad, atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    w.grad.zero_()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="99827645" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>W1, b1, W2, b2 <span class="op">=</span> pesos</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Gradientes calculados por autograd.</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>perdida <span class="op">=</span> entropia_cruzada_binaria(red(Xe, pesos), ye)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>perdida.backward()</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Gradientes calculados a mano.</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    Z1 <span class="op">=</span> Xe <span class="op">@</span> W1 <span class="op">+</span> b1</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    H <span class="op">=</span> torch.relu(Z1)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> torch.sigmoid(H <span class="op">@</span> W2 <span class="op">+</span> b2).squeeze(<span class="dv">1</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    dz <span class="op">=</span> ((p <span class="op">-</span> ye) <span class="op">/</span> <span class="bu">len</span>(ye)).unsqueeze(<span class="dv">1</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    dW2, db2 <span class="op">=</span> H.T <span class="op">@</span> dz, dz.<span class="bu">sum</span>(<span class="dv">0</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    dZ1 <span class="op">=</span> (dz <span class="op">@</span> W2.T) <span class="op">*</span> (Z1 <span class="op">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    dW1, db1 <span class="op">=</span> Xe.T <span class="op">@</span> dZ1, dZ1.<span class="bu">sum</span>(<span class="dv">0</span>)</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, manual, w <span class="kw">in</span> [(<span class="st">"W1"</span>, dW1, W1), (<span class="st">"b1"</span>, db1, b1), (<span class="st">"W2"</span>, dW2, W2), (<span class="st">"b2"</span>, db2, b2)]:</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(nombre, torch.allclose(manual, w.grad, atol<span class="op">=</span><span class="fl">1e-6</span>))</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    w.grad.zero_()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>W1 True
 b1 True
@@ -1124,18 +1216,22 @@ b2 True</code></pre>
 </div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Keras 3</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <p>Para predecir no necesitamos calcular gradientes, así que usamos el contexto <code>torch.no_grad()</code>. Convertimos los tensores de nuevo a arrays de <code>numpy</code> con el método <code>numpy()</code> para usar las funciones del módulo <code>metrics</code> de <code>scikit-learn</code>.</p>
-<div id="2adefe45" class="cell" data-execution_count="12">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluar(pesos, X, y):</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>        proba <span class="op">=</span> torch.sigmoid(red(X, pesos)).numpy()</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> (proba <span class="op">&gt;</span> <span class="fl">0.5</span>).astype(<span class="bu">int</span>)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.crosstab(y, pred, rownames<span class="op">=</span>[<span class="st">"Real"</span>], colnames<span class="op">=</span>[<span class="st">"Predicción"</span>]))</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(y, pred)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y, proba)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> proba</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>proba_2 <span class="op">=</span> evaluar(pesos, Xt, y_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="00802482" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluar(pesos, X, y):</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        proba <span class="op">=</span> torch.sigmoid(red(X, pesos)).numpy()</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> (proba <span class="op">&gt;</span> <span class="fl">0.5</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.crosstab(y, pred, rownames<span class="op">=</span>[<span class="st">"Real"</span>], colnames<span class="op">=</span>[<span class="st">"Predicción"</span>]))</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(y, pred)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y, proba)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> proba</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>proba_2 <span class="op">=</span> evaluar(pesos, Xt, y_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Predicción   0   1
 Real              
@@ -1143,6 +1239,31 @@ Real
 1            2  40
 Exactitud: 0.9474
 AUC: 0.9769</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<p>El método <a href="https://keras.io/api/models/model_training_apis/#predict-method"><code>predict</code></a> devuelve las probabilidades de la capa de salida.</p>
+<div id="caac4d72" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluar_keras(modelo, X, y):</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    proba <span class="op">=</span> modelo.predict(X, verbose<span class="op">=</span><span class="dv">0</span>).ravel()</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    pred <span class="op">=</span> (proba <span class="op">&gt;</span> <span class="fl">0.5</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.crosstab(y, pred, rownames<span class="op">=</span>[<span class="st">"Real"</span>], colnames<span class="op">=</span>[<span class="st">"Predicción"</span>]))</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(y, pred)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y, proba)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> proba</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>proba_keras_2 <span class="op">=</span> evaluar_keras(modelo_keras, Xt_np, y_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Predicción   0   1
+Real              
+0           69   3
+1            3  39
+Exactitud: 0.9474
+AUC: 0.9805</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 <p>Incluso con solo dos épocas la red ya clasifica bien la mayoría de los casos, aunque como veremos todavía puede mejorar.</p>
@@ -1162,24 +1283,28 @@ AUC: 0.9769</code></pre>
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Keras 3</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <p>Reinicializamos los pesos y entrenamos 10 épocas, guardando la pérdida en el conjunto de entrenamiento y en el de test al final de cada época.</p>
-<div id="459b766f" class="cell" data-execution_count="13">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">123</span>)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>pesos <span class="op">=</span> inicializar_pesos(n_entradas, n_ocultas)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>historial <span class="op">=</span> entrenar(pesos, Xe, ye, epocas<span class="op">=</span><span class="dv">10</span>, X_val<span class="op">=</span>Xt, y_val<span class="op">=</span>yt)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>historial.plot(x<span class="op">=</span><span class="st">"época"</span>, y<span class="op">=</span>[<span class="st">"entrenamiento"</span>, <span class="st">"test"</span>], marker<span class="op">=</span><span class="st">"o"</span>)</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Entropía cruzada"</span>)</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="dbd97a22" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">123</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>pesos <span class="op">=</span> inicializar_pesos(n_entradas, n_ocultas)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>historial <span class="op">=</span> entrenar(pesos, Xe, ye, epocas<span class="op">=</span><span class="dv">10</span>, X_val<span class="op">=</span>Xt, y_val<span class="op">=</span>yt)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>historial.plot(x<span class="op">=</span><span class="st">"época"</span>, y<span class="op">=</span>[<span class="st">"entrenamiento"</span>, <span class="st">"test"</span>], marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Entropía cruzada"</span>)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="07-redes-neuronales_files/figure-html/cell-13-output-1.png" width="607" height="438" class="figure-img"></p>
+<p><img src="07-redes-neuronales_files/figure-html/cell-17-output-1.png" width="607" height="438" class="figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<div id="2c7ec37c" class="cell" data-execution_count="14">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>proba_10 <span class="op">=</span> evaluar(pesos, Xt, y_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="0f01af5d" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>proba_10 <span class="op">=</span> evaluar(pesos, Xt, y_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Predicción   0   1
 Real              
@@ -1189,20 +1314,55 @@ Exactitud: 0.9561
 AUC: 0.9802</code></pre>
 </div>
 </div>
-<p>La pérdida disminuye rápidamente en las primeras épocas y luego se estabiliza. Si siguiésemos entrenando muchas más épocas, la pérdida en entrenamiento seguiría bajando pero la de test podría empezar a subir: es el sobreajuste.</p>
-<div id="a704f007" class="cell" data-execution_count="15">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, p <span class="kw">in</span> [(<span class="st">"2 épocas"</span>, proba_2), (<span class="st">"10 épocas"</span>, proba_10)]:</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    tfp, tvp, _ <span class="op">=</span> metrics.roc_curve(y_test, p)</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    plt.plot(tfp, tvp, label<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">, AUC = </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y_test, p)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>plt.plot([<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>], linestyle<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"gray"</span>)</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"1 - Especificidad"</span>)</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Sensibilidad"</span>)</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<p>Con el parámetro <code>validation_data</code> del método <code>fit</code>, Keras calcula también la pérdida en el conjunto de test al final de cada época.</p>
+<div id="df09c453" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>keras.utils.set_random_seed(<span class="dv">123</span>)</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>modelo_keras <span class="op">=</span> crear_red_keras(n_entradas, <span class="dv">10</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>historial_keras <span class="op">=</span> modelo_keras.fit(Xe_np, y_entrenamiento, epochs<span class="op">=</span><span class="dv">10</span>, batch_size<span class="op">=</span><span class="dv">32</span>, </span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>                                   validation_data<span class="op">=</span>(Xt_np, y_test), verbose<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(historial_keras.history)[[<span class="st">"loss"</span>, <span class="st">"val_loss"</span>]].plot(marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Época"</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Entropía cruzada"</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="07-redes-neuronales_files/figure-html/cell-15-output-1.png" width="597" height="437" class="figure-img"></p>
+<p><img src="07-redes-neuronales_files/figure-html/cell-19-output-1.png" width="607" height="440" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="99569cf2" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>proba_keras_10 <span class="op">=</span> evaluar_keras(modelo_keras, Xt_np, y_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Predicción   0   1
+Real              
+0           69   3
+1            2  40
+Exactitud: 0.9561
+AUC: 0.9825</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>La pérdida disminuye rápidamente en las primeras épocas y luego se estabiliza. Si siguiésemos entrenando muchas más épocas, la pérdida en entrenamiento seguiría bajando pero la de test podría empezar a subir: es el sobreajuste.</p>
+<div id="b37e0d1c" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, p <span class="kw">in</span> [(<span class="st">"PyTorch, 2 épocas"</span>, proba_2), (<span class="st">"PyTorch, 10 épocas"</span>, proba_10),</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>                  (<span class="st">"Keras, 2 épocas"</span>, proba_keras_2), (<span class="st">"Keras, 10 épocas"</span>, proba_keras_10)]:</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    tfp, tvp, _ <span class="op">=</span> metrics.roc_curve(y_test, p)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    plt.plot(tfp, tvp, label<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">, AUC = </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y_test, p)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>plt.plot([<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>], linestyle<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"gray"</span>)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"1 - Especificidad"</span>)</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Sensibilidad"</span>)</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07-redes-neuronales_files/figure-html/cell-21-output-1.png" width="597" height="437" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1314,10 +1474,10 @@ AUC: 0.9802</code></pre>
 </div>
 <div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="67ef6618" class="cell" data-execution_count="16">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/vinos.csv"</span>)</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="15">
+<div id="d67c50db" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/vinos.csv"</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="21">
 <div>
 
 
@@ -1449,9 +1609,9 @@ AUC: 0.9802</code></pre>
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="c31429af" class="cell" data-execution_count="17">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="16">
+<div id="59546666" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
 <div>
 
 
@@ -1699,11 +1859,11 @@ AUC: 0.9802</code></pre>
 </div>
 <div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="02dfe2f9" class="cell" data-execution_count="18">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>categorias <span class="op">=</span> [<span class="st">"Muy malo"</span>, <span class="st">"Malo"</span>, <span class="st">"Regular"</span>, <span class="st">"Bueno"</span>, <span class="st">"Muy bueno"</span>, <span class="st">"Excelente"</span>]</span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>] <span class="op">=</span> pd.cut(df[<span class="st">"calidad"</span>], bins<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>], labels<span class="op">=</span>categorias)</span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>].head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="17">
+<div id="1194299a" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>categorias <span class="op">=</span> [<span class="st">"Muy malo"</span>, <span class="st">"Malo"</span>, <span class="st">"Regular"</span>, <span class="st">"Bueno"</span>, <span class="st">"Muy bueno"</span>, <span class="st">"Excelente"</span>]</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>] <span class="op">=</span> pd.cut(df[<span class="st">"calidad"</span>], bins<span class="op">=</span>[<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>], labels<span class="op">=</span>categorias)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>].head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="23">
 <pre><code>0    Bueno
 1    Bueno
 2    Bueno
@@ -1729,9 +1889,9 @@ Categories (6, str): ['Muy malo' &lt; 'Malo' &lt; 'Regular' &lt; 'Bueno' &lt; 'M
 </div>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="049e2b55" class="cell" data-execution_count="19">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>].value_counts(sort<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="18">
+<div id="918519b4" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>].value_counts(sort<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="24">
 <pre><code>calidad
 Muy malo        0
 Malo          236
@@ -1743,11 +1903,11 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p>No hay ningún vino en la categoría “Muy malo” y solo hay 5 en la categoría “Excelente”, así que eliminamos las categorías vacías.</p>
-<div id="4a7b004d" class="cell" data-execution_count="20">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>] <span class="op">=</span> df[<span class="st">"calidad"</span>].cat.remove_unused_categories()</span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>clases <span class="op">=</span> <span class="bu">list</span>(df[<span class="st">"calidad"</span>].cat.categories)</span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>clases</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="19">
+<div id="31000c38" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"calidad"</span>] <span class="op">=</span> df[<span class="st">"calidad"</span>].cat.remove_unused_categories()</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>clases <span class="op">=</span> <span class="bu">list</span>(df[<span class="st">"calidad"</span>].cat.categories)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>clases</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="25">
 <pre><code>['Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente']</code></pre>
 </div>
 </div>
@@ -1767,10 +1927,10 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="16576777" class="cell" data-execution_count="21">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>df_entrenamiento, df_test <span class="op">=</span> train_test_split(df, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>df[<span class="st">"calidad"</span>], random_state<span class="op">=</span><span class="dv">123</span>)</span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>df_entrenamiento[<span class="st">"calidad"</span>].value_counts(sort<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="20">
+<div id="e6adff42" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>df_entrenamiento, df_test <span class="op">=</span> train_test_split(df, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>df[<span class="st">"calidad"</span>], random_state<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>df_entrenamiento[<span class="st">"calidad"</span>].value_counts(sort<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="26">
 <pre><code>calidad
 Malo          189
 Regular      1402
@@ -1797,21 +1957,21 @@ Name: count, dtype: int64</code></pre>
 <div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Para clasificación multiclase la variable objetivo se codifica con el índice de cada clase (0, 1, 2, …), que en PyTorch debe ser un tensor de enteros (<code>long</code>).</p>
-<div id="c08a0d88" class="cell" data-execution_count="22">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>numericas <span class="op">=</span> df.columns.drop([<span class="st">"tipo"</span>, <span class="st">"calidad"</span>])</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>medias, desviaciones <span class="op">=</span> df_entrenamiento[numericas].mean(), df_entrenamiento[numericas].std()</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> preparar(d):</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> (d[numericas] <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    dummy <span class="op">=</span> (d[[<span class="st">"tipo"</span>]] <span class="op">==</span> <span class="st">"tinto"</span>).astype(<span class="bu">float</span>).rename(columns<span class="op">=</span>{<span class="st">"tipo"</span>: <span class="st">"tipo_tinto"</span>})</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> torch.tensor(pd.concat([num, dummy], axis<span class="op">=</span><span class="dv">1</span>).to_numpy(), dtype<span class="op">=</span>torch.float32)</span>
-<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> torch.tensor(d[<span class="st">"calidad"</span>].cat.codes.to_numpy(), dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
-<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X, y</span>
-<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>Xe, ye <span class="op">=</span> preparar(df_entrenamiento)</span>
-<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>Xt, yt <span class="op">=</span> preparar(df_test)</span>
-<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>Xe.shape, ye[:<span class="dv">10</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="21">
+<div id="f389b02e" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>numericas <span class="op">=</span> df.columns.drop([<span class="st">"tipo"</span>, <span class="st">"calidad"</span>])</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>medias, desviaciones <span class="op">=</span> df_entrenamiento[numericas].mean(), df_entrenamiento[numericas].std()</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> preparar(d):</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    num <span class="op">=</span> (d[numericas] <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    dummy <span class="op">=</span> (d[[<span class="st">"tipo"</span>]] <span class="op">==</span> <span class="st">"tinto"</span>).astype(<span class="bu">float</span>).rename(columns<span class="op">=</span>{<span class="st">"tipo"</span>: <span class="st">"tipo_tinto"</span>})</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> torch.tensor(pd.concat([num, dummy], axis<span class="op">=</span><span class="dv">1</span>).to_numpy(), dtype<span class="op">=</span>torch.float32)</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> torch.tensor(d[<span class="st">"calidad"</span>].cat.codes.to_numpy(), dtype<span class="op">=</span>torch.<span class="bu">long</span>)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> X, y</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>Xe, ye <span class="op">=</span> preparar(df_entrenamiento)</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>Xt, yt <span class="op">=</span> preparar(df_test)</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>Xe.shape, ye[:<span class="dv">10</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="27">
 <pre><code>(torch.Size([4256, 13]), tensor([3, 2, 2, 3, 2, 2, 3, 2, 2, 2]))</code></pre>
 </div>
 </div>
@@ -1850,51 +2010,55 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">Keras 3</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
 <p>Definimos la entropía cruzada a partir de los logits usando la función <code>logsumexp</code>, que calcula <span class="math inline">\(\log\sum_k e^{z_k}\)</span> de forma numéricamente estable, y comprobamos que coincide con la de PyTorch.</p>
-<div id="ae0e1bdc" class="cell" data-execution_count="23">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entropia_cruzada(Z, y):</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># log p_{i,y_i} = z_{i,y_i} - log(sum_k exp(z_{i,k}))</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    log_p <span class="op">=</span> Z[torch.arange(<span class="bu">len</span>(y)), y] <span class="op">-</span> torch.logsumexp(Z, dim<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>log_p.mean()</span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> torch.randn(<span class="dv">5</span>, <span class="bu">len</span>(clases))</span>
-<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>entropia_cruzada(Z, ye[:<span class="dv">5</span>]), nn.CrossEntropyLoss()(Z, ye[:<span class="dv">5</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="22">
-<pre><code>(tensor(1.6751), tensor(1.6751))</code></pre>
+<div id="99e5a7d2" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entropia_cruzada(Z, y):</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># log p_{i,y_i} = z_{i,y_i} - log(sum_k exp(z_{i,k}))</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>    log_p <span class="op">=</span> Z[torch.arange(<span class="bu">len</span>(y)), y] <span class="op">-</span> torch.logsumexp(Z, dim<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span>log_p.mean()</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> torch.randn(<span class="dv">5</span>, <span class="bu">len</span>(clases))</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>entropia_cruzada(Z, ye[:<span class="dv">5</span>]), nn.CrossEntropyLoss()(Z, ye[:<span class="dv">5</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="28">
+<pre><code>(tensor(1.2223), tensor(1.2223))</code></pre>
 </div>
 </div>
 <p>Para entrenar las redes usamos la función <code>entrenar_modulo</code> del ejercicio anterior, con el optimizador <a href="https://pytorch.org/docs/stable/generated/torch.optim.Adam.html"><code>Adam</code></a>, que adapta la tasa de aprendizaje de cada peso y suele converger más rápido que el descenso del gradiente simple.</p>
-<div id="b497c04b" class="cell" data-execution_count="24">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entrenar_red(X, y, n_ocultas, epocas<span class="op">=</span><span class="dv">60</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)</span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    modelo <span class="op">=</span> crear_red(X.shape[<span class="dv">1</span>], n_ocultas, n_salidas<span class="op">=</span><span class="bu">len</span>(clases))</span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>    optimizador <span class="op">=</span> torch.optim.Adam(modelo.parameters(), lr<span class="op">=</span><span class="fl">0.005</span>)</span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>    entrenar_modulo(modelo, X, y, epocas, entropia_cruzada, optimizador, tam_lote<span class="op">=</span><span class="dv">64</span>)</span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> modelo</span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predecir_proba(modelo, X):</span>
-<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
-<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> torch.softmax(modelo(X), dim<span class="op">=</span><span class="dv">1</span>).numpy()</span>
-<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> auc_multiclase(y, proba):</span>
-<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""AUC de cada clase frente al resto, promediado según la frecuencia de cada clase."""</span></span>
-<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a>    presentes <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(proba.shape[<span class="dv">1</span>]) <span class="cf">if</span> <span class="dv">0</span> <span class="op">&lt;</span> np.<span class="bu">sum</span>(y <span class="op">==</span> c) <span class="op">&lt;</span> <span class="bu">len</span>(y)]</span>
-<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>    aucs <span class="op">=</span> [metrics.roc_auc_score(y <span class="op">==</span> c, proba[:, c]) <span class="cf">for</span> c <span class="kw">in</span> presentes]</span>
-<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.average(aucs, weights<span class="op">=</span>[np.<span class="bu">sum</span>(y <span class="op">==</span> c) <span class="cf">for</span> c <span class="kw">in</span> presentes])</span>
-<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a>pliegues <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>)</span>
-<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> []</span>
-<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n_ocultas <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">25</span>]:</span>
-<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ent, val <span class="kw">in</span> pliegues.split(Xe, ye):</span>
-<span id="cb37-22"><a href="#cb37-22" aria-hidden="true" tabindex="-1"></a>        modelo <span class="op">=</span> entrenar_red(Xe[ent], ye[ent], n_ocultas)</span>
-<span id="cb37-23"><a href="#cb37-23" aria-hidden="true" tabindex="-1"></a>        proba <span class="op">=</span> predecir_proba(modelo, Xe[val])</span>
-<span id="cb37-24"><a href="#cb37-24" aria-hidden="true" tabindex="-1"></a>        y_val <span class="op">=</span> ye[val].numpy()</span>
-<span id="cb37-25"><a href="#cb37-25" aria-hidden="true" tabindex="-1"></a>        resultados.append({<span class="st">"Neuronas"</span>: n_ocultas,</span>
-<span id="cb37-26"><a href="#cb37-26" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Exactitud"</span>: metrics.accuracy_score(y_val, proba.argmax(axis<span class="op">=</span><span class="dv">1</span>)),</span>
-<span id="cb37-27"><a href="#cb37-27" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"AUC"</span>: auc_multiclase(y_val, proba)})</span>
-<span id="cb37-28"><a href="#cb37-28" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> pd.DataFrame(resultados).groupby(<span class="st">"Neuronas"</span>).agg([<span class="st">"mean"</span>, <span class="st">"std"</span>])</span>
-<span id="cb37-29"><a href="#cb37-29" aria-hidden="true" tabindex="-1"></a>resultados</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-display" data-execution_count="23">
+<div id="9170a3d8" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entrenar_red(X, y, n_ocultas, epocas<span class="op">=</span><span class="dv">60</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(semilla)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>    modelo <span class="op">=</span> crear_red(X.shape[<span class="dv">1</span>], n_ocultas, n_salidas<span class="op">=</span><span class="bu">len</span>(clases))</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    optimizador <span class="op">=</span> torch.optim.Adam(modelo.parameters(), lr<span class="op">=</span><span class="fl">0.005</span>)</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    entrenar_modulo(modelo, X, y, epocas, entropia_cruzada, optimizador, tam_lote<span class="op">=</span><span class="dv">64</span>)</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> modelo</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predecir_proba(modelo, X):</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> torch.no_grad():</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> torch.softmax(modelo(X), dim<span class="op">=</span><span class="dv">1</span>).numpy()</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> auc_multiclase(y, proba):</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""AUC de cada clase frente al resto, promediado según la frecuencia de cada clase."""</span></span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>    presentes <span class="op">=</span> [c <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">range</span>(proba.shape[<span class="dv">1</span>]) <span class="cf">if</span> <span class="dv">0</span> <span class="op">&lt;</span> np.<span class="bu">sum</span>(y <span class="op">==</span> c) <span class="op">&lt;</span> <span class="bu">len</span>(y)]</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>    aucs <span class="op">=</span> [metrics.roc_auc_score(y <span class="op">==</span> c, proba[:, c]) <span class="cf">for</span> c <span class="kw">in</span> presentes]</span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.average(aucs, weights<span class="op">=</span>[np.<span class="bu">sum</span>(y <span class="op">==</span> c) <span class="cf">for</span> c <span class="kw">in</span> presentes])</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>pliegues <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> []</span>
+<span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n_ocultas <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">25</span>]:</span>
+<span id="cb46-21"><a href="#cb46-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ent, val <span class="kw">in</span> pliegues.split(Xe, ye):</span>
+<span id="cb46-22"><a href="#cb46-22" aria-hidden="true" tabindex="-1"></a>        modelo <span class="op">=</span> entrenar_red(Xe[ent], ye[ent], n_ocultas)</span>
+<span id="cb46-23"><a href="#cb46-23" aria-hidden="true" tabindex="-1"></a>        proba <span class="op">=</span> predecir_proba(modelo, Xe[val])</span>
+<span id="cb46-24"><a href="#cb46-24" aria-hidden="true" tabindex="-1"></a>        y_val <span class="op">=</span> ye[val].numpy()</span>
+<span id="cb46-25"><a href="#cb46-25" aria-hidden="true" tabindex="-1"></a>        resultados.append({<span class="st">"Neuronas"</span>: n_ocultas,</span>
+<span id="cb46-26"><a href="#cb46-26" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Exactitud"</span>: metrics.accuracy_score(y_val, proba.argmax(axis<span class="op">=</span><span class="dv">1</span>)),</span>
+<span id="cb46-27"><a href="#cb46-27" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"AUC"</span>: auc_multiclase(y_val, proba)})</span>
+<span id="cb46-28"><a href="#cb46-28" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> pd.DataFrame(resultados).groupby(<span class="st">"Neuronas"</span>).agg([<span class="st">"mean"</span>, <span class="st">"std"</span>])</span>
+<span id="cb46-29"><a href="#cb46-29" aria-hidden="true" tabindex="-1"></a>resultados</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="29">
 <div>
 
 
@@ -1957,6 +2121,97 @@ Name: count, dtype: int64</code></pre>
 </div>
 <p>Observa que la función <code>entrenar_modulo</code> aplicaba <code>squeeze(1)</code> a la salida de la red, pensando en el caso binario con una sola neurona de salida. Con <span class="math inline">\(C&gt;1\)</span> salidas <code>squeeze(1)</code> no hace nada, así que la función sirve igualmente para el caso multiclase.</p>
 </div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<p>Para clasificación multiclase la capa de salida tiene una neurona por clase con activación <code>"softmax"</code>, y como la variable objetivo está codificada con el índice de cada clase, se usa la pérdida <code>"sparse_categorical_crossentropy"</code>. La función <code>auc_multiclase</code> se define en la pestaña de PyTorch.</p>
+<div id="a84e1720" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> entrenar_red_keras(X, y, n_ocultas, epocas<span class="op">=</span><span class="dv">60</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    keras.utils.set_random_seed(semilla)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    modelo <span class="op">=</span> keras.Sequential([</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>        keras.Input(shape<span class="op">=</span>(X.shape[<span class="dv">1</span>],)),</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>        keras.layers.Dense(n_ocultas, activation<span class="op">=</span><span class="st">"relu"</span>),</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>        keras.layers.Dense(<span class="bu">len</span>(clases), activation<span class="op">=</span><span class="st">"softmax"</span>)</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    ])</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>    modelo.<span class="bu">compile</span>(optimizer<span class="op">=</span>keras.optimizers.Adam(learning_rate<span class="op">=</span><span class="fl">0.005</span>),</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>                   loss<span class="op">=</span><span class="st">"sparse_categorical_crossentropy"</span>, metrics<span class="op">=</span>[<span class="st">"accuracy"</span>])</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>    modelo.fit(X, y, epochs<span class="op">=</span>epocas, batch_size<span class="op">=</span><span class="dv">64</span>, verbose<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> modelo</span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>Xe_np, ye_np, Xt_np, yt_np <span class="op">=</span> Xe.numpy(), ye.numpy(), Xt.numpy(), yt.numpy()</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>resultados_keras <span class="op">=</span> []</span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n_ocultas <span class="kw">in</span> [<span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="dv">25</span>]:</span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ent, val <span class="kw">in</span> pliegues.split(Xe_np, ye_np):</span>
+<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a>        modelo <span class="op">=</span> entrenar_red_keras(Xe_np[ent], ye_np[ent], n_ocultas)</span>
+<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a>        proba <span class="op">=</span> modelo.predict(Xe_np[val], verbose<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a>        resultados_keras.append({<span class="st">"Neuronas"</span>: n_ocultas,</span>
+<span id="cb47-20"><a href="#cb47-20" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"Exactitud"</span>: metrics.accuracy_score(ye_np[val], proba.argmax(axis<span class="op">=</span><span class="dv">1</span>)),</span>
+<span id="cb47-21"><a href="#cb47-21" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"AUC"</span>: auc_multiclase(ye_np[val], proba)})</span>
+<span id="cb47-22"><a href="#cb47-22" aria-hidden="true" tabindex="-1"></a>resultados_keras <span class="op">=</span> pd.DataFrame(resultados_keras).groupby(<span class="st">"Neuronas"</span>).agg([<span class="st">"mean"</span>, <span class="st">"std"</span>])</span>
+<span id="cb47-23"><a href="#cb47-23" aria-hidden="true" tabindex="-1"></a>resultados_keras</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="30">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th colspan="2" data-quarto-table-cell-role="th" data-halign="left">Exactitud</th>
+<th colspan="2" data-quarto-table-cell-role="th" data-halign="left">AUC</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+</tr>
+<tr class="header">
+<th data-quarto-table-cell-role="th">Neuronas</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>0.593982</td>
+<td>0.015264</td>
+<td>0.767471</td>
+<td>0.012700</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">15</th>
+<td>0.588814</td>
+<td>0.023282</td>
+<td>0.769412</td>
+<td>0.018300</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">20</th>
+<td>0.588579</td>
+<td>0.025615</td>
+<td>0.772632</td>
+<td>0.017439</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">25</th>
+<td>0.586938</td>
+<td>0.018452</td>
+<td>0.772281</td>
+<td>0.017436</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div></li>
 <li><p>Seleccionar el mejor modelo según la exactitud y entrenarlo con el conjunto de entrenamiento.</p>
@@ -1972,12 +2227,29 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="6a00579c" class="cell" data-execution_count="25">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>mejor <span class="op">=</span> resultados[(<span class="st">"Exactitud"</span>, <span class="st">"mean"</span>)].idxmax()</span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mejor número de neuronas en la capa oculta: </span><span class="sc">{</span>mejor<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>modelo_final <span class="op">=</span> entrenar_red(Xe, ye, mejor)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Keras 3</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<div id="ef9ff15c" class="cell" data-execution_count="31">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>mejor <span class="op">=</span> resultados[(<span class="st">"Exactitud"</span>, <span class="st">"mean"</span>)].idxmax()</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mejor número de neuronas en la capa oculta: </span><span class="sc">{</span>mejor<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>modelo_final <span class="op">=</span> entrenar_red(Xe, ye, mejor)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Mejor número de neuronas en la capa oculta: 15</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div id="20e95dcf" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>mejor_keras <span class="op">=</span> resultados_keras[(<span class="st">"Exactitud"</span>, <span class="st">"mean"</span>)].idxmax()</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mejor número de neuronas en la capa oculta: </span><span class="sc">{</span>mejor_keras<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>modelo_final_keras <span class="op">=</span> entrenar_red_keras(Xe_np, ye_np, mejor_keras)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Mejor número de neuronas en la capa oculta: 10</code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1996,24 +2268,54 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="fa388f85" class="cell" data-execution_count="26">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>proba <span class="op">=</span> predecir_proba(modelo_final, Xt)</span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> proba.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(yt, pred)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>auc_multiclase(yt.numpy(), proba)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Keras 3</a></li></ul>
+<div class="tab-content">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
+<div id="2a780878" class="cell" data-execution_count="33">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>proba <span class="op">=</span> predecir_proba(modelo_final, Xt)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> proba.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(yt, pred)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>auc_multiclase(yt.numpy(), proba)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Exactitud: 0.6175
 AUC: 0.7847</code></pre>
 </div>
 </div>
-<div id="737eb3d4" class="cell" data-execution_count="27">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>metrics.ConfusionMatrixDisplay.from_predictions(yt.numpy(), pred, labels<span class="op">=</span><span class="bu">range</span>(<span class="bu">len</span>(clases)), display_labels<span class="op">=</span>clases)</span>
-<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="8697838b" class="cell" data-execution_count="34">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>metrics.ConfusionMatrixDisplay.from_predictions(yt.numpy(), pred, labels<span class="op">=</span><span class="bu">range</span>(<span class="bu">len</span>(clases)), display_labels<span class="op">=</span>clases)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="07-redes-neuronales_files/figure-html/cell-27-output-1.png" width="589" height="437" class="figure-img"></p>
+<p><img src="07-redes-neuronales_files/figure-html/cell-35-output-1.png" width="589" height="437" class="figure-img"></p>
 </figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
+<div id="936a92d2" class="cell" data-execution_count="35">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>proba_keras <span class="op">=</span> modelo_final_keras.predict(Xt_np, verbose<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>pred_keras <span class="op">=</span> proba_keras.argmax(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(yt_np, pred_keras)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>auc_multiclase(yt_np, proba_keras)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Exactitud: 0.6128
+AUC: 0.7870</code></pre>
+</div>
+</div>
+<div id="55b62257" class="cell" data-execution_count="36">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>metrics.ConfusionMatrixDisplay.from_predictions(yt_np, pred_keras, labels<span class="op">=</span><span class="bu">range</span>(<span class="bu">len</span>(clases)), display_labels<span class="op">=</span>clases)</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="07-redes-neuronales_files/figure-html/cell-37-output-1.png" width="589" height="437" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -2046,7 +2348,7 @@ AUC: 0.7847</code></pre>
 <li>Crear un dataframe con los datos del archivo <a href="datos/infartos.csv"><code>infartos.csv</code></a>.</li>
 <li>Realizar un análisis exploratorio de los datos.</li>
 <li>Dividir el conjunto de datos en dos subconjuntos, uno de entrenamiento y otro de test. Utilizar el 80% de los datos para entrenamiento y el 20% restante para test.</li>
-<li>Construir una red neuronal con PyTorch para predecir el riesgo de infarto explorando distinto número de neuronas en la capa oculta y validando los modelos mediante validación cruzada de 5 pliegues. ¿Qué número de neuronas tiene el mejor modelo según la exactitud?</li>
+<li>Construir una red neuronal con PyTorch y con Keras 3 para predecir el riesgo de infarto explorando distinto número de neuronas en la capa oculta y validando los modelos mediante validación cruzada de 5 pliegues. ¿Qué número de neuronas tiene el mejor modelo según la exactitud?</li>
 <li>Entrenar el mejor modelo del apartado anterior con el conjunto de entrenamiento y evaluarlo con el conjunto de test. Calcular la matriz de confusión y también la precisión, sensibilidad y la especificidad.</li>
 <li>Añadir una segunda capa oculta a la red y comprobar si mejora el modelo. ¿Cómo cambia el número de parámetros de la red?</li>
 </ol>
