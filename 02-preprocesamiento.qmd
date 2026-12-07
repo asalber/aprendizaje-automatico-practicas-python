@@ -1,0 +1,522 @@
+---
+title: Preprocesamiento de datos
+lang: es
+---
+
+Esta práctica contiene ejercicios que muestran como preprocesar un conjunto de datos en Python. El preprocesamiento de datos es una tarea fundamental en el análisis de datos que consiste en la limpieza, transformación y preparación de los datos para su análisis. El preprocesamiento de datos incluye tareas como
+
+- Limpieza de datos.
+- Imputación de valores perdidos.
+- Recodificación de variables.
+- Creación de nuevas variables.
+- Transformación de variables: Normalización, cambio de escala, etc.
+- Selección de variables.
+- Fusión de datos.
+- Reestructuración del conjunto de datos.
+
+En Python, la librería de referencia para el preprocesamiento de datos tabulares es [`pandas`](https://pandas.pydata.org/), que proporciona la estructura de datos `DataFrame`, equivalente a los data frames de R. Cuando sea interesante, también mostraremos cómo hacer la misma operación directamente con [`numpy`](https://numpy.org/), para entender qué ocurre por debajo de `pandas`.
+
+## Ejercicios Resueltos
+
+Para la realización de esta práctica se requieren los siguientes paquetes.
+
+```python
+import numpy as np   # para el cálculo numérico con vectores y matrices.
+import pandas as pd  # para la lectura y manipulación de datos tabulares.
+# Además, para leer ficheros de Excel se necesitan los paquetes openpyxl (xlsx) y xlrd (xls).
+```
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+pd.set_option("display.max_columns", 20)
+pd.set_option("display.width", 120)
+```
+
+:::{#exr-preprocesamiento-colesterol}
+El fichero [`colesterol.csv`](datos/colesterol.csv) contiene información de una muestra de pacientes donde se han medido la edad, el sexo, el peso, la altura y el nivel de colesterol, además de su nombre.
+
+a.  Crear un data frame con los datos de todos los pacientes del estudio a partir del fichero [`colesterol.csv`](datos/colesterol.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    Con la función [`read_csv`](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html) del paquete `pandas`.
+
+    ```{python}
+    # Cargamos el conjunto de datos en un data frame.
+    df = pd.read_csv("datos/colesterol.csv")
+    # Mostramos las primeras filas del data frame.
+    df.head()
+    ```
+
+    Con el método [`info`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.info.html) podemos ver el tipo de cada columna y el número de valores no perdidos.
+
+    ```{python}
+    df.info()
+    ```
+    :::
+
+a.  Crear una nueva columna con el índice de masa corporal, usando la siguiente fórmula
+
+    $$
+    \mbox{IMC} = \frac{\mbox{Peso (kg)}}{\mbox{Altura (m)}^2}
+    $$
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## pandas
+    Las operaciones aritméticas entre columnas de un data frame se aplican elemento a elemento (están _vectorizadas_).
+
+    ```{python}
+    df["imc"] = (df["peso"] / df["altura"] ** 2).round()
+    df.head()
+    ```
+
+    ## numpy
+    Cada columna de un data frame es en el fondo un array de `numpy`, de modo que podemos hacer el cálculo directamente con los arrays.
+
+    ```{python}
+    peso = df["peso"].to_numpy()
+    altura = df["altura"].to_numpy()
+    imc = np.round(peso / altura ** 2)
+    imc
+    ```
+    :::
+    :::
+
+a.  Crear una nueva columna con la variable `obesidad` recodificando la columna `imc` en las siguientes categorías.
+
+    | Rango IMC | Categoría |
+    |:-|:-|
+    |Menor de 18.5 | Bajo peso |
+    |De 18.5 a 24.5 | Saludable |
+    |De 24.5 a 30 | Sobrepeso |
+    |Mayor de 30 | Obeso |
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## pandas
+    Con la función [`cut`](https://pandas.pydata.org/docs/reference/api/pandas.cut.html) de `pandas`, que crea una variable categórica a partir de los intervalos indicados.
+
+    ```{python}
+    df["obesidad"] = pd.cut(df["imc"], bins=[0, 18.5, 24.5, 30, np.inf],
+        labels=["Bajo peso", "Saludable", "Sobrepeso", "Obeso"])
+    df.head()
+    ```
+
+    ## numpy
+    La función [`digitize`](https://numpy.org/doc/stable/reference/generated/numpy.digitize.html) de `numpy` devuelve el índice del intervalo en el que cae cada valor, que podemos usar para indexar el array de etiquetas.
+
+    ```{python}
+    etiquetas = np.array(["Bajo peso", "Saludable", "Sobrepeso", "Obeso", "Desconocido"])
+    # Los valores perdidos (nan) caen en el último intervalo.
+    indices = np.digitize(df["imc"], bins=[18.5, 24.5, 30, np.inf])
+    etiquetas[indices]
+    ```
+    :::
+    :::
+
+a.  Seleccionar las columnas `nombre`, `sexo` y `edad`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Pasando una lista con los nombres de las columnas entre corchetes.
+
+    ```{python}
+    df[["nombre", "sexo", "edad"]]
+    ```
+    :::
+
+a.  Anonimizar los datos eliminando la columna `nombre`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el método [`drop`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop.html).
+
+    ```{python}
+    df = df.drop(columns="nombre")
+    df.head()
+    ```
+    :::
+
+a.  Reordenar las columnas poniendo la columna `sexo` antes que la columna `edad`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    columnas = list(df.columns)
+    # Quitamos la columna sexo y la insertamos en la posición de la columna edad.
+    columnas.remove("sexo")
+    columnas.insert(columnas.index("edad"), "sexo")
+    df = df[columnas]
+    df.head()
+    ```
+    :::
+
+a.  Filtrar el data frame para quedarse con las mujeres.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Indexación booleana
+    Una comparación sobre una columna devuelve una serie de booleanos que puede usarse para seleccionar las filas.
+
+    ```{python}
+    df[df["sexo"] == "M"]
+    ```
+
+    ## query
+    El método [`query`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.query.html) permite expresar el filtro como una cadena de texto.
+
+    ```{python}
+    df.query("sexo == 'M'")
+    ```
+    :::
+    :::
+
+a.  Filtrar el data frame para quedarse con los hombres mayores de 30 años.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Las condiciones se combinan con los operadores `&` (y), `|` (o) y `~` (no), poniendo cada condición entre paréntesis.
+
+    ```{python}
+    df[(df["sexo"] == "H") & (df["edad"] > 30)]
+    ```
+    :::
+
+a.  Filtrar el data frame para quedarse con las filas sin valores perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el método [`dropna`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html).
+
+    ```{python}
+    df.dropna()
+    ```
+    :::
+
+a.  Filtrar el data frame para eliminar las filas con datos perdidos en la columna `colesterol`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## dropna
+
+    ```{python}
+    df.dropna(subset=["colesterol"])
+    ```
+
+    ## Indexación booleana
+
+    ```{python}
+    df[df["colesterol"].notna()]
+    ```
+    :::
+    :::
+
+a.  Imputar los valores perdidos en la columna `colesterol` con la media de los valores no perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## pandas
+    Con el método [`fillna`](https://pandas.pydata.org/docs/reference/api/pandas.Series.fillna.html). Por defecto, el método `mean` ignora los valores perdidos.
+
+    ```{python}
+    df["colesterol"] = df["colesterol"].fillna(df["colesterol"].mean())
+    df
+    ```
+
+    ## numpy
+    Con `numpy` hay que usar la función [`nanmean`](https://numpy.org/doc/stable/reference/generated/numpy.nanmean.html) para ignorar los valores perdidos y la función `where` para sustituirlos.
+
+    ```{python}
+    x = np.array([182, 232, 191, 200, 148, 249, 276, np.nan, 241])
+    np.where(np.isnan(x), np.nanmean(x), x)
+    ```
+    :::
+    :::
+
+a.  Ordenar el data frame según la columna `nombre`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Como hemos eliminado la columna `nombre` para anonimizar los datos, volvemos a cargar el fichero. Para ordenar se usa el método [`sort_values`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html).
+
+    ```{python}
+    pd.read_csv("datos/colesterol.csv").sort_values("nombre")
+    ```
+    :::
+
+a.  Ordenar el data frame ascendentemente por la columna `sexo` y descendentemente por la columna `edad`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.sort_values(["sexo", "edad"], ascending=[True, False])
+    ```
+    :::
+:::
+
+:::{#exr-preprocesamiento-notas}
+El fichero [`notas-curso2.csv`](datos/notas-curso2.csv) contiene las notas de las asignaturas de un curso en varios grupos de alumnos.
+
+a.  Crear un data frame con los datos del curso a partir del fichero [`notas-curso2.csv`](datos/notas-curso2.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/notas-curso2.csv")
+    df.head()
+    ```
+    :::
+
+a.  Convertir el data frame a formato largo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el método [`melt`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.melt.html), que convierte las columnas indicadas en pares (variable, valor).
+
+    ```{python}
+    df_largo = df.melt(id_vars=["sexo", "turno", "grupo", "trabaja"],
+        var_name="asignatura", value_name="nota")
+    df_largo.head()
+    ```
+    :::
+
+a.  Crear una nueva columna con la variable `calificación` que contenga las calificaciones de cada asignatura.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df_largo["calificación"] = pd.cut(df_largo["nota"], bins=[0, 4.99, 6.99, 8.99, 10],
+        labels=["Suspenso", "Aprobado", "Notable", "Sobresaliente"], include_lowest=True)
+    df_largo.head()
+    ```
+    :::
+
+a.  Filtrar el conjunto de datos para obtener las asignaturas y las notas de las mujeres del grupo A, ordenadas de mayor a menor.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    (df_largo
+        .query("sexo == 'Mujer' and grupo == 'A'")
+        .loc[:, ["asignatura", "nota"]]
+        .sort_values("nota", ascending=False))
+    ```
+    :::
+:::
+
+:::{#exr-preprocesamiento-hipertension}
+Se ha diseñado un ensayo clínico aleatorizado, doble-ciego y controlado con placebo, para estudiar el efecto de dos alternativas terapéuticas en el control de la hipertensión arterial. Se han reclutado 100 pacientes hipertensos y estos han sido distribuidos aleatoriamente en tres grupos de tratamiento. A uno de los grupos (control) se le administró un placebo, a otro grupo se le administró un inhibidor de la enzima conversora de la angiotensina (IECA) y al otro un tratamiento combinado de un diurético y un Antagonista del Calcio. Las variables respuesta final fueron las presiones arteriales sistólica y diastólica.
+
+Los datos con las claves de aleatorización han sido introducidos en una base de datos que reside en la central de aleatorización, mientras que los datos clínicos han sido archivados en dos archivos distintos, uno para cada uno de los dos centros participantes en el estudio.
+
+Las variables almacenadas en estos archivos clínicos son las siguientes:
+
+- CLAVE: Clave de aleatorización
+- NOMBRE: Iniciales del paciente
+- F_NACIM: Fecha de Nacimiento
+- F_INCLUS: Fecha de inclusión
+- SEXO: Sexo (0: Hombre 1: Mujer)
+- ALTURA: Altura en cm.
+- PESO: Peso en Kg.
+- PAD_INI: Presión diastólica basal (inicial)
+- PAD_FIN: Presión diastólica final
+- PAS_INI: Presión sistólica basal (inicial)
+- PAS_FIN:  Presión sistólica final
+
+El archivo de claves de aleatorización contiene sólo dos variables.
+
+- CLAVE: Clave de aleatorización
+- FARMACO: Fármaco administrado (0: Placebo, 1: IECA,  2:Ca Antagonista + diurético)
+
+a.  Crear un data frame con los datos de los pacientes del hospital A del fichero de Excel [datos-hospital-a.xls](datos/hipertension/datos-hospital-a.xls).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con la función [`read_excel`](https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html) de `pandas` (requiere el paquete `xlrd` para los ficheros `.xls`).
+
+    ```{python}
+    df_a = pd.read_excel("datos/hipertension/datos-hospital-a.xls")
+    df_a.info()
+    ```
+    :::
+
+a.  Crear un data frame con los datos de los pacientes del hospital B del fichero csv [datos-hospital-b.csv](datos/hipertension/datos-hospital-b.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Indicamos con el parámetro `parse_dates` qué columnas contienen fechas para que se conviertan al tipo fecha.
+
+    ```{python}
+    df_b = pd.read_csv("datos/hipertension/datos-hospital-b.csv", parse_dates=["F_NACIM", "F_INCLUS"])
+    df_b.info()
+    ```
+    :::
+
+a.  Fusionar los datos de los dos hospitales en un nuevo data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con la función [`concat`](https://pandas.pydata.org/docs/reference/api/pandas.concat.html) de `pandas`, que apila las filas de los data frames.
+
+    ```{python}
+    df = pd.concat([df_a, df_b], ignore_index=True)
+    df.shape
+    ```
+    :::
+
+a.  Crear un data frame con los datos de las claves de aleatorización del fichero csv [claves-aleatorizacion.csv](datos/hipertension/claves-aleatorizacion.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    claves = pd.read_csv("datos/hipertension/claves-aleatorizacion.csv")
+    claves.head()
+    ```
+    :::
+
+a.  Fusionar el data frame con los datos clínicos y el data frame con claves de aleatorización en un nuevo data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el método [`merge`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html), indicando la columna clave y el tipo de unión (`how="left"` para conservar todas las filas del primer data frame).
+
+    ```{python}
+    df = df.merge(claves, on="CLAVE", how="left")
+    df.head()
+    ```
+    :::
+
+a.  Convertir la columna del sexo en un factor con dos niveles: `Hombre` y `Mujer`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    En `pandas` los factores se representan con el tipo `category`. Primero recodificamos los valores con el método `map` y después convertimos el tipo.
+
+    ```{python}
+    df["SEXO"] = df["SEXO"].map({0: "Hombre", 1: "Mujer"}).astype("category")
+    df["SEXO"].value_counts()
+    ```
+    :::
+
+a.  Crear una nueva columna con la edad de los pacientes en el momento de inclusión en el estudio.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    La diferencia entre dos columnas de fechas es una columna de duraciones (`timedelta`). Con el atributo `dt.days` obtenemos el número de días.
+
+    ```{python}
+    df["EDAD"] = (df["F_INCLUS"] - df["F_NACIM"]).dt.days / 365.25
+    df[["F_NACIM", "F_INCLUS", "EDAD"]].head()
+    ```
+    :::
+
+a.  Crear una nueva columna con el índice de masa corporal (IMC) de los pacientes.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df["IMC"] = df["PESO"] / (df["ALTURA"] / 100) ** 2
+    df[["PESO", "ALTURA", "IMC"]].head()
+    ```
+    :::
+
+a.  Crear una nueva columna para la evolución de la presión arterial diastólica y otra con la evolución de la presión arterial sistólica.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el método [`assign`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html) se pueden crear varias columnas a la vez.
+
+    ```{python}
+    df = df.assign(EVOL_PAD = df["PAD_FIN"] - df["PAD_INI"],
+                   EVOL_PAS = df["PAS_FIN"] - df["PAS_INI"])
+    df[["PAD_INI", "PAD_FIN", "EVOL_PAD", "PAS_INI", "PAS_FIN", "EVOL_PAS"]].head()
+    ```
+    :::
+
+a.  Guardar el data frame en un fichero csv.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el método [`to_csv`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.to_csv.html).
+
+    ```python
+    df.to_csv("datos/hipertension/datos-ensayo-clinico.csv", index=False)
+    ```
+    :::
+:::
+
+## Ejercicios Propuestos
+
+:::{#exr-preprocesamiento-vinos}
+Los ficheros [`vinos-blancos.xlsx`](datos/vinos-blancos.xlsx) y [`vinos-tintos.csv`](datos/vinos-tintos.csv) contienen información sobre las características de vinos blancos y tintos portugueses de la denominación "Vinho Verde". Las variables almacenadas en estos archivos son las siguientes:
+
+| Variable             | Descripción                                                 | Tipo (unidades)        |
+|:---------------------|:------------------------------------------------------------|:-----------------------|
+| tipo                 | Tipo de vino                                                | Factor (blanco, tinto) |
+| meses_barrica        | Meses de envejecimiento en barrica                          | Numérica(meses)        |
+| acided_fija          | Cantidad de ácido tartárico                                 | Numérica(g/dm3)        |
+| acided_volatil       | Cantidad de ácido acético                                   | Numérica(g/dm3)        |
+| acido_citrico        | Cantidad de ácido cítrico                                   | Numérica(g/dm3)        |
+| azucar_residual      | Cantidad de azúcar remanente después de la fermentación     | Numérica(g/dm3)        |
+| cloruro_sodico       | Cantidad de cloruro sódico                                  | Numérica(g/dm3)        |
+| dioxido_azufre_libre | Cantidad de dióxido de azufre en forma libre                | Numérica(mg/dm3)       |
+| dioxido_azufre_total | Cantidad de dióxido de azufre total en forma libre o ligada | Numérica(mg/dm3)       |
+| densidad             | Densidad                                                    | Numérica(g/cm3)        |
+| ph                   | pH                                                          | Numérica(0-14)         |
+| sulfatos             | Cantidad de sulfato de potasio                              | Numérica(g/dm3)        |
+| alcohol              | Porcentaje de contenido de alcohol                          | Numérica(0-100)        |
+| calidad              | Calificación otorgada por un panel de expertos              | Numérica(0-10)         |
+
+a.  Crear un data frame con los datos de los vinos blancos partir del fichero de Excel [`vinos-blancos.xlsx`](datos/vinos-blancos.xlsx).
+a.  Crear un data frame con los datos de los vinos tintos partir del fichero csv [`vinos-tintos.csv`](datos/vinos-tintos.csv).
+a.  Fusionar los datos de los vinos blancos y tintos en un nuevo data frame.
+a.  Convertir el tipo de vino en un factor (tipo `category`).
+a.  Imputar los valores perdidos del alcohol con la media de los valores no perdidos para cada tipo de vino.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar el método [`groupby`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.groupby.html) junto con [`transform("mean")`](https://pandas.pydata.org/docs/reference/api/pandas.core.groupby.DataFrameGroupBy.transform.html) para obtener la media de cada grupo alineada con las filas del data frame.
+    :::
+
+a.  Crear un factor `Envejecimiento` recodificando la variable `meses_barrica` en las siguientes categorías.
+
+    | Rango en meses | Categoría |
+    |:-|:-|
+    | Menos de 3 | Joven |
+    | Entre 3 y 12 | Crianza |
+    | Entre 12 y 18 | Reserva |
+    | Más de 18 | Gran reserva |
+
+a.  Crear un factor `Dulzor` recodificando la variable `azucar_residual` en las siguientes categorías.
+
+    | Rango azúcar | Categoría |
+    |:-|:-|
+    | Menos de 4 | Seco |
+    | Más de 4 y menos de 12 | Semiseco |
+    | Más de 12 y menos de 45 | Semidulce |
+    | Más de 45 | Dulce |
+
+a.  Filtrar el conjunto de datos para quedarse con los vinos Reserva o Gran Reserva con una calidad superior a 7 y ordenar el data frame por calidad de forma descendente.
+a.  ¿Cuántos vinos blancos con un contenido en alcohol superior al 12% y una calidad superior a 8 hay en el conjunto de datos?
+:::

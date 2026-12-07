@@ -1,0 +1,1012 @@
+---
+title: Regresión
+lang: es
+---
+
+El aprendizaje supervisado abarca técnicas para clasificar o predecir una variable respuesta a partir de un conjunto de variables predictivas.
+
+Los modelos de aprendizaje basados en regresión son modelos bastante simples que pueden utilizarse para predecir variables cuantitativas (regresión lineal o no lineal) o cualitativas (regresión logística). Esta práctica contiene ejercicios que muestran como construir modelos de aprendizaje de regresión lineal, no lineal y regresión logística con Python. En cada caso, primero implementaremos el algoritmo de ajuste desde cero con `numpy` (mínimos cuadrados, descenso del gradiente, validación cruzada, métricas de evaluación) y después lo compararemos con las clases equivalentes de `scikit-learn`.
+
+## Ejercicios Resueltos
+
+Para la realización de esta práctica se requieren los siguientes paquetes:
+
+```python
+import numpy as np               # para el cálculo numérico.
+import pandas as pd              # para la manipulación de datos.
+import matplotlib.pyplot as plt  # para la visualización de datos.
+import seaborn as sns            # para gráficos estadísticos.
+from sklearn.model_selection import train_test_split, KFold, cross_validate  # para particionar los datos.
+from sklearn.linear_model import LinearRegression, LogisticRegression      # modelos de regresión.
+from sklearn.preprocessing import StandardScaler, OneHotEncoder, FunctionTransformer  # preprocesamiento.
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor  # preprocesamiento por columnas.
+from sklearn.pipeline import make_pipeline                                 # flujos de trabajo.
+from sklearn import metrics                                                # métricas de evaluación.
+```
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+pd.set_option("display.max_columns", 20)
+pd.set_option("display.width", 120)
+sns.set_theme(style="whitegrid")
+```
+
+:::{#exr-regresion-medidas-fisicas}
+El conjunto de datos [medidas-fisicas.csv](datos/medidas-fisicas.csv) contiene un conjunto de datos con la edad, sexo, estatura (cm), peso (kg) y el deporte que hacen una muestra de personas (días a la semana).
+
+a.  Cargar los datos del archivo [`medidas-fisicas.csv`](datos/medidas-fisicas.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/medidas-fisicas.csv")
+    df.head()
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.describe(include="all").T
+    ```
+
+    ```{python}
+    df.isna().sum()
+    ```
+
+    Hay valores perdidos en la estatura y el peso, y también valores imposibles, como un peso negativo.
+    :::
+
+a.  Preprocesar el conjunto de datos filtrando las personas mayores de edad y eliminando las filas con con datos perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = df[df["Edad"] >= 18].dropna().reset_index(drop=True)
+    df.describe().T
+    ```
+    :::
+
+a.  Dibujar un diagrama de relación entre todos los pares de variables del conjunto de datos diferenciando por el sexo de las personas.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Se puede utilizar la función [`pairplot`](https://seaborn.pydata.org/generated/seaborn.pairplot.html) del paquete `seaborn` para dibujar un diagrama de relación entre todos los pares de variables del conjunto de datos. Asociar el sexo al parámetro `hue`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.pairplot(df, hue="Sexo", plot_kws={"alpha": 0.3, "s": 10})
+    plt.show()
+    ```
+    :::
+
+a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 80% de los datos y un subconjunto de test con el 20% restante.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la función [`train_test_split`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html) de `scikit-learn`.
+
+    Parámetros:
+
+    - `test_size`: proporción de los datos que se usarán para el conjunto de test.
+    - `random_state`: semilla aleatoria para que la partición sea reproducible.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Basta con barajar aleatoriamente los índices de las filas y quedarse con el primer 80% para entrenamiento.
+
+    ```{python}
+    rng = np.random.default_rng(123)
+    indices = rng.permutation(len(df))
+    n_entrenamiento = int(0.8 * len(df))
+    df_entrenamiento = df.iloc[indices[:n_entrenamiento]]
+    df_test = df.iloc[indices[n_entrenamiento:]]
+    len(df_entrenamiento), len(df_test)
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.model_selection import train_test_split
+    df_entrenamiento, df_test = train_test_split(df, test_size=0.2, random_state=123)
+    len(df_entrenamiento), len(df_test)
+    ```
+    :::
+    :::
+
+a.  Dibujar el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", alpha=0.3)
+    plt.title("Diagrama de dispersión de la estatura y el peso")
+    plt.show()
+    ```
+    :::
+
+a.  Construir un modelo de regresión lineal para predecir el peso en función de la estatura.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El modelo de regresión lineal es $\hat y = \beta_0 + \beta_1 x$. Los coeficientes que minimizan la suma de los cuadrados de los residuos se obtienen resolviendo las _ecuaciones normales_
+    $$
+    (X^\top X)\beta = X^\top y,
+    $$
+    donde $X$ es la matriz de diseño, que tiene una primera columna de unos (para el término independiente) y una columna por cada variable predictiva.
+
+    O bien, utilizar la clase [`LinearRegression`](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html) de `scikit-learn` y su método `fit`, pasándole la matriz con las variables predictivas y el vector con la variable respuesta.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Mínimos cuadrados (desde cero)
+
+    ```{python}
+    def matriz_diseño(X):
+        """Añade una columna de unos a la matriz de variables predictivas."""
+        X = np.asarray(X, dtype=float).reshape(len(X), -1)
+        return np.column_stack([np.ones(len(X)), X])
+
+    def ajustar_mco(X, y):
+        """Coeficientes de mínimos cuadrados ordinarios resolviendo las ecuaciones normales."""
+        X = matriz_diseño(X)
+        return np.linalg.solve(X.T @ X, X.T @ y)
+
+    def predecir_lineal(beta, X):
+        return matriz_diseño(X) @ beta
+
+    beta = ajustar_mco(df_entrenamiento["Estatura"], df_entrenamiento["Peso"])
+    print(f"Peso = {beta[0]:.4f} + {beta[1]:.4f} * Estatura")
+    ```
+
+    ## Descenso del gradiente (desde cero)
+    Otra forma de ajustar el modelo, que es la que se usa en redes neuronales, es minimizar iterativamente el error cuadrático medio
+    $$
+    J(\beta) = \frac{1}{n}\sum_{i=1}^n (y_i - \hat y_i)^2
+    $$
+    moviendo los coeficientes en la dirección contraria al gradiente $\nabla J(\beta) = -\frac{2}{n}X^\top(y - X\beta)$. Para que el algoritmo converja rápido conviene normalizar la variable predictiva.
+
+    ```{python}
+    x = df_entrenamiento["Estatura"].to_numpy()
+    y = df_entrenamiento["Peso"].to_numpy()
+    # Normalizamos la estatura.
+    media, desv = x.mean(), x.std()
+    X = matriz_diseño((x - media) / desv)
+    # Inicializamos los coeficientes y la tasa de aprendizaje.
+    b = np.zeros(2)
+    tasa = 0.1
+    historial = []
+    for paso in range(200):
+        residuos = y - X @ b
+        gradiente = -2 / len(y) * X.T @ residuos
+        b = b - tasa * gradiente
+        historial.append(np.mean(residuos ** 2))
+    # Deshacemos la normalización para obtener los coeficientes en la escala original.
+    b1 = b[1] / desv
+    b0 = b[0] - b1 * media
+    print(f"Peso = {b0:.4f} + {b1:.4f} * Estatura")
+    plt.plot(historial)
+    plt.xlabel("Iteración")
+    plt.ylabel("Error cuadrático medio")
+    plt.show()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.linear_model import LinearRegression
+    modelo = LinearRegression().fit(df_entrenamiento[["Estatura"]], df_entrenamiento["Peso"])
+    print(f"Peso = {modelo.intercept_:.4f} + {modelo.coef_[0]:.4f} * Estatura")
+    ```
+    :::
+
+    Los tres métodos llegan a los mismos coeficientes.
+    :::
+
+a.  Dibujar el modelo de regresión lineal sobre el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", alpha=0.3)
+    x_recta = np.linspace(df["Estatura"].min(), df["Estatura"].max(), 100)
+    plt.plot(x_recta, predecir_lineal(beta, x_recta), color="tab:red")
+    plt.title("Recta de regresión del peso sobre la estatura")
+    plt.show()
+    ```
+    :::
+
+a.  Predecir el peso de las personas del conjunto de test utilizando el modelo de regresión lineal ajustado.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    df_test = df_test.copy()
+    df_test["Peso_predicho"] = predecir_lineal(beta, df_test["Estatura"])
+    df_test.head()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    modelo.predict(df_test[["Estatura"]])[:5]
+    ```
+    :::
+    :::
+
+a.  Dibujar los errores predictivos entre el peso real y el peso predicho en el conjunto de datos de test.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.scatterplot(data=df_test, x="Estatura", y="Peso", alpha=0.4)
+    plt.plot(x_recta, predecir_lineal(beta, x_recta), color="tab:red")
+    # Dibujamos un segmento vertical entre cada valor real y su predicción.
+    plt.vlines(df_test["Estatura"], df_test["Peso"], df_test["Peso_predicho"], color="gray", alpha=0.3)
+    plt.title("Errores predictivos en el conjunto de test")
+    plt.show()
+    ```
+    :::
+
+a.  Evaluar el modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación ($R^2$).
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    $$
+    \mbox{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^n (y_i - \hat y_i)^2}, \qquad R^2 = 1 - \frac{\sum_{i=1}^n (y_i - \hat y_i)^2}{\sum_{i=1}^n (y_i - \bar y)^2}.
+    $$
+
+    En `scikit-learn` se pueden usar las funciones [`root_mean_squared_error`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.root_mean_squared_error.html) y [`r2_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.r2_score.html) del módulo `metrics`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def rmse(y, y_pred):
+        return np.sqrt(np.mean((np.asarray(y) - np.asarray(y_pred)) ** 2))
+
+    def r2(y, y_pred):
+        y, y_pred = np.asarray(y), np.asarray(y_pred)
+        return 1 - np.sum((y - y_pred) ** 2) / np.sum((y - y.mean()) ** 2)
+
+    print(f"RMSE: {rmse(df_test['Peso'], df_test['Peso_predicho']):.4f}")
+    print(f"R2: {r2(df_test['Peso'], df_test['Peso_predicho']):.4f}")
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn import metrics
+    print(f"RMSE: {metrics.root_mean_squared_error(df_test['Peso'], df_test['Peso_predicho']):.4f}")
+    print(f"R2: {metrics.r2_score(df_test['Peso'], df_test['Peso_predicho']):.4f}")
+    ```
+    :::
+
+    El modelo explica solo una pequeña parte de la variabilidad del peso.
+    :::
+
+a.  Incluir en el modelo de regresión lineal la variable sexo como variable categórica y volver a ajustar el modelo.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Para incluir una variable categórica en un modelo de regresión hay que convertirla en variables indicadoras (_dummy_). Con dos categorías basta una variable que valga 1 para una categoría y 0 para la otra. Se puede usar la función [`get_dummies`](https://pandas.pydata.org/docs/reference/api/pandas.get_dummies.html) de `pandas` con `drop_first=True`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def predictoras(df, columnas):
+        """Matriz de variables predictivas con las variables categóricas codificadas como dummies."""
+        return pd.get_dummies(df[columnas], drop_first=True, dtype=float)
+
+    X_entrenamiento = predictoras(df_entrenamiento, ["Estatura", "Sexo"])
+    beta_sexo = ajustar_mco(X_entrenamiento, df_entrenamiento["Peso"])
+    pd.Series(beta_sexo, index=["Término independiente"] + list(X_entrenamiento.columns))
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    modelo_sexo = LinearRegression().fit(X_entrenamiento, df_entrenamiento["Peso"])
+    modelo_sexo.intercept_, modelo_sexo.coef_
+    ```
+    :::
+
+    El coeficiente de la variable `Sexo_mujer` indica cuántos kilos más (o menos, si es negativo) pesan en promedio las mujeres que los hombres de la misma estatura.
+    :::
+
+a.  Dibujar el modelo de regresión lineal con la variable sexo sobre el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El modelo da lugar a dos rectas paralelas, una para cada sexo.
+
+    ```{python}
+    sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", hue="Sexo", alpha=0.3)
+    for sexo, color in [("hombre", "tab:blue"), ("mujer", "tab:orange")]:
+        indicador = 1.0 if sexo == "mujer" else 0.0
+        plt.plot(x_recta, beta_sexo[0] + beta_sexo[1] * x_recta + beta_sexo[2] * indicador, color=color)
+    plt.show()
+    ```
+    :::
+
+a.  Predecir el peso de las personas del conjunto de test utilizando el modelo de regresión lineal ajustado con la variable sexo y evaluar el nuevo modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación ($R^2$). ¿Qué conclusiones puedes sacar de la comparación entre los dos modelos?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    X_test = predictoras(df_test, ["Estatura", "Sexo"])
+    pred = predecir_lineal(beta_sexo, X_test)
+    print(f"RMSE: {rmse(df_test['Peso'], pred):.4f}")
+    print(f"R2: {r2(df_test['Peso'], pred):.4f}")
+    ```
+
+    El RMSE apenas cambia y el $R^2$ sigue siendo bajo, por lo que el sexo aporta muy poca información adicional sobre el peso una vez conocida la estatura.
+    :::
+
+a.  Construir un nuevo modelo que explique el peso en función de la estatura y el deporte que practican las personas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    X_entrenamiento = predictoras(df_entrenamiento, ["Estatura", "DiasDeporte"])
+    beta_deporte = ajustar_mco(X_entrenamiento, df_entrenamiento["Peso"])
+    pd.Series(beta_deporte, index=["Término independiente"] + list(X_entrenamiento.columns))
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    modelo_deporte = LinearRegression().fit(X_entrenamiento, df_entrenamiento["Peso"])
+    modelo_deporte.intercept_, modelo_deporte.coef_
+    ```
+    :::
+    :::
+
+a.  Dibujar el modelo de regresión lineal con la variable deporte sobre el diagrama de dispersión de la estatura y el peso.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Dibujamos una recta para cada número de días de deporte.
+
+    ```{python}
+    paleta = sns.color_palette("viridis", 8)
+    sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", hue="DiasDeporte", palette=paleta, alpha=0.3)
+    for dias in range(8):
+        plt.plot(x_recta, beta_deporte[0] + beta_deporte[1] * x_recta + beta_deporte[2] * dias, color=paleta[dias])
+    plt.show()
+    ```
+    :::
+
+a.  Evaluar el nuevo modelo de regresión lineal calculando el error cuadrático medio (RMSE) y el coeficiente de determinación ($R^2$). ¿Qué conclusiones puedes sacar ahora?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    X_test = predictoras(df_test, ["Estatura", "DiasDeporte"])
+    pred = predecir_lineal(beta_deporte, X_test)
+    print(f"RMSE: {rmse(df_test['Peso'], pred):.4f}")
+    print(f"R2: {r2(df_test['Peso'], pred):.4f}")
+    ```
+
+    Ahora el modelo mejora algo: baja el RMSE y sube el $R^2$. Según el coeficiente de `DiasDeporte`, cada día de deporte a la semana se asocia con unos 2.5 kg menos de peso para la misma estatura. Aun así, el modelo sigue explicando una parte pequeña de la variabilidad del peso, que depende de muchos otros factores que no están en el conjunto de datos.
+    :::
+:::
+
+:::{#exr-regresion-dieta}
+El fichero [`dieta.csv`](datos/dieta.csv) contiene información sobre el los kilos perdidos con una dieta de adelgazamiento.
+
+a.  Crear un data frame con los datos de la dieta a partir del fichero [`dieta.csv`](datos/dieta.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/dieta.csv")
+    df.info()
+    ```
+    :::
+
+a.  Dibujar el diagrama de dispersión de los kilos perdidos en función del número de días con la dieta. ¿Qué tipo de modelo de regresión se ajusta mejor a la nube de puntos?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.scatterplot(data=df, x="dias", y="peso_perdido")
+    plt.title("Diagrama de dispersión del peso perdido y los días de dieta")
+    plt.xlabel("Días de dieta")
+    plt.ylabel("Peso perdido en Kg")
+    plt.show()
+    ```
+
+    La nube de puntos es bastante difusa aunque parece apreciarse una tendencia logarítmica o sigmoidal.
+
+    ![Modelos de regresión no lineales](img/regresion/modelos_regresion.png)
+    :::
+
+a.  Dividir el conjunto de datos en un subconjunto de entrenamiento con el 75% de los datos y un subconjunto de test con el 25% restante.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df_entrenamiento, df_test = train_test_split(df, test_size=0.25, random_state=123)
+    len(df_entrenamiento), len(df_test)
+    ```
+    :::
+
+a.  Ajustar un modelo de regresión sigmoidal a los datos de la dieta y evaluarlo mediante validación cruzada con 5 pliegues.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El modelo sigmoidal $y = e^{a + b/x}$ se puede linealizar tomando logaritmos: $\log(y) = a + b\frac{1}{x}$. Así, basta con transformar las variables y ajustar un modelo de regresión lineal.
+
+    La validación cruzada con $k$ pliegues consiste en dividir el conjunto de entrenamiento en $k$ partes, y para cada parte, entrenar el modelo con las $k-1$ partes restantes y evaluarlo con ella. El resultado es la media de las $k$ evaluaciones.
+
+    En `scikit-learn` se puede usar la clase [`KFold`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.KFold.html) para crear los pliegues y la función [`cross_validate`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.cross_validate.html) para evaluar el modelo en cada uno. Las transformaciones de la variable predictiva se pueden hacer con [`FunctionTransformer`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.FunctionTransformer.html) y las de la respuesta con [`TransformedTargetRegressor`](https://scikit-learn.org/stable/modules/generated/sklearn.compose.TransformedTargetRegressor.html).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Definimos una función genérica de validación cruzada que recibe las transformaciones de la variable predictiva y de la respuesta, y su inversa para volver a la escala original. Así, las métricas se calculan siempre en kilos y los modelos son comparables.
+
+    ```{python}
+    def validacion_cruzada(x, y, f_x, f_y, f_y_inv, k=5, semilla=123):
+        """Validación cruzada con k pliegues de un modelo lineal f_y(y) = b0 + b1 f_x(x)."""
+        x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+        rng = np.random.default_rng(semilla)
+        pliegues = np.array_split(rng.permutation(len(x)), k)
+        resultados = []
+        for i in range(k):
+            test = pliegues[i]
+            entrenamiento = np.concatenate([pliegues[j] for j in range(k) if j != i])
+            beta = ajustar_mco(f_x(x[entrenamiento]), f_y(y[entrenamiento]))
+            pred = f_y_inv(predecir_lineal(beta, f_x(x[test])))
+            resultados.append((rmse(y[test], pred), r2(y[test], pred)))
+        resultados = np.array(resultados)
+        return pd.DataFrame({"media": resultados.mean(axis=0), "desv. típica": resultados.std(axis=0)},
+                            index=["RMSE", "R2"])
+
+    validacion_cruzada(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"],
+                       f_x=lambda x: 1 / x, f_y=np.log, f_y_inv=np.exp)
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.model_selection import KFold, cross_validate
+    from sklearn.preprocessing import FunctionTransformer
+    from sklearn.compose import TransformedTargetRegressor
+    from sklearn.pipeline import make_pipeline
+
+    pliegues = KFold(n_splits=5, shuffle=True, random_state=123)
+
+    def evaluar_cv(modelo):
+        res = cross_validate(modelo, df_entrenamiento[["dias"]], df_entrenamiento["peso_perdido"], cv=pliegues,
+                             scoring={"RMSE": "neg_root_mean_squared_error", "R2": "r2"})
+        return pd.DataFrame({"media": [-res["test_RMSE"].mean(), res["test_R2"].mean()],
+                             "desv. típica": [res["test_RMSE"].std(), res["test_R2"].std()]}, index=["RMSE", "R2"])
+
+    sigmoidal = TransformedTargetRegressor(
+        regressor=make_pipeline(FunctionTransformer(lambda x: 1 / x), LinearRegression()),
+        func=np.log, inverse_func=np.exp)
+    evaluar_cv(sigmoidal)
+    ```
+    :::
+    :::
+
+a.  Ajustar un modelo de regresión inverso a los datos de la dieta y evaluarlo mediante validación cruzada con 5 pliegues.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El modelo inverso es $y = a + b\frac{1}{x}$.
+
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    identidad = lambda y: y
+    validacion_cruzada(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"],
+                       f_x=lambda x: 1 / x, f_y=identidad, f_y_inv=identidad)
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    inverso = make_pipeline(FunctionTransformer(lambda x: 1 / x), LinearRegression())
+    evaluar_cv(inverso)
+    ```
+    :::
+    :::
+
+a.  Ajustar un modelo de regresión potencial a los datos de la dieta y evaluarlo mediante validación cruzada con 5 pliegues.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El modelo potencial $y = a x^b$ se linealiza tomando logaritmos en ambas variables: $\log(y) = \log(a) + b\log(x)$.
+
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    validacion_cruzada(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"],
+                       f_x=np.log, f_y=np.log, f_y_inv=np.exp)
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    potencial = TransformedTargetRegressor(
+        regressor=make_pipeline(FunctionTransformer(np.log), LinearRegression()),
+        func=np.log, inverse_func=np.exp)
+    evaluar_cv(potencial)
+    ```
+    :::
+
+    El modelo inverso es el que tiene menor RMSE medio en la validación cruzada, aunque las diferencias entre los tres modelos son pequeñas comparadas con la variabilidad entre pliegues. El $R^2$ de cada pliegue es muy inestable porque cada pliegue solo tiene 6 casos.
+
+    Finalmente, dibujamos los tres modelos ajustados con todo el conjunto de entrenamiento sobre el diagrama de dispersión.
+
+    ```{python}
+    x = np.linspace(df["dias"].min(), df["dias"].max(), 100)
+    plt.scatter(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"], color="gray", alpha=0.6)
+    for nombre, modelo in [("Sigmoidal", sigmoidal), ("Inverso", inverso), ("Potencial", potencial)]:
+        modelo.fit(df_entrenamiento[["dias"]], df_entrenamiento["peso_perdido"])
+        plt.plot(x, modelo.predict(pd.DataFrame({"dias": x})), label=nombre)
+    plt.xlabel("Días de dieta")
+    plt.ylabel("Peso perdido en Kg")
+    plt.legend()
+    plt.show()
+    ```
+    :::
+:::
+
+:::{#exr-regresion-infartos}
+El fichero [`infartos.csv`](datos/infartos.csv) contiene información sobre distintas variables fisiológicas relacionadas con el riesgo de infarto de una muestra de personas. Las variables que contienen son:
+
+- `Edad`: Edad del paciente (años)
+- `Sexo`: Sexo del paciente (H: hombre, M: mujer)
+- `DolorPecho`: Tipo de dolor torácico (TA: angina típica, ATA: angina atípica, NAP: dolor no anginoso, ASY: asintomático)
+- `PresionArterial`: Presión arterial sistólica en reposo (mm Hg)
+- `Colesterol`: Colesterol sérico (mm/dl)
+- `Glucemia`: Glucemia en ayunas (1: si glucemia en ayunas > 120 mg/dl, 0: de lo contrario)
+- `Electro`: resultados del electrocardiograma en reposo (Normal: normal, ST: anomalía onda ST-T (inversiones de onda T y/o elevación o depresión de ST > 0,05 mV), LVH: hipertrofia ventricular izquierda probable o definitiva según criterios de Estes)
+- `Pulsaciones`: Frecuencia cardíaca máxima alcanzada (valor numérico entre 60 y 202)
+- `AnginaEjercicio`: Angina inducida por ejercicio (S: sí, N: no)
+- `DepresionST`: Depresión del segmento ST inducida por el ejercicio (valor numérico de la depresión).
+- `PendienteST`: Pendiente del segmento ST en el pico de ejercicio (Ascendente, Plano, Descendente).
+- `Infarto`: Riesgo de infarto (1: Sí, 0: No)
+
+a.  Cargar los datos del archivo [`infartos.csv`](datos/infartos.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/infartos.csv")
+    df.head()
+    ```
+    :::
+
+a.  Convertir las variables cualitativas en factores.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df["Infarto"] = df["Infarto"].map({0: "No", 1: "Sí"})
+    df["Glucemia"] = df["Glucemia"].map({0: "No", 1: "Sí"})
+    cualitativas = ["Sexo", "DolorPecho", "Glucemia", "Electro", "AnginaEjercicio", "PendienteST"]
+    numericas = ["Edad", "PresionArterial", "Colesterol", "Pulsaciones", "DepresionST"]
+    df[cualitativas + ["Infarto"]] = df[cualitativas + ["Infarto"]].astype("category")
+    df.dtypes
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.describe().T
+    ```
+
+    ```{python}
+    df.describe(include="category").T
+    ```
+
+    No hay valores perdidos, pero hay pacientes con colesterol 0, que probablemente son datos perdidos codificados como 0.
+    :::
+
+a.  Dibujar un diagrama de relación entre todos los pares de variables del conjunto de datos diferenciando por el riesgo de infarto.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.pairplot(df, vars=numericas, hue="Infarto", plot_kws={"alpha": 0.4, "s": 10})
+    plt.show()
+    ```
+    :::
+
+a.  Dibujar los diagramas de barras con la distribución de frecuencias de las variables cualitativas según el riesgo de infarto.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    fig, axes = plt.subplots(2, 3, figsize=(12, 7))
+    for variable, ax in zip(cualitativas, axes.flat):
+        sns.countplot(data=df, x=variable, hue="Infarto", ax=ax)
+    plt.tight_layout()
+    plt.show()
+    ```
+    :::
+
+a.  Dibujar los diagramas de cajas de las variables numéricas según el riesgo de infarto.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    fig, axes = plt.subplots(1, 5, figsize=(14, 4))
+    for variable, ax in zip(numericas, axes.flat):
+        sns.boxplot(data=df, x="Infarto", y=variable, hue="Infarto", ax=ax)
+    plt.tight_layout()
+    plt.show()
+    ```
+    :::
+
+a.  Dibujar un diagrama de correlación entre las variables numéricas del conjunto de datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    sns.heatmap(df[numericas].corr(), annot=True, cmap="coolwarm", vmin=-1, vmax=1)
+    plt.show()
+    ```
+    :::
+
+a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 80% de los datos y un subconjunto de test con el 20% restante.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el parámetro `stratify` conseguimos que la proporción de pacientes con riesgo de infarto sea la misma en ambos conjuntos.
+
+    ```{python}
+    df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["Infarto"], random_state=123)
+    X_entrenamiento, y_entrenamiento = df_entrenamiento.drop(columns="Infarto"), (df_entrenamiento["Infarto"] == "Sí").astype(int)
+    X_test, y_test = df_test.drop(columns="Infarto"), (df_test["Infarto"] == "Sí").astype(int)
+    ```
+    :::
+
+a.  Preprocesar el conjunto de datos de entrenamiento para eliminar las variables numéricas con alta correlación, normalizar las variables numéricas y crear variables dummy para las variables categóricas.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la clase [`ColumnTransformer`](https://scikit-learn.org/stable/modules/generated/sklearn.compose.ColumnTransformer.html) de `scikit-learn` para aplicar una transformación distinta a cada grupo de columnas: [`StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) para normalizar las numéricas y [`OneHotEncoder`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html) para crear variables dummy a partir de las categóricas.
+
+    Es importante calcular las medias y desviaciones típicas de la normalización solo con el conjunto de entrenamiento, para que no se filtre información del conjunto de test.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Primero comprobamos si hay variables numéricas con una correlación alta (mayor que 0.9 en valor absoluto).
+
+    ```{python}
+    correlaciones = X_entrenamiento[numericas].corr().abs()
+    # Nos quedamos con el triángulo superior para no contar cada par dos veces.
+    superior = correlaciones.where(np.triu(np.ones(correlaciones.shape, dtype=bool), k=1))
+    altas = [c for c in superior.columns if (superior[c] > 0.9).any()]
+    altas
+    ```
+
+    No hay ninguna, así que no eliminamos ninguna variable.
+
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    # Medias y desviaciones típicas calculadas solo con el conjunto de entrenamiento.
+    medias = X_entrenamiento[numericas].mean()
+    desviaciones = X_entrenamiento[numericas].std()
+
+    def preprocesar(X):
+        num = (X[numericas] - medias) / desviaciones
+        dummies = pd.get_dummies(X[cualitativas], drop_first=True, dtype=float)
+        return pd.concat([num, dummies], axis=1)
+
+    X_entrenamiento_prep = preprocesar(X_entrenamiento)
+    X_test_prep = preprocesar(X_test)
+    X_entrenamiento_prep.head()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.compose import ColumnTransformer
+    from sklearn.preprocessing import StandardScaler, OneHotEncoder
+
+    preprocesador = ColumnTransformer([
+        ("num", StandardScaler(), numericas),
+        ("cat", OneHotEncoder(drop="first"), cualitativas)])
+    preprocesador.fit(X_entrenamiento)
+    pd.DataFrame(preprocesador.transform(X_entrenamiento), columns=preprocesador.get_feature_names_out()).head()
+    ```
+    :::
+    :::
+
+a.  Ajustar un modelo de regresión logística a los datos de entrenamiento utilizando la receta de preprocesamiento definida anteriormente.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El modelo de regresión logística estima la probabilidad de la clase positiva como
+    $$
+    P(y=1|x) = \sigma(\beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p), \qquad \sigma(z) = \frac{1}{1 + e^{-z}}.
+    $$
+    Los coeficientes se obtienen maximizando la verosimilitud, o lo que es lo mismo, minimizando la entropía cruzada binaria
+    $$
+    J(\beta) = -\frac{1}{n}\sum_{i=1}^n \left[y_i\log(\hat p_i) + (1-y_i)\log(1-\hat p_i)\right],
+    $$
+    cuyo gradiente es $\nabla J(\beta) = \frac{1}{n}X^\top(\hat p - y)$. Como no hay una solución cerrada, se usa el descenso del gradiente.
+
+    En `scikit-learn` se utiliza la clase [`LogisticRegression`](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html). Por defecto aplica una regularización, que se puede desactivar con el parámetro `C=np.inf`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def sigmoide(z):
+        return 1 / (1 + np.exp(-z))
+
+    def ajustar_logistica(X, y, tasa=0.5, iteraciones=5000):
+        X = matriz_diseño(X)
+        y = np.asarray(y, dtype=float)
+        beta = np.zeros(X.shape[1])
+        perdidas = []
+        for _ in range(iteraciones):
+            p = sigmoide(X @ beta)
+            perdidas.append(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+            gradiente = X.T @ (p - y) / len(y)
+            beta -= tasa * gradiente
+        return beta, perdidas
+
+    def predecir_proba(beta, X):
+        return sigmoide(matriz_diseño(X) @ beta)
+
+    beta_log, perdidas = ajustar_logistica(X_entrenamiento_prep, y_entrenamiento)
+    plt.plot(perdidas)
+    plt.xlabel("Iteración")
+    plt.ylabel("Entropía cruzada")
+    plt.show()
+    ```
+
+    ```{python}
+    pd.Series(beta_log, index=["Término independiente"] + list(X_entrenamiento_prep.columns))
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.linear_model import LogisticRegression
+
+    modelo_log = make_pipeline(preprocesador, LogisticRegression(C=np.inf, max_iter=1000))
+    modelo_log.fit(X_entrenamiento, y_entrenamiento)
+    reg = modelo_log[-1]
+    pd.Series(np.r_[reg.intercept_, reg.coef_[0]], index=["Término independiente"] + list(preprocesador.get_feature_names_out()))
+    ```
+    :::
+
+    Los coeficientes son prácticamente iguales. Un coeficiente positivo indica que la variable aumenta el riesgo de infarto.
+    :::
+
+a.  Usar el modelo de regresión logística ajustado para predecir el riesgo de infarto en el conjunto de test y mostrar las primeras 10 predicciones.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Se predice la clase positiva cuando la probabilidad estimada es mayor que 0.5.
+
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    proba = predecir_proba(beta_log, X_test_prep)
+    pred = (proba > 0.5).astype(int)
+    pred[:10]
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    modelo_log.predict(X_test)[:10]
+    ```
+    :::
+    :::
+
+a.  Añadir al conjunto de test la clase predicha con el modelo de regresión logística, así como las probabilidades de infarto predichas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df_test = df_test.assign(Prob_infarto=proba, Infarto_predicho=np.where(pred == 1, "Sí", "No"))
+    df_test[["Infarto", "Infarto_predicho", "Prob_infarto"]].head(10)
+    ```
+    :::
+
+a.  Evaluar el rendimiento del modelo de regresión logística en el conjunto de test utilizando las siguientes métricas de clasificación: precisión, sensibilidad, especificidad, exactitud, recall y F1-score.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Las métricas más habituales se calculan a partir de la matriz de confusión.
+
+    |                    | **Predicción Positiva** | **Predicción Negativa** |
+    |--------------------|-------------------------|-------------------------|
+    | **Real Positivo**  | VP (Verdaderos Positivos) | FN (Falsos Negativos) |
+    | **Real Negativo**  | FP (Falsos Positivos)   | VN (Verdaderos Negativos) |
+
+    - Exactitud (Accuracy): Proporción de predicciones correctas sobre el total de predicciones: (VP + VN) / (VP + VN + FP + FN). Es la métrica más básica.
+    - Precisión (Precision): Proporción de predicciones positivas correctas. Mide qué tan "preciso" es el modelo cuando predice positivo: VP / (VP + FP).
+    - Sensibilidad/Recall: Proporción de casos positivos reales que fueron correctamente clasificados por el modelo: VP / (VP + FN). También se llama "tasa de verdaderos positivos".
+    - Especificidad: Proporción de casos negativos reales que fueron correctamente clasificados por el modelo: VN / (VN + FP). Es la "tasa de verdaderos negativos".
+    - F1-score: Media armónica entre precisión y recall: 2 × (Precisión × Recall) / (Precisión + Recall). Es útil cuando quieres balancear tanto la precisión como el recall, especialmente con clases desbalanceadas.
+
+    En `scikit-learn` se pueden usar las funciones [`confusion_matrix`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html) y [`classification_report`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html) del módulo `metrics`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def metricas_clasificacion(y, pred):
+        y, pred = np.asarray(y), np.asarray(pred)
+        vp = np.sum((y == 1) & (pred == 1))
+        vn = np.sum((y == 0) & (pred == 0))
+        fp = np.sum((y == 0) & (pred == 1))
+        fn = np.sum((y == 1) & (pred == 0))
+        precision = vp / (vp + fp)
+        sensibilidad = vp / (vp + fn)
+        return pd.Series({
+            "Exactitud": (vp + vn) / len(y),
+            "Precisión": precision,
+            "Sensibilidad (recall)": sensibilidad,
+            "Especificidad": vn / (vn + fp),
+            "F1": 2 * precision * sensibilidad / (precision + sensibilidad)})
+
+    print(pd.crosstab(y_test.to_numpy(), pred, rownames=["Real"], colnames=["Predicción"]))
+    metricas_clasificacion(y_test, pred)
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    pred_sk = modelo_log.predict(X_test)
+    print(metrics.confusion_matrix(y_test, pred_sk))
+    print(metrics.classification_report(y_test, pred_sk, target_names=["No", "Sí"]))
+    ```
+    :::
+    :::
+
+a.  Dibujar la curva ROC del modelo de regresión logística y calcular el área bajo la curva (AUC).
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    La curva ROC representa la sensibilidad frente a 1 - especificidad para todos los posibles umbrales de clasificación. El área bajo la curva (AUC) se puede calcular con la regla de los trapecios.
+
+    En `scikit-learn` se pueden usar las funciones [`roc_curve`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_curve.html) y [`roc_auc_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def curva_roc(y, proba):
+        y, proba = np.asarray(y), np.asarray(proba)
+        umbrales = np.r_[np.inf, np.sort(np.unique(proba))[::-1]]
+        tvp = np.array([np.mean(proba[y == 1] >= u) for u in umbrales])  # sensibilidad
+        tfp = np.array([np.mean(proba[y == 0] >= u) for u in umbrales])  # 1 - especificidad
+        return tfp, tvp
+
+    tfp, tvp = curva_roc(y_test, proba)
+    auc = np.trapezoid(tvp, tfp)
+    plt.plot(tfp, tvp, label=f"AUC = {auc:.4f}")
+    plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
+    plt.xlabel("1 - Especificidad")
+    plt.ylabel("Sensibilidad")
+    plt.legend()
+    plt.show()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    metrics.RocCurveDisplay.from_estimator(modelo_log, X_test, y_test)
+    plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
+    plt.show()
+    print(f"AUC: {metrics.roc_auc_score(y_test, modelo_log.predict_proba(X_test)[:, 1]):.4f}")
+    ```
+    :::
+    :::
+:::
+
+## Ejercicios propuestos
+
+:::{#exr-regresion-neonatos}
+El conjunto de datos [`neonatos`](datos/neonatos.csv) contiene información sobre una muestra de 320 recién nacidos en un hospital durante un año que cumplieron el tiempo normal de gestación.
+
+a.  Crear un data frame a con los datos de los neonatos a partir del fichero anterior.
+a.  Construir la recta de regresión del peso de los recién nacidos sobre el número de cigarros fumados al día por las madres. ¿Existe una relación lineal fuerte entre el peso y el número de cigarros?
+a.  Dibujar la recta de regresión calculada en el apartado anterior. ¿Por qué la recta no se ajusta bien a la nube de puntos?
+a.  Calcular y dibujar la recta de regresión del peso de los recién nacidos sobre el número de cigarros fumados al día por las madres en el grupo de las madres que si fumaron durante el embarazo. ¿Es este modelo mejor o pero que la recta del apartado anterior?
+a.  Según este modelo, ¿cuánto disminuirá el peso del recién nacido por cada cigarro más diario que fume la madre?
+a.  Según el modelo anterior, ¿qué peso tendrá un recién nacido de una madre que ha fumado 5 cigarros diarios durante el embarazo? ¿Y si la madre ha fumado 30 cigarros diarios durante el embarazo? ¿Son fiables estas predicciones?
+a.  ¿Existe la misma relación lineal entre el peso de los recién nacidos y el número de cigarros fumados al día por las madres que fumaron durante el embarazo en el grupo de las madres menores de 20 y en el grupo de las madres mayores de 20? ¿Qué se puede concluir?
+:::
+
+:::{#exr-regresion-glaucoma}
+El conjunto de datos [`glaucoma.csv`](datos/glaucoma.csv) contiene información sobre el grosor de los sectores de los anillos peripalilares de la capa de fibras nerviosas de la retina obtenidos mediante tomografía de coherencia óptica (OTC) en pacientes con y sin glaucoma. En la OTC se toman 4 anillos con distintos radios (BMO, 3.5 mm, 4.1 mm y 4.7 mm) y para cada anillo se miden 6 sectores (Nasal Superior, Nasal, Nasal Inferior, Temporal Inferior, Temporal y Temporal Superior) y también la media global. Los datos están ya normalizados.
+
+a.  Crear un data frame con los datos del fichero [`glaucoma`](datos/glaucoma.csv).
+a.  Construir un modelo de regresión logística para predecir si un paciente tiene glaucoma o no a partir de los datos de la OTC, primero con la función `ajustar_logistica` implementada en esta práctica y después con `scikit-learn`. Utilizar la variable `Glaucoma` como variable dependiente y las variables de los anillos y sectores como variables independientes.
+a.  Evaluar el modelo de regresión logística calculando la matriz de confusión y las métricas de clasificación. Dibujar la curva ROC del modelo.
+:::

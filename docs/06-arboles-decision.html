@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.25">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Árboles de decisión y bosques aleatorios – Prácticas de Aprendizaje Automático con Python</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./07-redes-neuronales.html" rel="next">
+<link href="./05-k-vecinos.html" rel="prev">
+<link href="./img/logos/favicon.ico" rel="icon">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-bb1cd4028f63a369ab283e072cb7d572.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-54c8f25464f32f8783bd446cee98020d.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-c122fc7fcd6cde220522c9794b5ea6a8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-39bd8819093e137ef270737540119699.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="6&nbsp; Árboles de decisión y bosques aleatorios – Prácticas de Aprendizaje Automático con Python">
+<meta property="og:description" content="">
+<meta property="og:image" content="06-arboles-decision_files/figure-html/cell-7-output-1.png">
+<meta property="og:site_name" content="Prácticas de Aprendizaje Automático con Python">
+<meta name="twitter:title" content="6&nbsp; Árboles de decisión y bosques aleatorios – Prácticas de Aprendizaje Automático con Python">
+<meta name="twitter:description" content="">
+<meta name="twitter:image" content="06-arboles-decision_files/figure-html/cell-7-output-1.png">
+<meta name="twitter:site" content="@aprendeconalf">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating fullcontent quarto-dark"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = true;
+    const darkModeDefault = authorPrefersDark;
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-arboles-decision.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Árboles de decisión y bosques aleatorios</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./img/logos/aprendeconalf.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./img/logos/aprendeconalf.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Prácticas de Aprendizaje Automático con Python</a> 
+        <div class="sidebar-tools-main tools-wide">
+    <a href="https://aprendeconalf.es" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-house-fill"></i></a>
+    <div class="dropdown">
+      <a href="" title="Download" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Download"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./practicas-aprendizaje-automatico-python.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Download PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="./practicas-aprendizaje-automatico-python.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Download ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+    <div class="dropdown">
+      <a href="" title="Share" id="quarto-navigation-tool-dropdown-1" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Share"><i class="bi bi-share"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-1">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://twitter.com/intent/tweet?url=|url|">
+              <i class="bi bi-twitter pe-1"></i>
+            Twitter
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://www.linkedin.com/sharing/share-offsite/?url=|url|">
+              <i class="bi bi-linkedin pe-1"></i>
+            LinkedIn
+            </a>
+          </li>
+      </ul>
+    </div>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo oscuro"><i class="bi"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefacio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-introduccion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introducción a Python</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-preprocesamiento.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Preprocesamiento de datos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-aprendizaje-no-supervisado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Aprendizaje no supervisado</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-regresion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Regresión</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-k-vecinos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">K vecinos más próximos</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-arboles-decision.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Árboles de decisión y bosques aleatorios</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-redes-neuronales.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Redes Neuronales</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Árboles de decisión y bosques aleatorios</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Los árboles de decisión son modelos de aprendizaje supervisado sencillos que además son fáciles de interpretar. Los árboles crecen desde la raíz, que contiene todos los casos del ejemplo de entrenamiento, hasta las hojas, que contienen los casos clasificados. En cada nodo del árbol se realiza una división del conjunto de casos del nodo en función de una característica del conjunto de datos, de manera que para cada valor de la característica se obtiene un subconjunto de casos que presentan ese valor. El objetivo es dividir los datos de tal manera que las instancias en cada hoja sean lo más homogéneas posible con respecto a la variable respuesta. Aunque su uso más habitual es para problemas de clasificación, también pueden ser utilizados para problemas de regresión.</p>
+<p>En esta práctica también veremos los bosques aleatorios, que son un conjunto de árboles de decisión entrenados con diferentes subconjuntos de datos y características. Los bosques aleatorios son una técnica de ensamblaje que mejora la precisión y la robustez de los modelos de árboles de decisión individuales.</p>
+<p>Para entender cómo se construye un árbol, implementaremos desde cero el algoritmo CART (<em>Classification And Regression Trees</em>), que es el que utiliza <code>scikit-learn</code>, y con él construiremos también un bosque aleatorio. Después compararemos los resultados con las clases <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html"><code>DecisionTreeClassifier</code></a> y <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html"><code>RandomForestClassifier</code></a> de <code>scikit-learn</code>.</p>
+<section id="ejercicios-resueltos" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="ejercicios-resueltos"><span class="header-section-number">6.1</span> Ejercicios Resueltos</h2>
+<p>Para la realización de esta práctica se requieren los siguientes paquetes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np               <span class="co"># para el cálculo numérico.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd              <span class="co"># para la manipulación de datos.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt  <span class="co"># para la visualización de datos.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns            <span class="co"># para gráficos estadísticos.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split, GridSearchCV, StratifiedKFold  <span class="co"># particiones y ajuste de hiperparámetros.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier, plot_tree, export_text  <span class="co"># árboles de decisión.</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier                    <span class="co"># bosques aleatorios.</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> metrics                                            <span class="co"># métricas de evaluación.</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-arboles-decision-infarto" class="theorem exercise">
+<p><span class="theorem-title"><strong>Ejercicio 6.1</strong></span> El fichero <a href="datos/infartos.csv"><code>infartos.csv</code></a> contiene información sobre distintas variables fisiológicas relacionadas con el riesgo de infarto de una muestra de personas. Las variables que contienen son:</p>
+<ul>
+<li><code>Edad</code>: Edad del paciente (años)</li>
+<li><code>Sexo</code>: Sexo del paciente (H: hombre, M: mujer)</li>
+<li><code>DolorPecho</code>: Tipo de dolor torácico (TA: angina típica, ATA: angina atípica, NAP: dolor no anginoso, ASY: asintomático)</li>
+<li><code>PresionArterial</code>: Presión arterial sistólica en reposo (mm Hg)</li>
+<li><code>Colesterol</code>: Colesterol sérico (mm/dl)</li>
+<li><code>Glucemia</code>: Glucemia en ayunas (1: si glucemia en ayunas &gt; 120 mg/dl, 0: de lo contrario)</li>
+<li><code>Electro</code>: resultados del electrocardiograma en reposo (Normal: normal, ST: anomalía onda ST-T (inversiones de onda T y/o elevación o depresión de ST &gt; 0,05 mV), LVH: hipertrofia ventricular izquierda probable o definitiva según criterios de Estes)</li>
+<li><code>Pulsaciones</code>: Frecuencia cardíaca máxima alcanzada (valor numérico entre 60 y 202)</li>
+<li><code>AnginaEjercicio</code>: Angina inducida por ejercicio (S: sí, N: no)</li>
+<li><code>DepresionST</code>: Depresión del segmento ST inducida por el ejercicio (valor numérico de la depresión).</li>
+<li><code>PendienteST</code>: Pendiente del segmento ST en el pico de ejercicio (Ascendente, Plano, Descendente).</li>
+<li><code>Infarto</code>: Riesgo de infarto (1: Sí, 0: No)</li>
+</ul>
+<ol type="a">
+<li><p>Cargar los datos del archivo <a href="datos/infartos.csv"><code>infartos.csv</code></a> en un data frame.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="95e81848" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/infartos.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Edad</th>
+<th data-quarto-table-cell-role="th">Sexo</th>
+<th data-quarto-table-cell-role="th">DolorPecho</th>
+<th data-quarto-table-cell-role="th">PresionArterial</th>
+<th data-quarto-table-cell-role="th">Colesterol</th>
+<th data-quarto-table-cell-role="th">Glucemia</th>
+<th data-quarto-table-cell-role="th">Electro</th>
+<th data-quarto-table-cell-role="th">Pulsaciones</th>
+<th data-quarto-table-cell-role="th">AnginaEjercicio</th>
+<th data-quarto-table-cell-role="th">DepresionST</th>
+<th data-quarto-table-cell-role="th">PendienteST</th>
+<th data-quarto-table-cell-role="th">Infarto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>40</td>
+<td>H</td>
+<td>ATA</td>
+<td>140</td>
+<td>289</td>
+<td>0</td>
+<td>Normal</td>
+<td>172</td>
+<td>N</td>
+<td>0.0</td>
+<td>Ascendente</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>49</td>
+<td>M</td>
+<td>NAP</td>
+<td>160</td>
+<td>180</td>
+<td>0</td>
+<td>Normal</td>
+<td>156</td>
+<td>N</td>
+<td>1.0</td>
+<td>Plano</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>37</td>
+<td>H</td>
+<td>ATA</td>
+<td>130</td>
+<td>283</td>
+<td>0</td>
+<td>ST</td>
+<td>98</td>
+<td>N</td>
+<td>0.0</td>
+<td>Ascendente</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>48</td>
+<td>M</td>
+<td>ASY</td>
+<td>138</td>
+<td>214</td>
+<td>0</td>
+<td>Normal</td>
+<td>108</td>
+<td>S</td>
+<td>1.5</td>
+<td>Plano</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>54</td>
+<td>H</td>
+<td>NAP</td>
+<td>150</td>
+<td>195</td>
+<td>0</td>
+<td>Normal</td>
+<td>122</td>
+<td>N</td>
+<td>0.0</td>
+<td>Ascendente</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Convertir la variable <code>Infarto</code> a un factor con dos niveles: Sí (1) y No (0).</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="dfba038f" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Infarto"</span>] <span class="op">=</span> pd.Categorical(df[<span class="st">"Infarto"</span>].<span class="bu">map</span>({<span class="dv">0</span>: <span class="st">"No"</span>, <span class="dv">1</span>: <span class="st">"Sí"</span>}), categories<span class="op">=</span>[<span class="st">"No"</span>, <span class="st">"Sí"</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Infarto"</span>].value_counts()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<pre><code>Infarto
+Sí    508
+No    410
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Realizar un análisis exploratorio de los datos. ¿Qué variables son numéricas y cuáles categóricas? ¿Hay valores perdidos? ¿Qué tipo de variables son las que contienen información sobre el riesgo de infarto?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="066b6561" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>df.info()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'pandas.DataFrame'&gt;
+RangeIndex: 918 entries, 0 to 917
+Data columns (total 12 columns):
+ #   Column           Non-Null Count  Dtype   
+---  ------           --------------  -----   
+ 0   Edad             918 non-null    int64   
+ 1   Sexo             918 non-null    str     
+ 2   DolorPecho       918 non-null    str     
+ 3   PresionArterial  918 non-null    int64   
+ 4   Colesterol       918 non-null    int64   
+ 5   Glucemia         918 non-null    int64   
+ 6   Electro          918 non-null    str     
+ 7   Pulsaciones      918 non-null    int64   
+ 8   AnginaEjercicio  918 non-null    str     
+ 9   DepresionST      918 non-null    float64 
+ 10  PendienteST      918 non-null    str     
+ 11  Infarto          918 non-null    category
+dtypes: category(1), float64(1), int64(5), str(5)
+memory usage: 80.0 KB</code></pre>
+</div>
+</div>
+<div id="30579361" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">unique</th>
+<th data-quarto-table-cell-role="th">top</th>
+<th data-quarto-table-cell-role="th">freq</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">25%</th>
+<th data-quarto-table-cell-role="th">50%</th>
+<th data-quarto-table-cell-role="th">75%</th>
+<th data-quarto-table-cell-role="th">max</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Edad</th>
+<td>918.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>53.510893</td>
+<td>9.432617</td>
+<td>28.0</td>
+<td>47.0</td>
+<td>54.0</td>
+<td>60.0</td>
+<td>77.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Sexo</th>
+<td>918</td>
+<td>2</td>
+<td>H</td>
+<td>725</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">DolorPecho</th>
+<td>918</td>
+<td>4</td>
+<td>ASY</td>
+<td>496</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">PresionArterial</th>
+<td>918.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>132.396514</td>
+<td>18.514154</td>
+<td>0.0</td>
+<td>120.0</td>
+<td>130.0</td>
+<td>140.0</td>
+<td>200.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Colesterol</th>
+<td>918.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>198.799564</td>
+<td>109.384145</td>
+<td>0.0</td>
+<td>173.25</td>
+<td>223.0</td>
+<td>267.0</td>
+<td>603.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Glucemia</th>
+<td>918.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>0.233115</td>
+<td>0.423046</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>0.0</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">Electro</th>
+<td>918</td>
+<td>3</td>
+<td>Normal</td>
+<td>552</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Pulsaciones</th>
+<td>918.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>136.809368</td>
+<td>25.460334</td>
+<td>60.0</td>
+<td>120.0</td>
+<td>138.0</td>
+<td>156.0</td>
+<td>202.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">AnginaEjercicio</th>
+<td>918</td>
+<td>2</td>
+<td>N</td>
+<td>547</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">DepresionST</th>
+<td>918.0</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>0.887364</td>
+<td>1.06657</td>
+<td>-2.6</td>
+<td>0.0</td>
+<td>0.6</td>
+<td>1.5</td>
+<td>6.2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PendienteST</th>
+<td>918</td>
+<td>3</td>
+<td>Plano</td>
+<td>460</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">Infarto</th>
+<td>918</td>
+<td>2</td>
+<td>Sí</td>
+<td>508</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+<td>NaN</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Las variables <code>Edad</code>, <code>PresionArterial</code>, <code>Colesterol</code>, <code>Pulsaciones</code> y <code>DepresionST</code> son numéricas, y <code>Sexo</code>, <code>DolorPecho</code>, <code>Glucemia</code> (aunque esté codificada con 0 y 1), <code>Electro</code>, <code>AnginaEjercicio</code>, <code>PendienteST</code> e <code>Infarto</code> son categóricas. No hay valores perdidos.</p>
+<p>Veamos qué variables están más relacionadas con el riesgo de infarto.</p>
+<div id="89cdbf4c" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>numericas <span class="op">=</span> [<span class="st">"Edad"</span>, <span class="st">"PresionArterial"</span>, <span class="st">"Colesterol"</span>, <span class="st">"Pulsaciones"</span>, <span class="st">"DepresionST"</span>]</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>cualitativas <span class="op">=</span> [<span class="st">"Sexo"</span>, <span class="st">"DolorPecho"</span>, <span class="st">"Glucemia"</span>, <span class="st">"Electro"</span>, <span class="st">"AnginaEjercicio"</span>, <span class="st">"PendienteST"</span>]</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">6</span>, figsize<span class="op">=</span>(<span class="dv">18</span>, <span class="dv">7</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> variable, ax <span class="kw">in</span> <span class="bu">zip</span>(numericas, axes[<span class="dv">0</span>]):</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    sns.boxplot(data<span class="op">=</span>df, x<span class="op">=</span><span class="st">"Infarto"</span>, y<span class="op">=</span>variable, hue<span class="op">=</span><span class="st">"Infarto"</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>, <span class="dv">5</span>].axis(<span class="st">"off"</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> variable, ax <span class="kw">in</span> <span class="bu">zip</span>(cualitativas, axes[<span class="dv">1</span>]):</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    sns.countplot(data<span class="op">=</span>df, x<span class="op">=</span>variable, hue<span class="op">=</span><span class="st">"Infarto"</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-7-output-1.png" width="1711" height="657" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Las variables que más parecen discriminar el riesgo de infarto son el tipo de dolor de pecho, la angina inducida por el ejercicio, la pendiente del segmento ST, la depresión del segmento ST y las pulsaciones.</p>
+</div>
+</div>
+</div></li>
+<li><p>Dividir el conjunto de datos en dos subconjuntos, uno de entrenamiento y otro de test. Utilizar el 80% de los datos para entrenamiento y el 20% restante para test.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Los árboles de <code>scikit-learn</code> (y nuestra implementación) solo trabajan con variables numéricas, así que primero convertimos las variables categóricas en variables indicadoras (<em>dummy</em>). En los árboles no es necesario eliminar una de las categorías ni normalizar las variables numéricas, ya que las divisiones solo dependen del orden de los valores.</p>
+<div id="b5d23037" class="cell" data-execution_count="8">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Glucemia"</span>] <span class="op">=</span> df[<span class="st">"Glucemia"</span>].<span class="bu">map</span>({<span class="dv">0</span>: <span class="st">"No"</span>, <span class="dv">1</span>: <span class="st">"Sí"</span>})</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> pd.get_dummies(df.drop(columns<span class="op">=</span><span class="st">"Infarto"</span>), columns<span class="op">=</span>cualitativas, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> (df[<span class="st">"Infarto"</span>] <span class="op">==</span> <span class="st">"Sí"</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>X_entrenamiento, X_test, y_entrenamiento, y_test <span class="op">=</span> train_test_split(X, y, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>y, random_state<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>X_entrenamiento.shape, X_test.shape</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<pre><code>((734, 21), (184, 21))</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Construir un árbol de decisión para predecir el riesgo de infarto.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ayuda
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>El algoritmo CART construye el árbol de forma recursiva. En cada nodo:</p>
+<ol type="1">
+<li>Si se cumple algún criterio de parada (profundidad máxima alcanzada, pocos casos en el nodo o nodo puro), el nodo es una hoja y predice la proporción de casos de la clase positiva.</li>
+<li>Si no, para cada variable <span class="math inline">\(x_j\)</span> y cada posible umbral <span class="math inline">\(t\)</span>, se divide el nodo en dos: los casos con <span class="math inline">\(x_j \leq t\)</span> (izquierda) y con <span class="math inline">\(x_j &gt; t\)</span> (derecha). Se elige la división que más reduce la impureza de Gini <span class="math display">\[
+G = 1 - \sum_{c} p_c^2,
+\]</span> donde <span class="math inline">\(p_c\)</span> es la proporción de casos de la clase <span class="math inline">\(c\)</span> en el nodo. La impureza de una división es la media de las impurezas de los dos hijos ponderada por su número de casos.</li>
+<li>Se repite el proceso en cada uno de los dos hijos.</li>
+</ol>
+<p>En <code>scikit-learn</code> utilizar la clase <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html"><code>DecisionTreeClassifier</code></a>.</p>
+<p>Parámetros:</p>
+<ul>
+<li><code>max_depth</code>: la profundidad máxima del árbol.</li>
+<li><code>min_samples_split</code>: el número mínimo de casos en un nodo para que se realice una división.</li>
+<li><code>ccp_alpha</code>: el coste por complejidad usado para podar el árbol.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<p>Para buscar el mejor umbral de una variable sin bucles, ordenamos los casos según la variable y usamos sumas acumuladas: si dividimos después del caso <span class="math inline">\(i\)</span>, a la izquierda quedan <span class="math inline">\(i\)</span> casos, de los cuales son positivos la suma acumulada de <span class="math inline">\(y\)</span> hasta <span class="math inline">\(i\)</span>.</p>
+<div id="385fce04" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gini(n_positivos, n):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Impureza de Gini de un nodo binario con n casos, n_positivos de ellos de la clase 1."""</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=</span> n_positivos <span class="op">/</span> n</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">2</span> <span class="op">*</span> p <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> p)  <span class="co"># = 1 - p^2 - (1-p)^2</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mejor_division(X, y, variables):</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Busca la variable y el umbral que minimizan la impureza de Gini ponderada."""</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(y)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    mejor <span class="op">=</span> (<span class="va">None</span>, <span class="va">None</span>, gini(y.<span class="bu">sum</span>(), n))  <span class="co"># (variable, umbral, impureza)</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> variables:</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        orden <span class="op">=</span> np.argsort(X[:, j])</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        x_ord, y_ord <span class="op">=</span> X[orden, j], y[orden]</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        n_izq <span class="op">=</span> np.arange(<span class="dv">1</span>, n)                  <span class="co"># casos a la izquierda si cortamos tras cada posición</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        pos_izq <span class="op">=</span> np.cumsum(y_ord)[:<span class="op">-</span><span class="dv">1</span>]          <span class="co"># positivos a la izquierda</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        pos_der <span class="op">=</span> y.<span class="bu">sum</span>() <span class="op">-</span> pos_izq              <span class="co"># positivos a la derecha</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        impureza <span class="op">=</span> (n_izq <span class="op">*</span> gini(pos_izq, n_izq) <span class="op">+</span> (n <span class="op">-</span> n_izq) <span class="op">*</span> gini(pos_der, n <span class="op">-</span> n_izq)) <span class="op">/</span> n</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Solo se puede cortar entre dos valores distintos de la variable.</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>        impureza[x_ord[:<span class="op">-</span><span class="dv">1</span>] <span class="op">==</span> x_ord[<span class="dv">1</span>:]] <span class="op">=</span> np.inf</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        i <span class="op">=</span> impureza.argmin()</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> impureza[i] <span class="op">&lt;</span> mejor[<span class="dv">2</span>]:</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>            mejor <span class="op">=</span> (j, (x_ord[i] <span class="op">+</span> x_ord[i <span class="op">+</span> <span class="dv">1</span>]) <span class="op">/</span> <span class="dv">2</span>, impureza[i])</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mejor</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> construir_arbol(X, y, max_profundidad<span class="op">=</span><span class="dv">5</span>, min_casos_division<span class="op">=</span><span class="dv">2</span>, max_variables<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>                    rng<span class="op">=</span><span class="va">None</span>, profundidad<span class="op">=</span><span class="dv">0</span>, importancias<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Construye recursivamente un árbol de clasificación binaria (algoritmo CART)."""</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    n, p <span class="op">=</span> X.shape</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    nodo <span class="op">=</span> {<span class="st">"n"</span>: n, <span class="st">"prob"</span>: y.mean()}</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Criterios de parada.</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> profundidad <span class="op">&gt;=</span> max_profundidad <span class="kw">or</span> n <span class="op">&lt;</span> min_casos_division <span class="kw">or</span> y.<span class="bu">min</span>() <span class="op">==</span> y.<span class="bu">max</span>():</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> nodo</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Variables candidatas: todas, o una muestra aleatoria (para los bosques aleatorios).</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    variables <span class="op">=</span> <span class="bu">range</span>(p) <span class="cf">if</span> max_variables <span class="kw">is</span> <span class="va">None</span> <span class="cf">else</span> rng.choice(p, size<span class="op">=</span>max_variables, replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    j, umbral, impureza <span class="op">=</span> mejor_division(X, y, variables)</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> j <span class="kw">is</span> <span class="va">None</span>:  <span class="co"># ninguna división reduce la impureza</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> nodo</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Acumulamos la reducción de impureza de la variable para calcular su importancia.</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importancias <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>        importancias[j] <span class="op">+=</span> n <span class="op">*</span> (gini(y.<span class="bu">sum</span>(), n) <span class="op">-</span> impureza)</span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    izq <span class="op">=</span> X[:, j] <span class="op">&lt;=</span> umbral</span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    argumentos <span class="op">=</span> <span class="bu">dict</span>(max_profundidad<span class="op">=</span>max_profundidad, min_casos_division<span class="op">=</span>min_casos_division,</span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>                      max_variables<span class="op">=</span>max_variables, rng<span class="op">=</span>rng, profundidad<span class="op">=</span>profundidad <span class="op">+</span> <span class="dv">1</span>, importancias<span class="op">=</span>importancias)</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    nodo.update(variable<span class="op">=</span>j, umbral<span class="op">=</span>umbral,</span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>                izq<span class="op">=</span>construir_arbol(X[izq], y[izq], <span class="op">**</span>argumentos),</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>                der<span class="op">=</span>construir_arbol(X[<span class="op">~</span>izq], y[<span class="op">~</span>izq], <span class="op">**</span>argumentos))</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nodo</span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predecir_proba_arbol(nodo, x):</span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Recorre el árbol desde la raíz hasta una hoja y devuelve la probabilidad de la clase 1."""</span></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="st">"variable"</span> <span class="kw">in</span> nodo:</span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>        nodo <span class="op">=</span> nodo[<span class="st">"izq"</span>] <span class="cf">if</span> x[nodo[<span class="st">"variable"</span>]] <span class="op">&lt;=</span> nodo[<span class="st">"umbral"</span>] <span class="cf">else</span> nodo[<span class="st">"der"</span>]</span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> nodo[<span class="st">"prob"</span>]</span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>Xe, ye <span class="op">=</span> X_entrenamiento.to_numpy(), y_entrenamiento.to_numpy()</span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>Xt, yt <span class="op">=</span> X_test.to_numpy(), y_test.to_numpy()</span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>arbol <span class="op">=</span> construir_arbol(Xe, ye, max_profundidad<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>proba <span class="op">=</span> np.array([predecir_proba_arbol(arbol, x) <span class="cf">for</span> x <span class="kw">in</span> Xt])</span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> (proba <span class="op">&gt;</span> <span class="fl">0.5</span>).astype(<span class="bu">int</span>)</span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>pred[:<span class="dv">20</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<pre><code>array([0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0])</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div id="a2302c4a" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>modelo_arbol <span class="op">=</span> DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">5</span>, random_state<span class="op">=</span><span class="dv">123</span>).fit(X_entrenamiento, y_entrenamiento)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>pred_sk <span class="op">=</span> modelo_arbol.predict(X_test)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>pred_sk[:<span class="dv">20</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<pre><code>array([0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0])</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Dibujar el árbol de decisión construido.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
+<p>Escribimos una función recursiva que muestra el árbol en forma de texto con sangrías.</p>
+<div id="40d8faaf" class="cell" data-execution_count="11">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> imprimir_arbol(nodo, nombres, sangria<span class="op">=</span><span class="st">""</span>):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">"variable"</span> <span class="kw">not</span> <span class="kw">in</span> nodo:</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>sangria<span class="sc">}</span><span class="ss">-&gt; P(Infarto) = </span><span class="sc">{</span>nodo[<span class="st">'prob'</span>]<span class="sc">:.2f}</span><span class="ss"> (n = </span><span class="sc">{</span>nodo[<span class="st">'n'</span>]<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    nombre, umbral <span class="op">=</span> nombres[nodo[<span class="st">"variable"</span>]], nodo[<span class="st">"umbral"</span>]</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>sangria<span class="sc">}{</span>nombre<span class="sc">}</span><span class="ss"> &lt;= </span><span class="sc">{</span>umbral<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    imprimir_arbol(nodo[<span class="st">"izq"</span>], nombres, sangria <span class="op">+</span> <span class="st">"|   "</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>sangria<span class="sc">}{</span>nombre<span class="sc">}</span><span class="ss"> &gt; </span><span class="sc">{</span>umbral<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    imprimir_arbol(nodo[<span class="st">"der"</span>], nombres, sangria <span class="op">+</span> <span class="st">"|   "</span>)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>imprimir_arbol(arbol, X.columns)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>PendienteST_Ascendente &lt;= 0.50
+|   Sexo_H &lt;= 0.50
+|   |   DolorPecho_ASY &lt;= 0.50
+|   |   |   Colesterol &lt;= 245.00
+|   |   |   |   -&gt; P(Infarto) = 0.00 (n = 16)
+|   |   |   Colesterol &gt; 245.00
+|   |   |   |   Pulsaciones &lt;= 145.00
+|   |   |   |   |   -&gt; P(Infarto) = 1.00 (n = 3)
+|   |   |   |   Pulsaciones &gt; 145.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.33 (n = 6)
+|   |   DolorPecho_ASY &gt; 0.50
+|   |   |   PresionArterial &lt;= 131.00
+|   |   |   |   Pulsaciones &lt;= 144.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.25 (n = 12)
+|   |   |   |   Pulsaciones &gt; 144.00
+|   |   |   |   |   -&gt; P(Infarto) = 1.00 (n = 5)
+|   |   |   PresionArterial &gt; 131.00
+|   |   |   |   DepresionST &lt;= 1.30
+|   |   |   |   |   -&gt; P(Infarto) = 0.67 (n = 12)
+|   |   |   |   DepresionST &gt; 1.30
+|   |   |   |   |   -&gt; P(Infarto) = 1.00 (n = 13)
+|   Sexo_H &gt; 0.50
+|   |   Pulsaciones &lt;= 150.50
+|   |   |   DolorPecho_ASY &lt;= 0.50
+|   |   |   |   Pulsaciones &lt;= 131.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.90 (n = 49)
+|   |   |   |   Pulsaciones &gt; 131.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.69 (n = 29)
+|   |   |   DolorPecho_ASY &gt; 0.50
+|   |   |   |   PresionArterial &lt;= 86.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.00 (n = 1)
+|   |   |   |   PresionArterial &gt; 86.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.95 (n = 229)
+|   |   Pulsaciones &gt; 150.50
+|   |   |   DolorPecho_ASY &lt;= 0.50
+|   |   |   |   PresionArterial &lt;= 131.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.21 (n = 19)
+|   |   |   |   PresionArterial &gt; 131.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.89 (n = 9)
+|   |   |   DolorPecho_ASY &gt; 0.50
+|   |   |   |   Edad &lt;= 58.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.93 (n = 14)
+|   |   |   |   Edad &gt; 58.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.50 (n = 6)
+PendienteST_Ascendente &gt; 0.50
+|   DolorPecho_ASY &lt;= 0.50
+|   |   DepresionST &lt;= 2.20
+|   |   |   Edad &lt;= 56.50
+|   |   |   |   Colesterol &lt;= 153.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.29 (n = 7)
+|   |   |   |   Colesterol &gt; 153.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.01 (n = 152)
+|   |   |   Edad &gt; 56.50
+|   |   |   |   Edad &lt;= 59.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.29 (n = 17)
+|   |   |   |   Edad &gt; 59.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.04 (n = 26)
+|   |   DepresionST &gt; 2.20
+|   |   |   -&gt; P(Infarto) = 1.00 (n = 4)
+|   DolorPecho_ASY &gt; 0.50
+|   |   DepresionST &lt;= 0.45
+|   |   |   Colesterol &lt;= 42.50
+|   |   |   |   Edad &lt;= 45.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.00 (n = 1)
+|   |   |   |   Edad &gt; 45.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.78 (n = 9)
+|   |   |   Colesterol &gt; 42.50
+|   |   |   |   Pulsaciones &lt;= 147.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.04 (n = 28)
+|   |   |   |   Pulsaciones &gt; 147.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.45 (n = 29)
+|   |   DepresionST &gt; 0.45
+|   |   |   PresionArterial &lt;= 147.50
+|   |   |   |   Sexo_H &lt;= 0.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.33 (n = 6)
+|   |   |   |   Sexo_H &gt; 0.50
+|   |   |   |   |   -&gt; P(Infarto) = 0.96 (n = 26)
+|   |   |   PresionArterial &gt; 147.50
+|   |   |   |   Pulsaciones &lt;= 128.00
+|   |   |   |   |   -&gt; P(Infarto) = 1.00 (n = 2)
+|   |   |   |   Pulsaciones &gt; 128.00
+|   |   |   |   |   -&gt; P(Infarto) = 0.00 (n = 4)</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
+<p>Con la función <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.plot_tree.html"><code>plot_tree</code></a> del módulo <code>tree</code>.</p>
+<div id="2855f83f" class="cell" data-execution_count="12">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> plot_tree</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">20</span>, <span class="dv">9</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>plot_tree(modelo_arbol, feature_names<span class="op">=</span>X.columns, class_names<span class="op">=</span>[<span class="st">"No"</span>, <span class="st">"Sí"</span>], filled<span class="op">=</span><span class="va">True</span>, fontsize<span class="op">=</span><span class="dv">7</span>, proportion<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-12-output-1.png" width="1556" height="684" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Evaluar el modelo de árbol de decisión con el conjunto de test. Calcular la matriz de confusión y también la precisión, sensibilidad y la especificidad.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
+<div id="da9ac7a9" class="cell" data-execution_count="13">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluar(y, pred):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    vp <span class="op">=</span> np.<span class="bu">sum</span>((y <span class="op">==</span> <span class="dv">1</span>) <span class="op">&amp;</span> (pred <span class="op">==</span> <span class="dv">1</span>))<span class="op">;</span> vn <span class="op">=</span> np.<span class="bu">sum</span>((y <span class="op">==</span> <span class="dv">0</span>) <span class="op">&amp;</span> (pred <span class="op">==</span> <span class="dv">0</span>))</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    fp <span class="op">=</span> np.<span class="bu">sum</span>((y <span class="op">==</span> <span class="dv">0</span>) <span class="op">&amp;</span> (pred <span class="op">==</span> <span class="dv">1</span>))<span class="op">;</span> fn <span class="op">=</span> np.<span class="bu">sum</span>((y <span class="op">==</span> <span class="dv">1</span>) <span class="op">&amp;</span> (pred <span class="op">==</span> <span class="dv">0</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(pd.DataFrame([[vn, fp], [fn, vp]], index<span class="op">=</span>[<span class="st">"Real No"</span>, <span class="st">"Real Sí"</span>], columns<span class="op">=</span>[<span class="st">"Pred. No"</span>, <span class="st">"Pred. Sí"</span>]))</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.Series({<span class="st">"Exactitud"</span>: (vp <span class="op">+</span> vn) <span class="op">/</span> <span class="bu">len</span>(y), <span class="st">"Sensibilidad"</span>: vp <span class="op">/</span> (vp <span class="op">+</span> fn), <span class="st">"Especificidad"</span>: vn <span class="op">/</span> (vn <span class="op">+</span> fp)})</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>evaluar(yt, pred)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Pred. No  Pred. Sí
+Real No        73         9
+Real Sí        20        82</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="19">
+<pre><code>Exactitud        0.842391
+Sensibilidad     0.803922
+Especificidad    0.890244
+dtype: float64</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
+<div id="2127fcd1" class="cell" data-execution_count="14">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> metrics</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(metrics.confusion_matrix(y_test, pred_sk))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(y_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Sensibilidad: </span><span class="sc">{</span>metrics<span class="sc">.</span>recall_score(y_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Especificidad: </span><span class="sc">{</span>metrics<span class="sc">.</span>recall_score(y_test, pred_sk, pos_label<span class="op">=</span><span class="dv">0</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[73  9]
+ [22 80]]
+Exactitud: 0.8315
+Sensibilidad: 0.7843
+Especificidad: 0.8902</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Nuestra implementación y la de <code>scikit-learn</code> construyen árboles muy parecidos. Pueden diferir en algunos nodos cuando dos divisiones tienen la misma impureza, ya que <code>scikit-learn</code> recorre las variables en orden aleatorio.</p>
+</div>
+</div>
+</div></li>
+<li><p>Explorar para qué parámetros del árbol se obtiene el mejor modelo. En particular, estudiar la profundidad máxima del árbol, el coste por complejidad y el mínimo número de casos necesario para dividir un nodo. Calcular la precisión del modelo mediante validación cruzada de 5 pliegues.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ayuda
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>El coste por complejidad <span class="math inline">\(\alpha\)</span> penaliza los árboles con muchas hojas: se elige el subárbol <span class="math inline">\(T\)</span> que minimiza <span class="math inline">\(R(T) + \alpha |T|\)</span>, donde <span class="math inline">\(R(T)\)</span> es la impureza total de las hojas y <span class="math inline">\(|T|\)</span> el número de hojas. Cuanto mayor es <span class="math inline">\(\alpha\)</span>, más pequeño es el árbol.</p>
+<p>Utilizar la clase <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html"><code>GridSearchCV</code></a> de <code>scikit-learn</code> con un diccionario con los valores de <code>max_depth</code>, <code>ccp_alpha</code> y <code>min_samples_split</code> a probar.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
+<p>Con nuestra implementación podemos explorar la profundidad máxima y el número mínimo de casos para dividir un nodo (no hemos implementado la poda por coste-complejidad).</p>
+<div id="11e18513" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_arbol(X, y, max_profundidad, min_casos_division, n_pliegues<span class="op">=</span><span class="dv">5</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    pliegues <span class="op">=</span> np.array_split(rng.permutation(<span class="bu">len</span>(X)), n_pliegues)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    exactitudes <span class="op">=</span> []</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, val <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues):</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>        ent <span class="op">=</span> np.concatenate([p <span class="cf">for</span> j, p <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues) <span class="cf">if</span> j <span class="op">!=</span> i])</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> construir_arbol(X[ent], y[ent], max_profundidad, min_casos_division)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>        pred <span class="op">=</span> np.array([predecir_proba_arbol(a, x) <span class="cf">for</span> x <span class="kw">in</span> X[val]]) <span class="op">&gt;</span> <span class="fl">0.5</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>        exactitudes.append(np.mean(pred <span class="op">==</span> y[val]))</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(exactitudes)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> pd.DataFrame([(d, m, cv_arbol(Xe, ye, d, m)) <span class="cf">for</span> d <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">9</span>) <span class="cf">for</span> m <span class="kw">in</span> [<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>]],</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>                          columns<span class="op">=</span>[<span class="st">"Profundidad"</span>, <span class="st">"Mín. casos"</span>, <span class="st">"Exactitud"</span>])</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>sns.lineplot(data<span class="op">=</span>resultados, x<span class="op">=</span><span class="st">"Profundidad"</span>, y<span class="op">=</span><span class="st">"Exactitud"</span>, hue<span class="op">=</span><span class="st">"Mín. casos"</span>, marker<span class="op">=</span><span class="st">"o"</span>, palette<span class="op">=</span><span class="st">"viridis"</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-15-output-1.png" width="607" height="437" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="89131f70" class="cell" data-execution_count="16">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>resultados.sort_values(<span class="st">"Exactitud"</span>, ascending<span class="op">=</span><span class="va">False</span>).head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="22">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Profundidad</th>
+<th data-quarto-table-cell-role="th">Mín. casos</th>
+<th data-quarto-table-cell-role="th">Exactitud</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>4</td>
+<td>20</td>
+<td>0.844665</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">8</th>
+<td>4</td>
+<td>2</td>
+<td>0.844665</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">9</th>
+<td>4</td>
+<td>10</td>
+<td>0.844665</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">13</th>
+<td>5</td>
+<td>10</td>
+<td>0.844646</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">14</th>
+<td>5</td>
+<td>20</td>
+<td>0.843286</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
+<div id="ae1f29ce" class="cell" data-execution_count="17">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, StratifiedKFold</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>pliegues <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>busqueda_arbol <span class="op">=</span> GridSearchCV(</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    DecisionTreeClassifier(random_state<span class="op">=</span><span class="dv">123</span>),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    param_grid<span class="op">=</span>{<span class="st">"max_depth"</span>: [<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>],</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>                <span class="st">"ccp_alpha"</span>: [<span class="dv">0</span>, <span class="fl">0.002</span>, <span class="fl">0.005</span>, <span class="fl">0.01</span>, <span class="fl">0.02</span>, <span class="fl">0.05</span>],</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>                <span class="st">"min_samples_split"</span>: [<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>]},</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span>pliegues, scoring<span class="op">=</span><span class="st">"accuracy"</span>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>busqueda_arbol.fit(X_entrenamiento, y_entrenamiento)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>resultados_sk <span class="op">=</span> pd.DataFrame(busqueda_arbol.cv_results_)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>resultados_sk[[<span class="st">"param_max_depth"</span>, <span class="st">"param_ccp_alpha"</span>, <span class="st">"param_min_samples_split"</span>, <span class="st">"mean_test_score"</span>]] <span class="op">\</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>    .sort_values(<span class="st">"mean_test_score"</span>, ascending<span class="op">=</span><span class="va">False</span>).head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="23">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">param_max_depth</th>
+<th data-quarto-table-cell-role="th">param_ccp_alpha</th>
+<th data-quarto-table-cell-role="th">param_min_samples_split</th>
+<th data-quarto-table-cell-role="th">mean_test_score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">8</th>
+<td>5</td>
+<td>0.000</td>
+<td>2</td>
+<td>0.833799</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">24</th>
+<td>5</td>
+<td>0.002</td>
+<td>2</td>
+<td>0.833799</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">25</th>
+<td>5</td>
+<td>0.002</td>
+<td>10</td>
+<td>0.832429</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">9</th>
+<td>5</td>
+<td>0.000</td>
+<td>10</td>
+<td>0.832429</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">10</th>
+<td>5</td>
+<td>0.000</td>
+<td>20</td>
+<td>0.832420</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="0887d71d" class="cell" data-execution_count="18">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>sns.lineplot(data<span class="op">=</span>resultados_sk, x<span class="op">=</span><span class="st">"param_ccp_alpha"</span>, y<span class="op">=</span><span class="st">"mean_test_score"</span>, hue<span class="op">=</span><span class="st">"param_max_depth"</span>,</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>             marker<span class="op">=</span><span class="st">"o"</span>, palette<span class="op">=</span><span class="st">"viridis"</span>, errorbar<span class="op">=</span><span class="va">None</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Coste por complejidad"</span>)</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exactitud"</span>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-18-output-1.png" width="607" height="437" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Construir el árbol de decisión con los parámetros óptimos obtenidos en el apartado anterior.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>El objeto <code>GridSearchCV</code> reentrena el mejor modelo con todo el conjunto de entrenamiento y lo guarda en el atributo <code>best_estimator_</code>.</p>
+<div id="58da6c01" class="cell" data-execution_count="19">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(busqueda_arbol.best_params_)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>arbol_final <span class="op">=</span> busqueda_arbol.best_estimator_</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>pred_final <span class="op">=</span> arbol_final.predict(X_test)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>evaluar(yt, pred_final)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'ccp_alpha': 0, 'max_depth': 5, 'min_samples_split': 2}
+         Pred. No  Pred. Sí
+Real No        73         9
+Real Sí        22        80</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="25">
+<pre><code>Exactitud        0.831522
+Sensibilidad     0.784314
+Especificidad    0.890244
+dtype: float64</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Dibujar el árbol de decisión final.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="6a5cfe4a" class="cell" data-execution_count="20">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="dv">7</span>))</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>plot_tree(arbol_final, feature_names<span class="op">=</span>X.columns, class_names<span class="op">=</span>[<span class="st">"No"</span>, <span class="st">"Sí"</span>], filled<span class="op">=</span><span class="va">True</span>, fontsize<span class="op">=</span><span class="dv">8</span>, proportion<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-20-output-1.png" width="1285" height="537" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>También se puede mostrar en forma de texto con la función <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.export_text.html"><code>export_text</code></a>.</p>
+<div id="8096ad9c" class="cell" data-execution_count="21">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> export_text</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(export_text(arbol_final, feature_names<span class="op">=</span><span class="bu">list</span>(X.columns)))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>|--- PendienteST_Ascendente &lt;= 0.50
+|   |--- Sexo_M &lt;= 0.50
+|   |   |--- Pulsaciones &lt;= 150.50
+|   |   |   |--- DolorPecho_ASY &lt;= 0.50
+|   |   |   |   |--- Pulsaciones &lt;= 131.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Pulsaciones &gt;  131.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- DolorPecho_ASY &gt;  0.50
+|   |   |   |   |--- PresionArterial &lt;= 86.00
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- PresionArterial &gt;  86.00
+|   |   |   |   |   |--- class: 1
+|   |   |--- Pulsaciones &gt;  150.50
+|   |   |   |--- DolorPecho_ASY &lt;= 0.50
+|   |   |   |   |--- PresionArterial &lt;= 131.00
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- PresionArterial &gt;  131.00
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- DolorPecho_ASY &gt;  0.50
+|   |   |   |   |--- Edad &lt;= 58.00
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Edad &gt;  58.00
+|   |   |   |   |   |--- class: 0
+|   |--- Sexo_M &gt;  0.50
+|   |   |--- DolorPecho_ASY &lt;= 0.50
+|   |   |   |--- Colesterol &lt;= 245.00
+|   |   |   |   |--- class: 0
+|   |   |   |--- Colesterol &gt;  245.00
+|   |   |   |   |--- Pulsaciones &lt;= 145.00
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Pulsaciones &gt;  145.00
+|   |   |   |   |   |--- class: 0
+|   |   |--- DolorPecho_ASY &gt;  0.50
+|   |   |   |--- Pulsaciones &lt;= 132.00
+|   |   |   |   |--- Pulsaciones &lt;= 118.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Pulsaciones &gt;  118.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- Pulsaciones &gt;  132.00
+|   |   |   |   |--- Edad &lt;= 53.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Edad &gt;  53.50
+|   |   |   |   |   |--- class: 1
+|--- PendienteST_Ascendente &gt;  0.50
+|   |--- DolorPecho_ASY &lt;= 0.50
+|   |   |--- DepresionST &lt;= 2.20
+|   |   |   |--- Edad &lt;= 56.50
+|   |   |   |   |--- Colesterol &lt;= 153.00
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- Colesterol &gt;  153.00
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- Edad &gt;  56.50
+|   |   |   |   |--- Edad &lt;= 59.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- Edad &gt;  59.50
+|   |   |   |   |   |--- class: 0
+|   |   |--- DepresionST &gt;  2.20
+|   |   |   |--- class: 1
+|   |--- DolorPecho_ASY &gt;  0.50
+|   |   |--- DepresionST &lt;= 0.45
+|   |   |   |--- Colesterol &lt;= 42.50
+|   |   |   |   |--- PresionArterial &lt;= 109.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- PresionArterial &gt;  109.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |--- Colesterol &gt;  42.50
+|   |   |   |   |--- Pulsaciones &lt;= 147.00
+|   |   |   |   |   |--- class: 0
+|   |   |   |   |--- Pulsaciones &gt;  147.00
+|   |   |   |   |   |--- class: 0
+|   |   |--- DepresionST &gt;  0.45
+|   |   |   |--- Sexo_H &lt;= 0.50
+|   |   |   |   |--- Colesterol &lt;= 81.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- Colesterol &gt;  81.50
+|   |   |   |   |   |--- class: 0
+|   |   |   |--- Sexo_H &gt;  0.50
+|   |   |   |   |--- PresionArterial &lt;= 147.50
+|   |   |   |   |   |--- class: 1
+|   |   |   |   |--- PresionArterial &gt;  147.50
+|   |   |   |   |   |--- class: 0
+</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Dibujar un diagrama con la importancia de las variables del árbol de decisión.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ayuda
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La importancia de una variable en un árbol es la reducción total de la impureza conseguida por las divisiones que usan esa variable, ponderada por el número de casos de cada nodo y normalizada para que la suma de las importancias sea 1.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
+<p>Nuestra función <code>construir_arbol</code> va acumulando la reducción de impureza de cada variable en el array <code>importancias</code>.</p>
+<div id="72e6872a" class="cell" data-execution_count="22">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>importancias <span class="op">=</span> np.zeros(Xe.shape[<span class="dv">1</span>])</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>construir_arbol(Xe, ye, max_profundidad<span class="op">=</span>busqueda_arbol.best_params_[<span class="st">"max_depth"</span>], importancias<span class="op">=</span>importancias)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>importancias <span class="op">=</span> pd.Series(importancias <span class="op">/</span> importancias.<span class="bu">sum</span>(), index<span class="op">=</span>X.columns).sort_values()</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>importancias[importancias <span class="op">&gt;</span> <span class="dv">0</span>].plot.barh()</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Importancia"</span>)</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-22-output-1.png" width="738" height="437" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
+<div id="9da007ef" class="cell" data-execution_count="23">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>importancias_sk <span class="op">=</span> pd.Series(arbol_final.feature_importances_, index<span class="op">=</span>X.columns).sort_values()</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>importancias_sk[importancias_sk <span class="op">&gt;</span> <span class="dv">0</span>].plot.barh()</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Importancia"</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-23-output-1.png" width="738" height="437" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Construir bosques aleatorios para predecir el riesgo de infarto, explorando para qué parámetros se obtiene el mejor modelo. En particular, estudiar el número de variables a considerar en cada división y el mínimo número de casos necesario para dividir un nodo. Calcular la precisión y en área bajo la curva ROC del modelo mediante validación cruzada de 5 pliegues.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ayuda
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Un bosque aleatorio combina muchos árboles, cada uno de ellos:</p>
+<ol type="1">
+<li>Entrenado con una muestra <em>bootstrap</em> del conjunto de entrenamiento (una muestra aleatoria con reemplazamiento del mismo tamaño).</li>
+<li>Construido considerando en cada división solo un subconjunto aleatorio de <code>max_features</code> variables.</li>
+</ol>
+<p>La predicción del bosque es la media de las probabilidades predichas por los árboles. Estas dos fuentes de aleatoriedad hacen que los árboles sean distintos entre sí, de modo que al promediarlos se reduce la varianza del modelo.</p>
+<p>Utilizar la clase <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html"><code>RandomForestClassifier</code></a> de <code>scikit-learn</code>.</p>
+<p>Parámetros:</p>
+<ul>
+<li><code>n_estimators</code>: el número de árboles del bosque.</li>
+<li><code>max_features</code>: el número de variables a considerar en cada división.</li>
+<li><code>min_samples_split</code>: el número mínimo de casos necesario para dividir un nodo.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
+<p>Reutilizamos la función <code>construir_arbol</code>, que ya admite elegir un subconjunto aleatorio de variables en cada división.</p>
+<div id="ae3cb4b3" class="cell" data-execution_count="24">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> construir_bosque(X, y, n_arboles<span class="op">=</span><span class="dv">100</span>, max_variables<span class="op">=</span><span class="dv">4</span>, min_casos_division<span class="op">=</span><span class="dv">2</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>    bosque <span class="op">=</span> []</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_arboles):</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Muestra bootstrap: n casos elegidos al azar con reemplazamiento.</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>        muestra <span class="op">=</span> rng.integers(<span class="dv">0</span>, <span class="bu">len</span>(X), size<span class="op">=</span><span class="bu">len</span>(X))</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>        bosque.append(construir_arbol(X[muestra], y[muestra], max_profundidad<span class="op">=</span>np.inf,</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>                                      min_casos_division<span class="op">=</span>min_casos_division, max_variables<span class="op">=</span>max_variables, rng<span class="op">=</span>rng))</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> bosque</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> predecir_proba_bosque(bosque, X):</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Media de las probabilidades predichas por todos los árboles.</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean([[predecir_proba_arbol(arbol, x) <span class="cf">for</span> x <span class="kw">in</span> X] <span class="cf">for</span> arbol <span class="kw">in</span> bosque], axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_bosque(X, y, max_variables, min_casos_division, n_pliegues<span class="op">=</span><span class="dv">5</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>    pliegues <span class="op">=</span> np.array_split(rng.permutation(<span class="bu">len</span>(X)), n_pliegues)</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>    exactitudes, aucs <span class="op">=</span> [], []</span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, val <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues):</span>
+<span id="cb35-20"><a href="#cb35-20" aria-hidden="true" tabindex="-1"></a>        ent <span class="op">=</span> np.concatenate([p <span class="cf">for</span> j, p <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues) <span class="cf">if</span> j <span class="op">!=</span> i])</span>
+<span id="cb35-21"><a href="#cb35-21" aria-hidden="true" tabindex="-1"></a>        bosque <span class="op">=</span> construir_bosque(X[ent], y[ent], n_arboles<span class="op">=</span><span class="dv">50</span>, max_variables<span class="op">=</span>max_variables,</span>
+<span id="cb35-22"><a href="#cb35-22" aria-hidden="true" tabindex="-1"></a>                                  min_casos_division<span class="op">=</span>min_casos_division)</span>
+<span id="cb35-23"><a href="#cb35-23" aria-hidden="true" tabindex="-1"></a>        proba <span class="op">=</span> predecir_proba_bosque(bosque, X[val])</span>
+<span id="cb35-24"><a href="#cb35-24" aria-hidden="true" tabindex="-1"></a>        exactitudes.append(np.mean((proba <span class="op">&gt;</span> <span class="fl">0.5</span>) <span class="op">==</span> y[val]))</span>
+<span id="cb35-25"><a href="#cb35-25" aria-hidden="true" tabindex="-1"></a>        aucs.append(metrics.roc_auc_score(y[val], proba))</span>
+<span id="cb35-26"><a href="#cb35-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean(exactitudes), np.mean(aucs)</span>
+<span id="cb35-27"><a href="#cb35-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-28"><a href="#cb35-28" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> pd.DataFrame([(m, n, <span class="op">*</span>cv_bosque(Xe, ye, m, n)) <span class="cf">for</span> m <span class="kw">in</span> [<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">8</span>] <span class="cf">for</span> n <span class="kw">in</span> [<span class="dv">2</span>, <span class="dv">10</span>, <span class="dv">20</span>]],</span>
+<span id="cb35-29"><a href="#cb35-29" aria-hidden="true" tabindex="-1"></a>                          columns<span class="op">=</span>[<span class="st">"Variables por división"</span>, <span class="st">"Mín. casos"</span>, <span class="st">"Exactitud"</span>, <span class="st">"AUC"</span>])</span>
+<span id="cb35-30"><a href="#cb35-30" aria-hidden="true" tabindex="-1"></a>resultados.sort_values(<span class="st">"Exactitud"</span>, ascending<span class="op">=</span><span class="va">False</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="30">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Variables por división</th>
+<th data-quarto-table-cell-role="th">Mín. casos</th>
+<th data-quarto-table-cell-role="th">Exactitud</th>
+<th data-quarto-table-cell-role="th">AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2</td>
+<td>10</td>
+<td>0.885500</td>
+<td>0.933879</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2</td>
+<td>2</td>
+<td>0.877309</td>
+<td>0.932125</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2</td>
+<td>20</td>
+<td>0.875958</td>
+<td>0.932096</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">8</th>
+<td>8</td>
+<td>20</td>
+<td>0.873236</td>
+<td>0.931111</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>4</td>
+<td>10</td>
+<td>0.871876</td>
+<td>0.931934</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">5</th>
+<td>4</td>
+<td>20</td>
+<td>0.871867</td>
+<td>0.932862</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3</th>
+<td>4</td>
+<td>2</td>
+<td>0.866415</td>
+<td>0.927958</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">6</th>
+<td>8</td>
+<td>2</td>
+<td>0.863694</td>
+<td>0.927456</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">7</th>
+<td>8</td>
+<td>10</td>
+<td>0.860992</td>
+<td>0.930553</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
+<div id="fa647df3" class="cell" data-execution_count="25">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>busqueda_bosque <span class="op">=</span> GridSearchCV(</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>    RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">500</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    param_grid<span class="op">=</span>{<span class="st">"max_features"</span>: [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">12</span>], <span class="st">"min_samples_split"</span>: [<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">40</span>]},</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span>pliegues, scoring<span class="op">=</span>[<span class="st">"accuracy"</span>, <span class="st">"roc_auc"</span>], refit<span class="op">=</span><span class="st">"accuracy"</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>busqueda_bosque.fit(X_entrenamiento, y_entrenamiento)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>resultados_sk <span class="op">=</span> pd.DataFrame(busqueda_bosque.cv_results_)</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>resultados_sk[[<span class="st">"param_max_features"</span>, <span class="st">"param_min_samples_split"</span>, <span class="st">"mean_test_accuracy"</span>, <span class="st">"mean_test_roc_auc"</span>]] <span class="op">\</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>    .sort_values(<span class="st">"mean_test_accuracy"</span>, ascending<span class="op">=</span><span class="va">False</span>).head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display" data-execution_count="31">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">param_max_features</th>
+<th data-quarto-table-cell-role="th">param_min_samples_split</th>
+<th data-quarto-table-cell-role="th">mean_test_accuracy</th>
+<th data-quarto-table-cell-role="th">mean_test_roc_auc</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1</th>
+<td>1</td>
+<td>5</td>
+<td>0.876060</td>
+<td>0.926323</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">12</th>
+<td>3</td>
+<td>10</td>
+<td>0.876041</td>
+<td>0.928539</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">6</th>
+<td>2</td>
+<td>5</td>
+<td>0.874699</td>
+<td>0.928652</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">7</th>
+<td>2</td>
+<td>10</td>
+<td>0.874681</td>
+<td>0.928536</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">17</th>
+<td>4</td>
+<td>10</td>
+<td>0.874672</td>
+<td>0.928986</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="48b100cc" class="cell" data-execution_count="26">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">4</span>))</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> metrica, ax <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">"mean_test_accuracy"</span>, <span class="st">"mean_test_roc_auc"</span>], axes):</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>    sns.lineplot(data<span class="op">=</span>resultados_sk, x<span class="op">=</span><span class="st">"param_max_features"</span>, y<span class="op">=</span>metrica, hue<span class="op">=</span><span class="st">"param_min_samples_split"</span>,</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>                 marker<span class="op">=</span><span class="st">"o"</span>, palette<span class="op">=</span><span class="st">"viridis"</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"Variables por división"</span>)</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-26-output-1.png" width="988" height="364" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Los bosques aleatorios mejoran la exactitud del mejor árbol individual en unos 4 puntos porcentuales.</p>
+</div>
+</div>
+</div></li>
+<li><p>Construir el bosque aleatorio con los parámetros óptimos obtenidos en el apartado anterior y evaluarlo con el conjunto de test. Calcular la precisión, el área bajo la curva ROC y dibujar la curva ROC del modelo.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="tabset-margin-container"></div><div class="panel-tabset">
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">scikit-learn</a></li></ul>
+<div class="tab-content">
+<div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
+<div id="11138aa1" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>mejor <span class="op">=</span> resultados.loc[resultados[<span class="st">"Exactitud"</span>].idxmax()]</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>bosque <span class="op">=</span> construir_bosque(Xe, ye, n_arboles<span class="op">=</span><span class="dv">200</span>, max_variables<span class="op">=</span><span class="bu">int</span>(mejor[<span class="st">"Variables por división"</span>]),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>                          min_casos_division<span class="op">=</span><span class="bu">int</span>(mejor[<span class="st">"Mín. casos"</span>]))</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>proba_bosque <span class="op">=</span> predecir_proba_bosque(bosque, Xt)</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>np<span class="sc">.</span>mean((proba_bosque <span class="op">&gt;</span> <span class="fl">0.5</span>) <span class="op">==</span> yt)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(yt, proba_bosque)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Exactitud: 0.8967
+AUC: 0.9376</code></pre>
+</div>
+</div>
+</div>
+<div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
+<div id="c2b4f1c1" class="cell" data-execution_count="28">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>bosque_final <span class="op">=</span> busqueda_bosque.best_estimator_</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>proba_sk <span class="op">=</span> bosque_final.predict_proba(X_test)[:, <span class="dv">1</span>]</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(busqueda_bosque.best_params_)</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(y_test, bosque_final.predict(X_test))<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"AUC: </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y_test, proba_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>{'max_features': 1, 'min_samples_split': 5}
+Exactitud: 0.8859
+AUC: 0.9395</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Dibujamos la curva ROC de ambos bosques junto con la del mejor árbol.</p>
+<div id="bb8d3778" class="cell" data-execution_count="29">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, p <span class="kw">in</span> [(<span class="st">"Bosque (desde cero)"</span>, proba_bosque), (<span class="st">"Bosque (scikit-learn)"</span>, proba_sk),</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>                  (<span class="st">"Árbol (scikit-learn)"</span>, arbol_final.predict_proba(X_test)[:, <span class="dv">1</span>])]:</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    tfp, tvp, _ <span class="op">=</span> metrics.roc_curve(y_test, p)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    plt.plot(tfp, tvp, label<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">, AUC = </span><span class="sc">{</span>metrics<span class="sc">.</span>roc_auc_score(y_test, p)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>plt.plot([<span class="dv">0</span>, <span class="dv">1</span>], [<span class="dv">0</span>, <span class="dv">1</span>], linestyle<span class="op">=</span><span class="st">"--"</span>, color<span class="op">=</span><span class="st">"gray"</span>)</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"1 - Especificidad"</span>)</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Sensibilidad"</span>)</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>plt.legend()</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-29-output-1.png" width="597" height="437" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></li>
+<li><p>Dibujar un diagrama con la importancia de las variables del bosque aleatorio.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>La importancia de una variable en un bosque es la media de sus importancias en los árboles del bosque.</p>
+<div id="a41ac96e" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>importancias_bosque <span class="op">=</span> pd.Series(bosque_final.feature_importances_, index<span class="op">=</span>X.columns).sort_values()</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>importancias_bosque.plot.barh(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">7</span>))</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Importancia"</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-arboles-decision_files/figure-html/cell-30-output-1.png" width="674" height="585" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A diferencia del árbol individual, en el bosque la importancia está mucho más repartida entre las variables, ya que al considerar pocas variables en cada división, todas acaban usándose en algún árbol. Las más importantes son la pendiente del segmento ST, la depresión del segmento ST y las pulsaciones.</p>
+</div>
+</div>
+</div></li>
+</ol>
+</div>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">6.2</span> Ejercicios Propuestos</h2>
+<div id="exr-arboles-decision-vinos" class="theorem exercise">
+<p><span class="theorem-title"><strong>Ejercicio 6.2</strong></span> El fichero <a href="datos/vinos.csv"><code>vinos.csv</code></a> contiene información sobre las características de vinos blancos y tintos portugueses de la denominación “Vinho Verde”. Las variables que contiene son las siguientes:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 57%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Descripción</th>
+<th style="text-align: left;">Tipo (unidades)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">tipo</td>
+<td style="text-align: left;">Tipo de vino</td>
+<td style="text-align: left;">Factor (blanco, tinto)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">meses_barrica</td>
+<td style="text-align: left;">Meses de envejecimiento en barrica</td>
+<td style="text-align: left;">Numérica(meses)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">acided_fija</td>
+<td style="text-align: left;">Cantidad de ácido tartárico</td>
+<td style="text-align: left;">Numérica(g/dm3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">acided_volatil</td>
+<td style="text-align: left;">Cantidad de ácido acético</td>
+<td style="text-align: left;">Numérica(g/dm3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">acido_citrico</td>
+<td style="text-align: left;">Cantidad de ácido cítrico</td>
+<td style="text-align: left;">Numérica(g/dm3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">azucar_residual</td>
+<td style="text-align: left;">Cantidad de azúcar remanente después de la fermentación</td>
+<td style="text-align: left;">Numérica(g/dm3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">cloruro_sodico</td>
+<td style="text-align: left;">Cantidad de cloruro sódico</td>
+<td style="text-align: left;">Numérica(g/dm3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">dioxido_azufre_libre</td>
+<td style="text-align: left;">Cantidad de dióxido de azufre en forma libre</td>
+<td style="text-align: left;">Numérica(mg/dm3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">dioxido_azufre_total</td>
+<td style="text-align: left;">Cantidad de dióxido de azufre total en forma libre o ligada</td>
+<td style="text-align: left;">Numérica(mg/dm3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">densidad</td>
+<td style="text-align: left;">Densidad</td>
+<td style="text-align: left;">Numérica(g/cm3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ph</td>
+<td style="text-align: left;">pH</td>
+<td style="text-align: left;">Numérica(0-14)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sulfatos</td>
+<td style="text-align: left;">Cantidad de sulfato de potasio</td>
+<td style="text-align: left;">Numérica(g/dm3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">alcohol</td>
+<td style="text-align: left;">Porcentaje de contenido de alcohol</td>
+<td style="text-align: left;">Numérica(0-100)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">calidad</td>
+<td style="text-align: left;">Calificación otorgada por un panel de expertos</td>
+<td style="text-align: left;">Numérica(0-10)</td>
+</tr>
+</tbody>
+</table>
+<ol type="a">
+<li>Crear un dataframe con los datos del archivo <a href="datos/vinos.csv"><code>vinos.csv</code></a>.</li>
+<li>Realizar un análisis exploratorio de los datos.</li>
+<li>Dividir el conjunto de datos en dos subconjuntos, uno de entrenamiento y otro de test. Utilizar el 80% de los datos para entrenamiento y el 20% restante para test.</li>
+<li>Construir un árbol de decisión para predecir la calidad del vino. Explorar para qué parámetros del árbol se obtiene el mejor modelo evaluando los modelos con validación cruzada de 5 pliegues.</li>
+<li>Evaluar el mejor modelo de árbol de decisión con el conjunto de test. Calcular la matriz de confusión y también la precisión, sensibilidad y la especificidad.</li>
+<li>Dibujar el árbol de decisión construido.</li>
+<li>Dibujar un diagrama con la importancia de las variables del árbol de decisión.</li>
+<li>Construir bosques aleatorios para predecir la calidad del vino, explorando para qué parámetros se obtiene el mejor modelo evaluando los modelos con validación cruzada de 5 pliegues.</li>
+<li>Construir el bosque aleatorio con los parámetros óptimos obtenidos en el apartado anterior y evaluarlo con el conjunto de test. Calcular la precisión, el área bajo la curva ROC y dibujar la curva ROC del modelo.</li>
+<li>Dibujar un diagrama con la importancia de las variables del bosque aleatorio.</li>
+<li>Generalizar la función <code>construir_arbol</code> implementada en esta práctica para que funcione con más de dos clases. Para ello, la impureza de Gini debe calcularse con las proporciones de todas las clases y cada hoja debe almacenar la proporción de casos de cada clase.</li>
+</ol>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./05-k-vecinos.html" class="pagination-link" aria-label="K vecinos más próximos">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">K vecinos más próximos</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./07-redes-neuronales.html" class="pagination-link" aria-label="Redes Neuronales">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Redes Neuronales</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
