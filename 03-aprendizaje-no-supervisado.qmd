@@ -1,0 +1,685 @@
+---
+title: Aprendizaje no supervisado
+lang: es
+---
+
+El aprendizaje no supervisado abarca técnicas de aprendizaje automático que buscan identificar patrones en los datos sin utilizar clases o categorías predefinidas. A diferencia del aprendizaje supervisado, donde se entrena un modelo con datos etiquetados, el aprendizaje no supervisado no busca clasificar o predecir una variable respuesta, sino que se centra en descubrir estructuras ocultas en los datos. En esta práctica, exploraremos dos técnicas comunes de aprendizaje no supervisado: el análisis de componentes principales (PCA) que consiste en buscar una representación de los datos en un espacio de menor dimensión preservando la mayor cantidad de varianza posible, y el agrupamiento (clustering) que busca agrupar los datos en grupos similares basándose en sus características. Estas técnicas son útiles para la exploración de datos, la reducción de dimensionalidad y la identificación de patrones subyacentes en conjuntos de datos complejos.
+
+Para entender bien cómo funcionan estos algoritmos, primero los implementaremos desde cero con `numpy` y después compararemos los resultados con las implementaciones del paquete [`scikit-learn`](https://scikit-learn.org/).
+
+## Ejercicios Resueltos
+
+Para la realización de esta práctica se requieren los siguientes paquetes:
+
+```python
+import numpy as np               # para el cálculo numérico.
+import pandas as pd              # para la manipulación de datos.
+import matplotlib.pyplot as plt  # para la visualización de datos.
+import seaborn as sns            # para gráficos estadísticos.
+from sklearn.preprocessing import StandardScaler  # para normalizar variables.
+from sklearn.decomposition import PCA             # para el análisis de componentes principales.
+from sklearn.cluster import KMeans                # para el agrupamiento con k-medias.
+from sklearn.metrics import cohen_kappa_score     # para la kappa de Cohen.
+from scipy.cluster.hierarchy import linkage, dendrogram, fcluster  # para el agrupamiento jerárquico.
+from scipy.optimize import linear_sum_assignment  # para emparejar grupos y clases.
+```
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+pd.set_option("display.max_columns", 20)
+pd.set_option("display.width", 120)
+sns.set_theme(style="whitegrid")
+```
+
+::: {#exr-no-supervisado-pinguinos}
+El conjunto de datos [pingüinos.csv](datos/pingüinos.csv) contiene un conjunto de datos sobre tres especies de pingüinos con las siguientes variables:
+
+- Especie: Especie de pingüino (Adelie, Chinstrap o Gentoo).
+- Isla: Isla del archipiélago Palmer donde se realizó la observación.
+- Longitud_pico: Longitud del pico (mm).
+- Profundidad_pico: Profundidad del pico (mm)
+- Longitud_ala: Longitud de la aleta en (mm).
+- Peso: Masa corporal (g).
+- Sexo: Sexo (macho, hembra)
+
+a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/pingüinos.csv")
+    df.head()
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El método [`describe`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html) calcula los estadísticos descriptivos principales de cada columna y con `isna().sum()` contamos los valores perdidos.
+
+    ```{python}
+    df.describe(include="all").T
+    ```
+
+    ```{python}
+    df.isna().sum()
+    ```
+
+    ```{python}
+    sns.pairplot(df, hue="Especie", corner=True, plot_kws={"alpha": 0.6})
+    plt.show()
+    ```
+    :::
+
+a.  Eliminar del data frame las columnas `Isla`, `Sexo` y `Peso` y eliminar las filas con valores perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = df.drop(columns=["Isla", "Sexo", "Peso"]).dropna().reset_index(drop=True)
+    variables = ["Longitud_pico", "Profundidad_pico", "Longitud_ala"]
+    df.shape
+    ```
+    :::
+
+a.  Realizar un análisis de correlación entre las variables numéricas del conjunto de datos.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar el método [`corr`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.corr.html) de `pandas` para calcular la matriz de correlación y la función [`heatmap`](https://seaborn.pydata.org/generated/seaborn.heatmap.html) de `seaborn` para dibujarla.
+
+    Parámetros:
+
+    - `annot=True` para mostrar los coeficientes de correlación.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    El coeficiente de correlación de Pearson entre dos variables $x$ e $y$ es la covarianza dividida por el producto de las desviaciones típicas
+    $$
+    r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\bar x)^2}\sqrt{\sum_{i=1}^n (y_i-\bar y)^2}}.
+    $$
+    Si centramos las columnas de la matriz de datos $X$ y las dividimos por su norma, la matriz de correlación es simplemente $Z^\top Z$.
+
+    ```{python}
+    X = df[variables].to_numpy()
+    Xc = X - X.mean(axis=0)
+    Z = Xc / np.linalg.norm(Xc, axis=0)
+    Z.T @ Z
+    ```
+
+    ## pandas y seaborn
+
+    ```{python}
+    sns.heatmap(df[variables].corr(), annot=True, cmap="coolwarm", vmin=-1, vmax=1)
+    plt.show()
+    ```
+    :::
+    :::
+
+a.  Realizar un diagrama de dispersión tridimensional de las variables `Longitud_pico`, `Profundidad_pico` y `Longitud_ala` coloreando los puntos según la especie de pingüino.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Crear unos ejes tridimensionales con `plt.figure().add_subplot(projection="3d")` y dibujar los puntos de cada especie con el método `scatter`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    ax = plt.figure(figsize=(7, 6)).add_subplot(projection="3d")
+    for especie, grupo in df.groupby("Especie"):
+        ax.scatter(grupo["Longitud_pico"], grupo["Profundidad_pico"], grupo["Longitud_ala"], label=especie)
+    ax.set_xlabel("Longitud pico")
+    ax.set_ylabel("Profundidad pico")
+    ax.set_zlabel("Longitud ala")
+    ax.legend()
+    plt.show()
+    ```
+    :::
+
+a.  Calcular los componentes principales del conjunto de variables numéricas y mostrar la varianza explicada por cada componente.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Los componentes principales de un conjunto de variables normalizadas son los autovectores de su matriz de correlación, y la varianza que explica cada componente es el autovalor asociado. Utilizar la función [`eigh`](https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html) de `numpy` para calcular los autovalores y autovectores de una matriz simétrica.
+
+    O bien, utilizar la clase [`StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) para normalizar las variables y después la clase [`PCA`](https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html) de `scikit-learn` para calcular los componentes principales.
+
+    Parámetros:
+
+    - `n_components`: número de componentes a calcular. Si es un número entre 0 y 1, se seleccionan los componentes necesarios para explicar esa proporción de la varianza total.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    El algoritmo consiste en:
+
+    1. Normalizar las variables (restar la media y dividir por la desviación típica).
+    2. Calcular la matriz de covarianzas de las variables normalizadas (que es la matriz de correlación).
+    3. Calcular sus autovalores $\lambda_1\geq \cdots \geq \lambda_p$ y autovectores $v_1,\ldots,v_p$.
+    4. Las coordenadas de los individuos en los componentes principales se obtienen proyectando los datos normalizados sobre los autovectores: $C = ZV$.
+
+    ```{python}
+    def pca(X):
+        """Análisis de componentes principales de la matriz de datos X (n x p)."""
+        # 1. Normalizamos las variables.
+        Z = (X - X.mean(axis=0)) / X.std(axis=0)
+        # 2. Matriz de covarianzas (correlaciones) de las variables normalizadas.
+        S = Z.T @ Z / len(Z)
+        # 3. Autovalores y autovectores (eigh los devuelve en orden creciente).
+        autovalores, autovectores = np.linalg.eigh(S)
+        orden = np.argsort(autovalores)[::-1]
+        autovalores, autovectores = autovalores[orden], autovectores[:, orden]
+        # 4. Proyectamos los datos sobre los autovectores.
+        componentes = Z @ autovectores
+        return autovalores, autovectores, componentes
+
+    autovalores, autovectores, componentes = pca(X)
+    varianza_explicada = autovalores / autovalores.sum()
+    pd.DataFrame({"Autovalor": autovalores,
+                  "% Varianza": 100 * varianza_explicada,
+                  "% Varianza acumulada": 100 * np.cumsum(varianza_explicada)},
+                 index=["CP1", "CP2", "CP3"])
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.preprocessing import StandardScaler
+    from sklearn.decomposition import PCA
+
+    Z = StandardScaler().fit_transform(df[variables])
+    modelo_pca = PCA().fit(Z)
+    pd.DataFrame({"Autovalor": modelo_pca.explained_variance_,
+                  "% Varianza": 100 * modelo_pca.explained_variance_ratio_},
+                 index=["CP1", "CP2", "CP3"])
+    ```
+
+    Los autovalores difieren ligeramente porque `scikit-learn` divide la covarianza por $n-1$ en lugar de por $n$, pero las proporciones de varianza explicada son idénticas.
+    :::
+
+    El primer componente explica casi el 67% de la varianza y los dos primeros más del 92%, por lo que podemos representar los datos en el plano de los dos primeros componentes sin perder mucha información.
+
+    ```{python}
+    plt.bar(["CP1", "CP2", "CP3"], 100 * varianza_explicada)
+    plt.ylabel("% de varianza explicada")
+    plt.show()
+    ```
+    :::
+
+a.  Mostrar los autovectores
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    pd.DataFrame(autovectores, index=variables, columns=["CP1", "CP2", "CP3"])
+    ```
+
+    ## scikit-learn
+    En `scikit-learn` los autovectores están en las filas del atributo `components_`.
+
+    ```{python}
+    pd.DataFrame(modelo_pca.components_.T, index=variables, columns=["CP1", "CP2", "CP3"])
+    ```
+    :::
+
+    Los autovectores solo están definidos salvo el signo, por lo que es normal que algunos aparezcan cambiados de signo entre ambas implementaciones. En el primer componente la longitud del pico y la longitud del ala tienen coeficientes del mismo signo y la profundidad del pico de signo contrario, de modo que este componente separa los pingüinos con picos y alas largos y picos poco profundos (Gentoo) del resto.
+    :::
+
+a.  Dibujar un gráfico de dispersión de los dos primeros componentes principales coloreando los puntos según la especie de pingüino.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df_cp = pd.DataFrame(componentes[:, :2], columns=["CP1", "CP2"])
+    df_cp["Especie"] = df["Especie"]
+    sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Especie")
+    plt.show()
+    ```
+    :::
+
+a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y representar los grupos en un diagrama de dispersión.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El algoritmo de las $k$-medias (algoritmo de Lloyd) es iterativo:
+
+    1. Elegir $k$ centroides iniciales al azar entre los puntos.
+    2. Asignar cada punto al grupo del centroide más cercano.
+    3. Recalcular cada centroide como la media de los puntos de su grupo.
+    4. Repetir los pasos 2 y 3 hasta que las asignaciones no cambien.
+
+    Para elegir el número de grupos se puede usar el método del codo, que consiste en dibujar la suma de los cuadrados de las distancias de los puntos a sus centroides (WSS) para distintos valores de $k$ y elegir el valor a partir del cual la reducción es pequeña.
+
+    En `scikit-learn` se utiliza la clase [`KMeans`](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html).
+
+    Parámetros:
+
+    - `n_clusters`: número de grupos.
+    - `n_init`: número de inicializaciones distintas (se queda con la de menor WSS).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def kmedias(X, k, max_iter=100, n_init=10, semilla=123):
+        """Agrupamiento de las filas de X en k grupos con el algoritmo de Lloyd."""
+        rng = np.random.default_rng(semilla)
+        mejor = None
+        for _ in range(n_init):
+            # 1. Elegimos k puntos al azar como centroides iniciales.
+            centroides = X[rng.choice(len(X), size=k, replace=False)]
+            for _ in range(max_iter):
+                # 2. Distancias al cuadrado de cada punto a cada centroide (matriz n x k).
+                distancias = ((X[:, None, :] - centroides[None, :, :]) ** 2).sum(axis=2)
+                grupos = distancias.argmin(axis=1)
+                # 3. Recalculamos los centroides como la media de los puntos de cada grupo.
+                nuevos = np.array([X[grupos == j].mean(axis=0) for j in range(k)])
+                # 4. Paramos si los centroides no cambian.
+                if np.allclose(nuevos, centroides):
+                    break
+                centroides = nuevos
+            wss = distancias.min(axis=1).sum()
+            if mejor is None or wss < mejor[2]:
+                mejor = (grupos, centroides, wss)
+        return mejor
+
+    Z = (X - X.mean(axis=0)) / X.std(axis=0)
+    # Método del codo.
+    wss = [kmedias(Z, k)[2] for k in range(1, 11)]
+    plt.plot(range(1, 11), wss, marker="o")
+    plt.xlabel("Número de grupos (k)")
+    plt.ylabel("WSS")
+    plt.show()
+    ```
+
+    El codo se produce en $k=3$, que coincide con el número de especies.
+
+    ```{python}
+    grupos, centroides, _ = kmedias(Z, 3)
+    df["Grupo"] = grupos
+    df_cp["Grupo"] = grupos.astype(str)
+    sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo", style="Especie")
+    plt.show()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.cluster import KMeans
+
+    wss = [KMeans(n_clusters=k, n_init=10, random_state=123).fit(Z).inertia_ for k in range(1, 11)]
+    plt.plot(range(1, 11), wss, marker="o")
+    plt.xlabel("Número de grupos (k)")
+    plt.ylabel("WSS")
+    plt.show()
+    ```
+
+    ```{python}
+    kmeans = KMeans(n_clusters=3, n_init=10, random_state=123).fit(Z)
+    df_cp["Grupo sklearn"] = kmeans.labels_.astype(str)
+    sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo sklearn", style="Especie")
+    plt.show()
+    ```
+
+    Los grupos son los mismos que los obtenidos con nuestra implementación, aunque la numeración de los grupos puede ser distinta.
+    :::
+    :::
+
+a.  Obtener una tabla de contingencia para ver la relación entre las especies de pingüinos y los grupos obtenidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con la función [`crosstab`](https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html) de `pandas`.
+
+    ```{python}
+    tabla = pd.crosstab(df["Especie"], df["Grupo"])
+    tabla
+    ```
+    :::
+
+a.  Calcular la kappa de Cohen para ver la concordancia entre las especies de pingüinos y los grupos obtenidos.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Los números de los grupos son arbitrarios, así que antes de calcular la kappa de Cohen hay que asignar a cada grupo la especie con la que más coincide. Esto se puede hacer con la función [`linear_sum_assignment`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html) de `scipy`, que busca la asignación que maximiza el número de coincidencias.
+
+    La kappa de Cohen se define como
+    $$
+    \kappa = \frac{p_o - p_e}{1 - p_e},
+    $$
+    donde $p_o$ es la proporción de coincidencias observada y $p_e$ la proporción de coincidencias esperada por azar.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    from scipy.optimize import linear_sum_assignment
+
+    # Emparejamos cada grupo con una especie maximizando las coincidencias.
+    filas, columnas = linear_sum_assignment(-tabla.to_numpy())
+    emparejamiento = {tabla.columns[c]: tabla.index[f] for f, c in zip(filas, columnas)}
+    df["Especie_grupo"] = df["Grupo"].map(emparejamiento)
+
+    def kappa_cohen(a, b):
+        tabla = pd.crosstab(a, b).to_numpy()
+        n = tabla.sum()
+        po = np.trace(tabla) / n
+        pe = (tabla.sum(axis=1) * tabla.sum(axis=0)).sum() / n ** 2
+        return (po - pe) / (1 - pe)
+
+    kappa_cohen(df["Especie"], df["Especie_grupo"])
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.metrics import cohen_kappa_score
+    cohen_kappa_score(df["Especie"], df["Especie_grupo"])
+    ```
+    :::
+
+    Un valor de kappa por encima de 0.6 indica una concordancia sustancial entre los grupos y las especies.
+    :::
+
+a.  Realizar un análisis de agrupamiento jerárquico de las especies de pingüinos y dibujar el dendograma asociado coloreando los puntos según la especie de pingüino.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    El agrupamiento jerárquico aglomerativo parte de un grupo por cada individuo y en cada paso fusiona los dos grupos más cercanos. Con el método de enlace completo, la distancia entre dos grupos es la máxima distancia entre un punto de un grupo y un punto del otro.
+
+    Utilizar la función [`linkage`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html) de `scipy` para realizar el agrupamiento, la función [`dendrogram`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.dendrogram.html) para dibujar el dendograma y la función [`fcluster`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.fcluster.html) para cortar el árbol en $k$ grupos.
+
+    Parámetros:
+
+    - `method="complete"` para utilizar el método de enlace completo.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Partimos de la matriz de distancias entre todos los pares de puntos. Cuando se fusionan los grupos $i$ y $j$, la distancia del nuevo grupo a cualquier otro grupo $l$ con enlace completo es $\max(d_{il}, d_{jl})$.
+
+    ```{python}
+    def jerarquico_completo(X, k):
+        """Agrupamiento jerárquico aglomerativo con enlace completo hasta obtener k grupos."""
+        n = len(X)
+        # Matriz de distancias euclídeas entre todos los pares de puntos.
+        D = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))
+        np.fill_diagonal(D, np.inf)
+        grupos = np.arange(n)       # grupo al que pertenece cada punto
+        activos = n                 # número de grupos actuales
+        while activos > k:
+            # Buscamos el par de grupos más cercano.
+            i, j = np.unravel_index(D.argmin(), D.shape)
+            # Fusionamos el grupo j en el grupo i (enlace completo: máximo de distancias).
+            D[i, :] = np.maximum(D[i, :], D[j, :])
+            D[:, i] = D[i, :]
+            D[i, i] = np.inf
+            D[j, :] = np.inf
+            D[:, j] = np.inf
+            grupos[grupos == j] = i
+            activos -= 1
+        # Renumeramos los grupos de 0 a k-1.
+        return np.unique(grupos, return_inverse=True)[1]
+
+    grupos_jer = jerarquico_completo(Z, 3)
+    pd.crosstab(df["Especie"], grupos_jer)
+    ```
+
+    ## scipy
+
+    ```{python}
+    from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
+
+    enlaces = linkage(Z, method="complete")
+    plt.figure(figsize=(10, 5))
+    dendrogram(enlaces, color_threshold=enlaces[-3, 2], no_labels=True)
+    plt.ylabel("Distancia")
+    plt.show()
+    ```
+
+    ```{python}
+    grupos_scipy = fcluster(enlaces, t=3, criterion="maxclust")
+    pd.crosstab(df["Especie"], grupos_scipy)
+    ```
+    :::
+
+    Para ver qué especies quedan en cada rama del dendograma, podemos colorear las etiquetas de las hojas según la especie.
+
+    ```{python}
+    colores = {"Adelie": "tab:blue", "Chinstrap": "tab:orange", "Gentoo": "tab:green"}
+    plt.figure(figsize=(10, 5))
+    d = dendrogram(enlaces, color_threshold=enlaces[-3, 2], labels=df["Especie"].to_list())
+    ax = plt.gca()
+    for etiqueta in ax.get_xticklabels():
+        etiqueta.set_color(colores[etiqueta.get_text()])
+        etiqueta.set_fontsize(3)
+    plt.show()
+    ```
+    :::
+:::
+
+:::{#exr-no-supervisado-glaucoma}
+El conjunto de datos [glaucoma.csv](datos/glaucoma.csv) contiene información sobre el grosor de los sectores de los anillos peripalilares de la capa de fibras nerviosas de la retina obtenidos mediante tomografía de coherencia óptica (OTC) en pacientes con y sin glaucoma. En la OTC se toman 4 anillos con distintos radios (BMO, 3.5 mm, 4.1 mm y 4.7 mm) y para cada anillo se miden 6 sectores (Nasal Superior, Nasal, Nasal Inferior, Temporal Inferior, Temporal y Temporal Superior) y también la media global. Los datos están ya normalizados.
+
+![Tomografía de coherencia óptica](img/aprendizaje-no-supervisado/tomografia-coherencia-optica.jpg)
+
+a.  Cargar el conjunto de datos del archivo [`glaucoma.csv`](datos/glaucoma.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/glaucoma.csv")
+    df.head()
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.info()
+    ```
+
+    ```{python}
+    df["Glaucoma"].value_counts()
+    ```
+
+    ```{python}
+    df.describe().T
+    ```
+    :::
+
+a.  Estudiar la correlación entre las variables numéricas del conjunto de datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    variables = df.select_dtypes("number").columns
+    plt.figure(figsize=(10, 8))
+    sns.heatmap(df[variables].corr(), cmap="coolwarm", vmin=-1, vmax=1)
+    plt.show()
+    ```
+
+    Se observan correlaciones altas entre los sectores de los distintos anillos, lo que sugiere que el PCA podrá reducir mucho la dimensión.
+    :::
+
+a.  Calcular los componentes principales del conjunto de variables numéricas y mostrar la varianza explicada por cada componente.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Reutilizamos la función `pca` definida en el ejercicio anterior.
+
+    ```{python}
+    X = df[variables].to_numpy()
+    autovalores, autovectores, componentes = pca(X)
+    varianza_explicada = autovalores / autovalores.sum()
+    plt.bar(range(1, len(autovalores) + 1), 100 * varianza_explicada)
+    plt.plot(range(1, len(autovalores) + 1), 100 * np.cumsum(varianza_explicada), color="tab:red", marker="o")
+    plt.xlabel("Componente principal")
+    plt.ylabel("% de varianza explicada")
+    plt.show()
+    ```
+
+    ## scikit-learn
+    Si a `PCA` le pasamos un número entre 0 y 1 en `n_components`, se queda con los componentes necesarios para explicar esa proporción de la varianza.
+
+    ```{python}
+    Z = StandardScaler().fit_transform(X)
+    modelo_pca = PCA(n_components=0.9).fit(Z)
+    print("Componentes necesarios para explicar el 90% de la varianza:", modelo_pca.n_components_)
+    np.round(modelo_pca.explained_variance_ratio_, 3)
+    ```
+    :::
+    :::
+
+a.  Dibujar un diagrama de dispersión de los dos primeros componentes principales coloreando los puntos según el diagnóstico de glaucoma.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df_cp = pd.DataFrame(componentes[:, :2], columns=["CP1", "CP2"])
+    df_cp["Glaucoma"] = df["Glaucoma"]
+    sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Glaucoma", alpha=0.7)
+    plt.show()
+    ```
+
+    El primer componente, en el que todos los sectores tienen coeficientes del mismo signo y que por tanto resume el grosor global de la capa de fibras nerviosas, separa bastante bien a los pacientes con glaucoma de los sanos.
+    :::
+
+a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y representar los grupos en un diagrama de dispersión.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    Z = (X - X.mean(axis=0)) / X.std(axis=0)
+    wss = [kmedias(Z, k)[2] for k in range(1, 11)]
+    plt.plot(range(1, 11), wss, marker="o")
+    plt.xlabel("Número de grupos (k)")
+    plt.ylabel("WSS")
+    plt.show()
+    ```
+
+    No hay un codo claro, así que tomamos $k=2$ para comparar los grupos con el diagnóstico.
+
+    ```{python}
+    grupos, _, _ = kmedias(Z, 2)
+    df_cp["Grupo"] = grupos.astype(str)
+    sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo", style="Glaucoma", alpha=0.7)
+    plt.show()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    kmeans = KMeans(n_clusters=2, n_init=10, random_state=123).fit(Z)
+    df_cp["Grupo sklearn"] = kmeans.labels_.astype(str)
+    sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo sklearn", style="Glaucoma", alpha=0.7)
+    plt.show()
+    ```
+    :::
+
+    ```{python}
+    pd.crosstab(df["Glaucoma"], grupos)
+    ```
+    :::
+:::
+
+## Ejercicios propuestos
+
+:::{#exr-no-supervisado-cancer-mama}
+El conjunto de datos [cancer-mama.csv](datos/cancer-mama.csv) contiene información sobre las características de núcleos de células mamarias obtenidas de imágenes digitalizadas tanto de células cancerosas como no cancerosas obtenidas por biopsia. Las variables que contiene son:
+
+- ID: Identificador único de la muestra.
+- Diagnostico: Diagnóstico de la muestra (M: maligno, B: benigno).
+- Radio: Media de la distancia desde el centro hasta los puntos de la superficie.
+- Textura: Desviación estándar de la intensidad de gris de los puntos.
+- Perimetro: Longitud del contorno.
+- Area: Área de la imagen.
+- Suavidad: Variación local en la longitud del radio.
+- Compacidad: Perímetro^2 / Área - 1.0.
+- Concavidad: Magnitud de las porciones cóncavas del contorno.
+- Puntos_concavos: Número de puntos cóncavos del contorno.
+- Simetria: Simetría de la imagen.
+- Irregularidad: Medida de la irregularidad de la forma.
+
+a.  Crear un dataframe con los datos del archivo [`cancer-mama.csv`](datos/cancer-mama.csv).
+a.  Realizar un análisis exploratorio de los datos.
+a.  Dibujar un diagrama de correlación entre las variables numéricas del conjunto de datos.
+a.  Calcular los componentes principales del conjunto de variables numéricas, primero con la función `pca` implementada en esta práctica y después con `scikit-learn`.
+a.  Dibujar un diagrama de barras con la varianza explicada por cada componente principal.
+a.  Dibujar un diagrama de dispersión de los dos primeros componentes principales coloreando los puntos según el diagnóstico.
+a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y representar los grupos en un diagrama de dispersión.
+:::
+
+:::{#exr-no-supervisado-vinos}
+El fichero [`vinos.csv`](datos/vinos.csv) contiene información sobre las características de vinos blancos y tintos portugueses de la denominación "Vinho Verde". Las variables que contiene son las siguientes:
+
+| Variable             | Descripción                                                 | Tipo (unidades)        |
+|:---------------------|:------------------------------------------------------------|:-----------------------|
+| tipo                 | Tipo de vino                                                | Factor (blanco, tinto) |
+| meses_barrica        | Meses de envejecimiento en barrica                          | Numérica(meses)        |
+| acided_fija          | Cantidad de ácido tartárico                                 | Numérica(g/dm3)        |
+| acided_volatil       | Cantidad de ácido acético                                   | Numérica(g/dm3)        |
+| acido_citrico        | Cantidad de ácido cítrico                                   | Numérica(g/dm3)        |
+| azucar_residual      | Cantidad de azúcar remanente después de la fermentación     | Numérica(g/dm3)        |
+| cloruro_sodico       | Cantidad de cloruro sódico                                  | Numérica(g/dm3)        |
+| dioxido_azufre_libre | Cantidad de dióxido de azufre en forma libre                | Numérica(mg/dm3)       |
+| dioxido_azufre_total | Cantidad de dióxido de azufre total en forma libre o ligada | Numérica(mg/dm3)       |
+| densidad             | Densidad                                                    | Numérica(g/cm3)        |
+| ph                   | pH                                                          | Numérica(0-14)         |
+| sulfatos             | Cantidad de sulfato de potasio                              | Numérica(g/dm3)        |
+| alcohol              | Porcentaje de contenido de alcohol                          | Numérica(0-100)        |
+| calidad              | Calificación otorgada por un panel de expertos              | Numérica(0-10)         |
+
+a.  Crear un dataframe con los datos del archivo [`vinos.csv`](datos/vinos.csv).
+a.  Realizar un análisis exploratorio de los datos.
+a.  Dibujar un diagrama de correlación entre las variables numéricas del conjunto de datos.
+a.  Calcular los componentes principales del conjunto de variables numéricas químicas.
+a.  Dibujar un diagrama de barras con la varianza explicada por cada componente principal.
+a.  Dibujar un diagrama de dispersión de los dos primeros componentes principales coloreando los puntos según el tipo de vino. Repetir el diagrama de dispersión coloreando los puntos según el envejecimiento del vino.
+a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y representar los grupos en un diagrama de dispersión.
+:::

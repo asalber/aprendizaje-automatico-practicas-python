@@ -1,0 +1,565 @@
+---
+title: K vecinos más próximos
+lang: es
+---
+
+En esta práctica veremos cómo utilizar la técnica de los K vecinos más próximos (KNN) tanto para tareas de clasificación como regresión. Esta técnica es uno de los métodos de aprendizaje supervisado más simples que consiste en clasificar un caso en función de las clases de sus vecinos más cercanos en el espacio de características.
+
+El algoritmo es tan sencillo que merece la pena implementarlo desde cero: para predecir la respuesta de un nuevo caso,
+
+1. Se calcula la distancia (normalmente euclídea) del nuevo caso a todos los casos del conjunto de entrenamiento.
+2. Se seleccionan los $K$ casos más cercanos.
+3. En clasificación, se predice la clase más frecuente entre los $K$ vecinos (votación por mayoría). En regresión, se predice la media de la respuesta de los $K$ vecinos.
+
+Observa que no hay una fase de entrenamiento propiamente dicha: el modelo _es_ el propio conjunto de entrenamiento. Por eso se dice que KNN es un método de aprendizaje _perezoso_.
+
+## Ejercicios Resueltos
+
+Para la realización de esta práctica se requieren los siguientes paquetes:
+
+```python
+import numpy as np               # para el cálculo numérico.
+import pandas as pd              # para la manipulación de datos.
+import matplotlib.pyplot as plt  # para la visualización de datos.
+import seaborn as sns            # para gráficos estadísticos.
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold, KFold  # particiones y ajuste de hiperparámetros.
+from sklearn.preprocessing import StandardScaler                    # para normalizar las variables.
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor  # modelos KNN.
+from sklearn.pipeline import make_pipeline                          # flujos de trabajo.
+from sklearn import metrics                                         # métricas de evaluación.
+```
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+pd.set_option("display.max_columns", 20)
+pd.set_option("display.width", 120)
+sns.set_theme(style="whitegrid")
+```
+
+:::{#exr-k-vecinos-pingüinos}
+El conjunto de datos [pingüinos.csv](datos/pingüinos.csv) contiene un conjunto de datos sobre tres especies de pingüinos con las siguientes variables:
+
+- Especie: Especie de pingüino (Adelie, Chinstrap o Gentoo).
+- Isla: Isla del archipiélago Palmer donde se realizó la observación.
+- Longitud_pico: Longitud del pico (mm).
+- Profundidad_pico: Profundidad del pico (mm)
+- Longitud_ala: Longitud de la aleta en (mm).
+- Peso: Masa corporal (g).
+- Sexo: Sexo (macho, hembra)
+
+a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un data frame.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/pingüinos.csv")
+    df.head()
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.describe(include="all").T
+    ```
+
+    ```{python}
+    df.isna().sum()
+    ```
+    :::
+
+a.  Eliminar del data frame las columnas `Isla`, `Sexo` y `Peso` y eliminar las filas con valores perdidos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = df.drop(columns=["Isla", "Sexo", "Peso"]).dropna().reset_index(drop=True)
+    variables = ["Longitud_pico", "Profundidad_pico", "Longitud_ala"]
+    df.shape
+    ```
+    :::
+
+a.  Realizar un diagrama de dispersión tridimensional de las variables `Longitud_pico`, `Profundidad_pico` y `Longitud_ala` coloreando los puntos según la especie de pingüino.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    ax = plt.figure(figsize=(7, 6)).add_subplot(projection="3d")
+    for especie, grupo in df.groupby("Especie"):
+        ax.scatter(grupo["Longitud_pico"], grupo["Profundidad_pico"], grupo["Longitud_ala"], label=especie)
+    ax.set_xlabel("Longitud pico")
+    ax.set_ylabel("Profundidad pico")
+    ax.set_zlabel("Longitud ala")
+    ax.legend()
+    plt.show()
+    ```
+
+    Las tres especies forman nubes de puntos bastante separadas, así que es de esperar que KNN funcione bien.
+    :::
+
+a.  Dividir el conjunto de datos en un conjunto de entrenamiento (80%) y un conjunto de prueba (20%).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Estratificamos por la especie para que las proporciones de cada especie sean las mismas en ambos conjuntos.
+
+    ```{python}
+    from sklearn.model_selection import train_test_split
+    df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["Especie"], random_state=123)
+    X_entrenamiento, y_entrenamiento = df_entrenamiento[variables].to_numpy(), df_entrenamiento["Especie"].to_numpy()
+    X_test, y_test = df_test[variables].to_numpy(), df_test["Especie"].to_numpy()
+    len(X_entrenamiento), len(X_test)
+    ```
+    :::
+
+a.  Normalizar las variables `Longitud_pico`, `Profundidad_pico` y `Longitud_ala` en el conjunto de entrenamiento.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    KNN se basa en distancias, por lo que es imprescindible normalizar las variables: si no, la variable con mayor escala (aquí la longitud del ala, del orden de 200 mm) dominaría la distancia.
+
+    Utilizar la clase [`StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) de `scikit-learn`. Con el método `fit` se calculan las medias y desviaciones típicas del conjunto de entrenamiento y con el método `transform` se aplican a cualquier conjunto de datos.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    medias = X_entrenamiento.mean(axis=0)
+    desviaciones = X_entrenamiento.std(axis=0)
+    Z_entrenamiento = (X_entrenamiento - medias) / desviaciones
+    # El conjunto de test se normaliza con las medias y desviaciones del conjunto de entrenamiento.
+    Z_test = (X_test - medias) / desviaciones
+    Z_entrenamiento[:5]
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.preprocessing import StandardScaler
+    normalizador = StandardScaler().fit(X_entrenamiento)
+    normalizador.transform(X_entrenamiento)[:5]
+    ```
+    :::
+    :::
+
+a.  Construir un modelo de clasificación de K=11 vecinos más próximos (KNN) para predecir la especie de pingüino a partir de las variables `Longitud_pico`, `Profundidad_pico` y `Longitud_ala`.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la clase [`KNeighborsClassifier`](https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsClassifier.html) de `scikit-learn`.
+
+    Parámetros:
+
+    - `n_neighbors`: el número de vecinos a considerar (en este caso, 11).
+
+    Para encadenar la normalización y el modelo en un único objeto, utilizar la función [`make_pipeline`](https://scikit-learn.org/stable/modules/generated/sklearn.pipeline.make_pipeline.html).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Calculamos de una vez la matriz de distancias entre todos los casos nuevos y todos los de entrenamiento, ordenamos cada fila con `argsort` y hacemos la votación. Para calcular las distancias sin bucles usamos la identidad $\|a-b\|^2 = \|a\|^2 + \|b\|^2 - 2a\cdot b$, que permite obtener todas las distancias con un único producto de matrices.
+
+    ```{python}
+    def distancias(A, B):
+        """Matriz de distancias euclídeas entre las filas de A y las filas de B."""
+        cuadrados = (A ** 2).sum(axis=1)[:, None] + (B ** 2).sum(axis=1)[None, :] - 2 * A @ B.T
+        # Por errores de redondeo pueden salir valores negativos muy pequeños.
+        return np.sqrt(np.maximum(cuadrados, 0))
+
+    def votacion(etiquetas):
+        """Devuelve la etiqueta más frecuente de un array."""
+        valores, frecuencias = np.unique(etiquetas, return_counts=True)
+        return valores[frecuencias.argmax()]
+
+    def knn_clasificar(X_ent, y_ent, X_nuevos, k):
+        # 1. Distancias de cada caso nuevo a todos los casos de entrenamiento.
+        D = distancias(X_nuevos, X_ent)
+        # 2. Índices de los k vecinos más cercanos de cada caso nuevo.
+        vecinos = np.argsort(D, axis=1)[:, :k]
+        # 3. Votación por mayoría entre las clases de los vecinos.
+        return np.array([votacion(y_ent[v]) for v in vecinos])
+
+    pred = knn_clasificar(Z_entrenamiento, y_entrenamiento, Z_test, k=11)
+    pred[:10]
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.neighbors import KNeighborsClassifier
+    from sklearn.pipeline import make_pipeline
+
+    modelo = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=11))
+    modelo.fit(X_entrenamiento, y_entrenamiento)
+    pred_sk = modelo.predict(X_test)
+    pred_sk[:10]
+    ```
+
+    ```{python}
+    # Comprobamos que ambas implementaciones dan las mismas predicciones.
+    np.mean(pred == pred_sk)
+    ```
+    :::
+    :::
+
+a.  Evaluar el modelo de KNN en el conjunto de test y calcular la matriz de confusión y la precisión del modelo.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Usar las funciones [`confusion_matrix`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html) y [`accuracy_score`](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.accuracy_score.html) del módulo `metrics` de `scikit-learn`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    print(pd.crosstab(y_test, pred, rownames=["Real"], colnames=["Predicción"]))
+    print(f"Exactitud: {np.mean(pred == y_test):.4f}")
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn import metrics
+    metrics.ConfusionMatrixDisplay.from_predictions(y_test, pred_sk)
+    plt.show()
+    print(f"Exactitud: {metrics.accuracy_score(y_test, pred_sk):.4f}")
+    ```
+    :::
+    :::
+
+a.  Explorar para qué número de vecinos (K) el modelo de KNN tiene mejor precisión. Para ello, entrenar el modelo de KNN con diferentes valores de K (por ejemplo, 1, 3, 5, 7, 9, 11, 13, 15) y calcular la precisión para cada valor de K mediante validación cruzada de 5 pliegues.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la clase [`GridSearchCV`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GridSearchCV.html) de `scikit-learn`, que entrena y evalúa el modelo mediante validación cruzada para cada combinación de hiperparámetros.
+
+    Parámetros:
+
+    - `param_grid`: diccionario con los valores de los hiperparámetros a probar. En un _pipeline_, el nombre del parámetro va precedido del nombre del paso y dos guiones bajos, por ejemplo `kneighborsclassifier__n_neighbors`.
+    - `cv`: número de pliegues o un objeto que genere los pliegues.
+    - `scoring`: métrica de evaluación (por ejemplo, `"accuracy"`).
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    En cada pliegue normalizamos con las medias y desviaciones del resto de pliegues, para no filtrar información del pliegue de validación. Como los vecinos más cercanos son los mismos para todos los valores de $K$, ordenamos las distancias una sola vez por pliegue y evaluamos todos los valores de $K$ a la vez.
+
+    ```{python}
+    def cv_knn(X, y, ks, n_pliegues=5, semilla=123):
+        rng = np.random.default_rng(semilla)
+        pliegues = np.array_split(rng.permutation(len(X)), n_pliegues)
+        exactitudes = np.zeros((n_pliegues, len(ks)))
+        for i, val in enumerate(pliegues):
+            ent = np.concatenate([p for j, p in enumerate(pliegues) if j != i])
+            media, desv = X[ent].mean(axis=0), X[ent].std(axis=0)
+            Z_ent, Z_val = (X[ent] - media) / desv, (X[val] - media) / desv
+            vecinos = np.argsort(distancias(Z_val, Z_ent), axis=1)
+            for j, k in enumerate(ks):
+                pred = np.array([votacion(y[ent][v]) for v in vecinos[:, :k]])
+                exactitudes[i, j] = np.mean(pred == y[val])
+        return pd.DataFrame({"K": ks, "Exactitud": exactitudes.mean(axis=0), "Desv. típica": exactitudes.std(axis=0)})
+
+    ks = [1, 3, 5, 7, 9, 11, 13, 15]
+    resultados = cv_knn(X_entrenamiento, y_entrenamiento, ks)
+    resultados
+    ```
+
+    ```{python}
+    plt.errorbar(resultados["K"], resultados["Exactitud"], yerr=resultados["Desv. típica"], marker="o", capsize=3)
+    plt.xlabel("Número de vecinos (K)")
+    plt.ylabel("Exactitud (validación cruzada)")
+    plt.show()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.model_selection import GridSearchCV, StratifiedKFold
+
+    busqueda = GridSearchCV(
+        make_pipeline(StandardScaler(), KNeighborsClassifier()),
+        param_grid={"kneighborsclassifier__n_neighbors": ks},
+        cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=123),
+        scoring="accuracy")
+    busqueda.fit(X_entrenamiento, y_entrenamiento)
+    pd.DataFrame(busqueda.cv_results_)[["param_kneighborsclassifier__n_neighbors", "mean_test_score", "std_test_score"]]
+    ```
+
+    ```{python}
+    busqueda.best_params_
+    ```
+    :::
+
+    La exactitud es muy alta para todos los valores de $K$ y las diferencias entre ellos son menores que la variabilidad entre pliegues, por lo que cualquier valor intermedio de $K$ es razonable.
+    :::
+
+a.  Predecir la especie de un pingüino con las siguientes características: longitud del pico 40 mm, profundidad del pico 20 mm y longitud del ala 200 mm.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Hay que normalizar el nuevo pingüino con las medias y desviaciones del conjunto de entrenamiento.
+
+    ```{python}
+    nuevo = np.array([[40, 20, 200]])
+    knn_clasificar(Z_entrenamiento, y_entrenamiento, (nuevo - medias) / desviaciones, k=11)
+    ```
+
+    ## scikit-learn
+    El objeto `GridSearchCV` reentrena automáticamente el mejor modelo con todo el conjunto de entrenamiento, y el _pipeline_ se encarga de normalizar el nuevo caso.
+
+    ```{python}
+    busqueda.predict(nuevo)
+    ```
+
+    También podemos obtener la proporción de vecinos de cada especie, que se interpreta como la probabilidad estimada de cada clase.
+
+    ```{python}
+    pd.DataFrame(busqueda.predict_proba(nuevo), columns=busqueda.classes_)
+    ```
+    :::
+    :::
+:::
+
+:::{#exr-k-vecinos-vinos}
+El fichero [`vinos.csv`](datos/vinos.csv) contiene información sobre las características de vinos blancos y tintos portugueses de la denominación "Vinho Verde". Las variables que contiene son las siguientes:
+
+| Variable             | Descripción                                                 | Tipo (unidades)        |
+|:---------------------|:------------------------------------------------------------|:-----------------------|
+| tipo                 | Tipo de vino                                                | Factor (blanco, tinto) |
+| meses_barrica        | Meses de envejecimiento en barrica                          | Numérica(meses)        |
+| acided_fija          | Cantidad de ácido tartárico                                 | Numérica(g/dm3)        |
+| acided_volatil       | Cantidad de ácido acético                                   | Numérica(g/dm3)        |
+| acido_citrico        | Cantidad de ácido cítrico                                   | Numérica(g/dm3)        |
+| azucar_residual      | Cantidad de azúcar remanente después de la fermentación     | Numérica(g/dm3)        |
+| cloruro_sodico       | Cantidad de cloruro sódico                                  | Numérica(g/dm3)        |
+| dioxido_azufre_libre | Cantidad de dióxido de azufre en forma libre                | Numérica(mg/dm3)       |
+| dioxido_azufre_total | Cantidad de dióxido de azufre total en forma libre o ligada | Numérica(mg/dm3)       |
+| densidad             | Densidad                                                    | Numérica(g/cm3)        |
+| ph                   | pH                                                          | Numérica(0-14)         |
+| sulfatos             | Cantidad de sulfato de potasio                              | Numérica(g/dm3)        |
+| alcohol              | Porcentaje de contenido de alcohol                          | Numérica(0-100)        |
+| calidad              | Calificación otorgada por un panel de expertos              | Numérica(0-10)         |
+
+a.  Crear un data frame con los datos del archivo [`vinos.csv`](datos/vinos.csv).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/vinos.csv")
+    df.head()
+    ```
+    :::
+
+a.  Realizar un análisis exploratorio de los datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df.describe(include="all").T
+    ```
+
+    ```{python}
+    df["tipo"].value_counts()
+    ```
+    :::
+
+a.  Dividir el conjunto de datos en un conjunto de entrenamiento (80%) y un conjunto de prueba (20%).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    quimicas = ["acided_fija", "acided_volatil", "acido_citrico", "azucar_residual", "cloruro_sodico",
+                "dioxido_azufre_libre", "dioxido_azufre_total", "densidad", "ph", "sulfatos", "alcohol"]
+    df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["tipo"], random_state=123)
+    X_entrenamiento, X_test = df_entrenamiento[quimicas].to_numpy(), df_test[quimicas].to_numpy()
+    ```
+    :::
+
+a.  Normalizar las variables físico-químicas del vino.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    medias, desviaciones = X_entrenamiento.mean(axis=0), X_entrenamiento.std(axis=0)
+    Z_entrenamiento = (X_entrenamiento - medias) / desviaciones
+    Z_test = (X_test - medias) / desviaciones
+    pd.DataFrame(Z_entrenamiento, columns=quimicas).describe().loc[["mean", "std"]].round(3)
+    ```
+
+    En los modelos de `scikit-learn` haremos la normalización dentro de un _pipeline_ con `StandardScaler`.
+    :::
+
+a.  Construir un modelo de K vecinos más próximos para clasificar el vino como blanco o tinto a partir de todas las variables físico-químicas del vino. Explorar para qué número de vecinos (K) el modelo de KNN tiene mejor precisión. Para ello, entrenar el modelo de KNN con diferentes valores de K y calcular la precisión para cada valor de K mediante validación cruzada de 10 pliegues.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+    Reutilizamos la función `cv_knn` del ejercicio anterior.
+
+    ```{python}
+    y_entrenamiento, y_test = df_entrenamiento["tipo"].to_numpy(), df_test["tipo"].to_numpy()
+    ks = list(range(1, 16, 2))
+    resultados = cv_knn(X_entrenamiento, y_entrenamiento, ks, n_pliegues=10)
+    resultados
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    busqueda_tipo = GridSearchCV(
+        make_pipeline(StandardScaler(), KNeighborsClassifier()),
+        param_grid={"kneighborsclassifier__n_neighbors": ks},
+        cv=StratifiedKFold(n_splits=10, shuffle=True, random_state=123),
+        scoring="accuracy")
+    busqueda_tipo.fit(X_entrenamiento, y_entrenamiento)
+    pd.DataFrame(busqueda_tipo.cv_results_)[["param_kneighborsclassifier__n_neighbors", "mean_test_score", "std_test_score"]]
+    ```
+    :::
+
+    La exactitud supera el 99% para cualquier valor de $K$: el tipo de vino es muy fácil de distinguir a partir de su composición química. Evaluamos el mejor modelo en el conjunto de test.
+
+    ```{python}
+    print(busqueda_tipo.best_params_)
+    print(f"Exactitud en test: {busqueda_tipo.score(X_test, y_test):.4f}")
+    ```
+    :::
+
+a.  Construir otro modelo de K vecinos más próximos para predecir la calidad del vino a partir de todas las variables físico-químicas del vino. Explorar para qué número de vecinos (K) el modelo de KNN tiene mejor precisión. Para ello, entrenar el modelo de KNN con diferentes valores de K (por ejemplo de 10 a 30) y calcular la precisión para cada valor de K mediante validación cruzada de 10 pliegues. Dibujar un gráfico con el RMSE en función del número de vecinos (K).
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Como la calidad es una variable numérica, se trata de un problema de regresión: la predicción es la media de la calidad de los $K$ vecinos y la métrica de evaluación es el RMSE.
+
+    Utilizar la clase [`KNeighborsRegressor`](https://scikit-learn.org/stable/modules/generated/sklearn.neighbors.KNeighborsRegressor.html) de `scikit-learn`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def cv_knn_regresion(X, y, ks, n_pliegues=10, semilla=123):
+        rng = np.random.default_rng(semilla)
+        pliegues = np.array_split(rng.permutation(len(X)), n_pliegues)
+        errores = np.zeros((n_pliegues, len(ks)))
+        for i, val in enumerate(pliegues):
+            ent = np.concatenate([p for j, p in enumerate(pliegues) if j != i])
+            media, desv = X[ent].mean(axis=0), X[ent].std(axis=0)
+            Z_ent, Z_val = (X[ent] - media) / desv, (X[val] - media) / desv
+            vecinos = np.argsort(distancias(Z_val, Z_ent), axis=1)
+            for j, k in enumerate(ks):
+                # La predicción es la media de la respuesta de los k vecinos.
+                pred = y[ent][vecinos[:, :k]].mean(axis=1)
+                errores[i, j] = np.sqrt(np.mean((pred - y[val]) ** 2))
+        return pd.DataFrame({"K": ks, "RMSE": errores.mean(axis=0), "Desv. típica": errores.std(axis=0)})
+
+    yc_entrenamiento, yc_test = df_entrenamiento["calidad"].to_numpy(), df_test["calidad"].to_numpy()
+    ks = list(range(10, 31))
+    resultados = cv_knn_regresion(X_entrenamiento, yc_entrenamiento, ks)
+    plt.plot(resultados["K"], resultados["RMSE"], marker="o")
+    plt.xlabel("Número de vecinos (K)")
+    plt.ylabel("RMSE (validación cruzada)")
+    plt.show()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.neighbors import KNeighborsRegressor
+    from sklearn.model_selection import KFold
+
+    busqueda_calidad = GridSearchCV(
+        make_pipeline(StandardScaler(), KNeighborsRegressor()),
+        param_grid={"kneighborsregressor__n_neighbors": ks},
+        cv=KFold(n_splits=10, shuffle=True, random_state=123),
+        scoring="neg_root_mean_squared_error")
+    busqueda_calidad.fit(X_entrenamiento, yc_entrenamiento)
+    rmse_cv = -busqueda_calidad.cv_results_["mean_test_score"]
+    plt.plot(ks, rmse_cv, marker="o")
+    plt.xlabel("Número de vecinos (K)")
+    plt.ylabel("RMSE (validación cruzada)")
+    plt.show()
+    ```
+    :::
+    :::
+
+a.  Construir el modelo de K vecinos más próximos con el mejor valor de K y evaluarlo en el conjunto de test.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Desde cero
+
+    ```{python}
+    def knn_regresion(X_ent, y_ent, X_nuevos, k):
+        vecinos = np.argsort(distancias(X_nuevos, X_ent), axis=1)[:, :k]
+        return y_ent[vecinos].mean(axis=1)
+
+    k_mejor = int(resultados.loc[resultados["RMSE"].idxmin(), "K"])
+    pred = knn_regresion(Z_entrenamiento, yc_entrenamiento, Z_test, k_mejor)
+    print(f"Mejor K: {k_mejor}")
+    print(f"RMSE en test: {np.sqrt(np.mean((pred - yc_test) ** 2)):.4f}")
+    print(f"R2 en test: {1 - np.sum((yc_test - pred) ** 2) / np.sum((yc_test - yc_test.mean()) ** 2):.4f}")
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    pred_sk = busqueda_calidad.predict(X_test)
+    print(f"Mejor K: {busqueda_calidad.best_params_}")
+    print(f"RMSE en test: {metrics.root_mean_squared_error(yc_test, pred_sk):.4f}")
+    print(f"R2 en test: {metrics.r2_score(yc_test, pred_sk):.4f}")
+    ```
+    :::
+
+    El modelo comete un error típico de unos 0.72 puntos de calidad y explica alrededor del 30% de la variabilidad de la calidad, así que la composición química solo permite predecir la calidad de forma aproximada.
+    :::
+:::
+
+## Ejercicios Propuestos
+
+:::{#exr-k-vecinos-glaucoma}
+El conjunto de datos [glaucoma.csv](datos/glaucoma.csv) contiene información sobre el grosor de los sectores de los anillos peripapilares de la capa de fibras nerviosas de la retina obtenidos mediante tomografía de coherencia óptica (OTC) en pacientes con y sin glaucoma. En la OTC se toman 4 anillos con distintos radios (BMO, 3.5 mm, 4.1 mm y 4.7 mm) y para cada anillo se miden 6 sectores (Nasal Superior, Nasal, Nasal Inferior, Temporal Inferior, Temporal y Temporal Superior) y también la media global. Los datos están ya normalizados.
+
+![Tomografía de coherencia óptica](img/aprendizaje-no-supervisado/tomografia-coherencia-optica.jpg)
+
+a.  Cargar el conjunto de datos del archivo [`glaucoma.csv`](datos/glaucoma.csv) en un data frame.
+a.  Construir otro modelo de K vecinos más próximos para predecir el glaucoma a partir del grosor de los anillos peripapilares usando el número de vecinos óptimo. Hacerlo primero con las funciones implementadas en esta práctica y después con `scikit-learn`.
+a.  Modificar la función `knn_clasificar` para que el voto de cada vecino esté ponderado por el inverso de su distancia al caso a clasificar, y comparar los resultados con los de `KNeighborsClassifier(weights="distance")`.
+:::

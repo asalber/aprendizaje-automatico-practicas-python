@@ -1,0 +1,449 @@
+---
+title: Redes de neuronas recurrentes
+lang: es
+---
+
+Las redes de neuronas artificiales recurrentes (RNN por sus siglas en inglés) son un tipo de redes neuronales diseñadas para trabajar con datos secuenciales. A diferencia de las redes neuronales prealimentadas, tienen una memoria interna (el _estado oculto_) capaz de recordar información de una secuencia de entradas, y utilizar esa información para predecir nuevos valores de la serie o clasificarla. Esto las hace especialmente útiles para el análisis de series temporales, texto o audio.
+
+Una neurona recurrente procesa la secuencia $x_1, x_2, \ldots, x_T$ elemento a elemento. En cada paso $t$ combina la entrada actual $x_t$ con el estado oculto del paso anterior $h_{t-1}$ para calcular el nuevo estado oculto
+$$
+h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
+$$
+donde $W_x$ son los pesos de la entrada, $W_h$ los pesos del estado (la conexión recurrente), $b$ el término independiente y $f$ la función de activación (normalmente la tangente hiperbólica). El estado inicial $h_0$ suele ser cero. Los mismos pesos se usan en todos los pasos de la secuencia, y el último estado $h_T$ resume toda la secuencia, por lo que se puede usar para predecir el siguiente valor.
+
+En esta práctica implementaremos primero una neurona recurrente desde cero con tensores de PyTorch y después usaremos la capa [`nn.RNN`](https://pytorch.org/docs/stable/generated/torch.nn.RNN.html) de PyTorch y la capa [`SimpleRNN`](https://keras.io/api/layers/recurrent_layers/simple_rnn/) de Keras 3.
+
+## Ejercicios Resueltos
+
+Para la realización de esta práctica se requieren los siguientes paquetes:
+
+```python
+import numpy as np               # para el cálculo numérico.
+import pandas as pd              # para la manipulación de datos.
+import matplotlib.pyplot as plt  # para la visualización de datos.
+import torch                     # para los tensores y la diferenciación automática.
+from torch import nn             # para definir redes neuronales.
+import os
+os.environ["KERAS_BACKEND"] = "torch"  # Keras 3 usará PyTorch como motor de cálculo.
+import keras                     # para definir y entrenar redes neuronales con una API de alto nivel.
+```
+
+```{python}
+#| include: false
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import torch
+from torch import nn
+import os
+os.environ["KERAS_BACKEND"] = "torch"
+import keras
+sns.set_theme(style="whitegrid")
+torch.set_num_threads(2)
+```
+
+:::{#exr-redes-neuronales-recurrentes-fibonacci}
+La sucesión de Fibonacci es una sucesión recurrente que se define como 
+$$a_1 = 1,\quad a_2 =1, \quad a_n = a_{n-1} + a_{n-2}\quad \forall n\geq 3.$$
+
+a.  Construir una función para generar la sucesión de Fibonacci. 
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    def fibonacci(n):
+        a = np.zeros(n, dtype=np.float32)
+        a[0] = a[1] = 1
+        for i in range(2, n):
+            a[i] = a[i - 1] + a[i - 2]
+        return a
+
+    fibonacci(10)
+    ```
+    :::
+
+a.  Dividir la secuencia de los 25 primeros términos de la sucesión de Fibonacci en subsecuencias de longitud 5. Para cada una de estas subsecuencias, guardar los vectores de los cuatro primeros términos en una matriz de entrada y el último valor en una matriz de salida. 
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Las capas recurrentes de PyTorch (con `batch_first=True`) y de Keras esperan las entradas en un tensor de dimensiones (secuencias, pasos, características). Aquí cada paso tiene una sola característica.
+
+    ```{python}
+    def crear_secuencias(serie, tamaño):
+        n = len(serie) - tamaño
+        X = np.stack([serie[i:i + tamaño] for i in range(n)])[:, :, None]  # (n, tamaño, 1)
+        Y = np.array([serie[i + tamaño] for i in range(n)])[:, None]        # (n, 1)
+        return X.astype(np.float32), Y.astype(np.float32)
+
+    fib = fibonacci(25)
+    tamaño = 4
+    X_fib, Y_fib = crear_secuencias(fib, tamaño)
+    print(X_fib.shape, Y_fib.shape)
+    print(X_fib[0].ravel(), Y_fib[0])
+    ```
+    :::
+
+a.  Definir una red neuronal con una neurona recurrente con un estado oculto de tamaño 1, sin término independiente (_bias_) y con la función identidad como activación. Inicializar la red con pesos aleatorios.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Tensores (desde cero)
+    Con un estado oculto de tamaño 1, la neurona tiene solo dos pesos: $w_x$ para la entrada y $w_h$ para el estado. Recorremos los pasos de la secuencia con un bucle, actualizando el estado en cada paso: $h_t = w_x x_t + w_h h_{t-1}$.
+
+    ```{python}
+    torch.manual_seed(1234)
+    w_x = torch.randn(1, requires_grad=True)
+    w_h = torch.randn(1, requires_grad=True)
+
+    def rnn(X):
+        """X: tensor (secuencias, pasos, 1). Devuelve el último estado oculto (secuencias, 1)."""
+        h = torch.zeros(X.shape[0], 1)          # estado inicial h_0 = 0
+        for t in range(X.shape[1]):
+            h = w_x * X[:, t, :] + w_h * h      # activación identidad
+        return h
+
+    w_x, w_h
+    ```
+
+    La capa `nn.RNN` de PyTorch solo admite las activaciones tangente hiperbólica y ReLU, por eso aquí la programamos nosotros.
+
+    ## Keras 3
+    La capa `SimpleRNN` admite cualquier función de activación.
+
+    ```{python}
+    keras.utils.set_random_seed(1234)
+    rnn_keras = keras.Sequential([
+        keras.Input(shape=(tamaño, 1)),
+        keras.layers.SimpleRNN(1, activation="linear", use_bias=False)])
+    rnn_keras.get_weights()
+    ```
+    :::
+    :::
+
+a.  Definir como función de coste el error cuadrático medio para todas las secuencias del conjunto de entrenamiento.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## Tensores (desde cero)
+
+    ```{python}
+    Xt_fib, Yt_fib = torch.tensor(X_fib), torch.tensor(Y_fib)
+
+    def coste(X, Y):
+        return torch.mean((rnn(X) - Y) ** 2)
+
+    coste(Xt_fib, Yt_fib)
+    ```
+
+    ## Keras 3
+
+    ```{python}
+    rnn_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.1), loss="mse")
+    rnn_keras.evaluate(X_fib, Y_fib, verbose=0)
+    ```
+    :::
+    :::
+
+a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando una tasa de aprendizaje 0.1. Realizar 200 épocas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    En cada época usamos todas las secuencias a la vez (un único lote).
+
+    :::{.panel-tabset}
+
+    ## Tensores (desde cero)
+    El gradiente se propaga hacia atrás a través de todos los pasos de la secuencia (retropropagación a través del tiempo), y PyTorch lo calcula automáticamente.
+
+    ```{python}
+    optimizador = torch.optim.Adam([w_x, w_h], lr=0.1)
+    costes = []
+    for epoca in range(200):
+        optimizador.zero_grad()
+        perdida = coste(Xt_fib, Yt_fib)
+        perdida.backward()
+        optimizador.step()
+        costes.append(perdida.item())
+    print(f"Coste final: {costes[-1]:.4f}")
+    ```
+
+    ## Keras 3
+
+    ```{python}
+    historial = rnn_keras.fit(X_fib, Y_fib, epochs=200, batch_size=len(X_fib), verbose=0)
+    print(f"Coste final: {historial.history['loss'][-1]:.4f}")
+    ```
+    :::
+    :::
+
+a.  Dibujar la evolución de los costes durante el proceso de entrenamiento.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    plt.plot(costes, label="Desde cero")
+    plt.plot(historial.history["loss"], label="Keras 3")
+    plt.yscale("log")
+    plt.xlabel("Época")
+    plt.ylabel("Error cuadrático medio")
+    plt.legend()
+    plt.show()
+    ```
+    :::
+
+a.  Usar la red neuronal entrenada para predecir el siguiente término de la serie de Fibonacci a partir de los 4 últimos términos de la serie.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Predecimos el término 30 a partir de los términos 26 a 29, que no se han usado en el entrenamiento.
+
+    ```{python}
+    fib30 = fibonacci(30)
+    X_nuevo = fib30[-tamaño - 1:-1].reshape(1, tamaño, 1)
+    with torch.no_grad():
+        print(f"Predicción (desde cero): {rnn(torch.tensor(X_nuevo)).item():.1f}")
+    print(f"Predicción (Keras 3): {rnn_keras.predict(X_nuevo, verbose=0)[0, 0]:.1f}")
+    print(f"Término 30 de la sucesión de Fibonacci: {fib30[-1]:.0f}")
+    ```
+    :::
+
+a.  Mostrar los pesos de la red neuronal entrenada.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    print(f"Desde cero: w_x = {w_x.item():.4f}, w_h = {w_h.item():.4f}")
+    print(f"Keras 3: w_x = {rnn_keras.get_weights()[0].item():.4f}, w_h = {rnn_keras.get_weights()[1].item():.4f}")
+    ```
+
+    Desarrollando la recurrencia, la salida de la red es $h_4 = w_x(x_4 + w_h x_3 + w_h^2 x_2 + w_h^3 x_1)$. Como en la sucesión de Fibonacci el cociente entre términos consecutivos tiende al número áureo $\varphi = \frac{1+\sqrt 5}{2} \approx 1.618$, la red puede aproximar el siguiente término con distintas combinaciones de $w_x$ y $w_h$ que cumplan $w_x(1 + w_h/\varphi + w_h^2/\varphi^2 + w_h^3/\varphi^3) \approx \varphi$.
+    :::
+:::
+
+:::{#exr-redes-neuronales-recurrentes-stock}
+El fichero [`stock.csv`](datos/stock.csv) contiene los precios al cierre de las acciones de una empresa en bolsa de valores de los 300 primeros días del año 2020. 
+
+a.  Cargar el conjunto de datos y dibujar la serie temporal.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.read_csv("datos/stock.csv", parse_dates=["dia"])
+    plt.plot(df["dia"], df["precio"])
+    plt.xlabel("Día")
+    plt.ylabel("Precio de la acción (€)")
+    plt.title("Evolución del precio de la acción")
+    plt.show()
+    ```
+    :::
+
+a.  Normalizar el conjunto de datos.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    media, desv = df["precio"].mean(), df["precio"].std()
+    serie = ((df["precio"] - media) / desv).to_numpy(dtype=np.float32)
+    serie[:5]
+    ```
+    :::
+
+a.  Dividir la serie de los precios en secuencias de 50 términos. Para cada una de estas secuencias, guardar los 50 términos en una matriz de entrada y el término siguiente en una matriz de salida. 
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Reutilizamos la función `crear_secuencias` del ejercicio anterior.
+
+    ```{python}
+    X_s, Y_s = crear_secuencias(serie, 50)
+    X_s.shape, Y_s.shape
+    ```
+    :::
+
+a.  Dividir el conjunto de secuencias en un conjunto de entrenamiento con las 200 primeras secuencias y otro de prueba con las 50 restantes.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    En las series temporales no se deben barajar los datos al dividirlos: el conjunto de prueba tiene que estar formado por las secuencias más recientes, para simular que predecimos el futuro a partir del pasado.
+
+    ```{python}
+    X_ent, Y_ent = X_s[:200], Y_s[:200]
+    X_test, Y_test = X_s[200:], Y_s[200:]
+    X_ent.shape, X_test.shape
+    ```
+    :::
+
+a.  Definir una red neuronal con una capa recurrente con un estado oculto de tamaño 64 y una neurona densa de 1 salida. Inicializar la red con pesos aleatorios.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## PyTorch
+    La capa `nn.RNN` devuelve los estados ocultos de todos los pasos; nos quedamos con el último y se lo pasamos a la capa densa. Para combinar varias capas con un cálculo propio se define una clase que hereda de [`nn.Module`](https://pytorch.org/docs/stable/generated/torch.nn.Module.html) e implementa el método `forward`.
+
+    ```{python}
+    class RedRecurrente(nn.Module):
+        def __init__(self, n_ocultas):
+            super().__init__()
+            self.rnn = nn.RNN(input_size=1, hidden_size=n_ocultas, batch_first=True)  # activación tanh
+            self.densa = nn.Linear(n_ocultas, 1)
+
+        def forward(self, X):
+            estados, h_final = self.rnn(X)       # estados: (secuencias, pasos, n_ocultas)
+            return self.densa(estados[:, -1, :])  # último estado oculto -> predicción
+
+    torch.manual_seed(1234)
+    red_stock = RedRecurrente(64)
+    print(red_stock)
+    print(f"Número de parámetros: {sum(p.numel() for p in red_stock.parameters())}")
+    ```
+
+    ## Keras 3
+
+    ```{python}
+    keras.utils.set_random_seed(1234)
+    red_stock_keras = keras.Sequential([
+        keras.Input(shape=(50, 1)),
+        keras.layers.SimpleRNN(64),      # activación tanh; devuelve solo el último estado
+        keras.layers.Dense(1)])
+    red_stock_keras.summary()
+    ```
+    :::
+
+    PyTorch tiene un parámetro más por neurona oculta porque usa dos vectores de sesgos (uno para la entrada y otro para el estado), mientras que Keras usa uno solo.
+    :::
+
+a.  Definir como función de coste el error cuadrático medio para todas las secuencias del conjunto de entrenamiento.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## PyTorch
+
+    ```{python}
+    Xt_ent, Yt_ent = torch.tensor(X_ent), torch.tensor(Y_ent)
+    Xt_test, Yt_test = torch.tensor(X_test), torch.tensor(Y_test)
+    coste_ecm = nn.MSELoss()
+    with torch.no_grad():
+        print(coste_ecm(red_stock(Xt_ent), Yt_ent))
+    ```
+
+    ## Keras 3
+
+    ```{python}
+    red_stock_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01), loss="mse")
+    red_stock_keras.evaluate(X_ent, Y_ent, verbose=0)
+    ```
+    :::
+    :::
+
+a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando una tasa de aprendizaje 0.01. Realizar 300 épocas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## PyTorch
+
+    ```{python}
+    optimizador = torch.optim.Adam(red_stock.parameters(), lr=0.01)
+    costes_ent, costes_test = [], []
+    for epoca in range(300):
+        optimizador.zero_grad()
+        perdida = coste_ecm(red_stock(Xt_ent), Yt_ent)
+        perdida.backward()
+        optimizador.step()
+        costes_ent.append(perdida.item())
+        with torch.no_grad():
+            costes_test.append(coste_ecm(red_stock(Xt_test), Yt_test).item())
+    print(f"Coste final en entrenamiento: {costes_ent[-1]:.4f}, en test: {costes_test[-1]:.4f}")
+    ```
+
+    ## Keras 3
+
+    ```{python}
+    historial = red_stock_keras.fit(X_ent, Y_ent, epochs=300, batch_size=len(X_ent),
+                                    validation_data=(X_test, Y_test), verbose=0)
+    print(f"Coste final en entrenamiento: {historial.history['loss'][-1]:.4f}, en test: {historial.history['val_loss'][-1]:.4f}")
+    ```
+    :::
+    :::
+
+a.  Dibujar la evolución de los costes durante el proceso de entrenamiento.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4), sharey=True)
+    axes[0].plot(costes_ent, label="Entrenamiento")
+    axes[0].plot(costes_test, label="Test")
+    axes[0].set_title("PyTorch")
+    axes[1].plot(historial.history["loss"], label="Entrenamiento")
+    axes[1].plot(historial.history["val_loss"], label="Test")
+    axes[1].set_title("Keras 3")
+    for ax in axes:
+        ax.set_yscale("log")
+        ax.set_xlabel("Época")
+        ax.legend()
+    axes[0].set_ylabel("Error cuadrático medio")
+    plt.show()
+    ```
+    :::
+
+a.  Predecir el precio de las acciones de los próximos 50 días usando el conjunto de prueba. 
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Para cada uno de los 50 últimos días, la red predice el precio a partir de los 50 precios reales anteriores (predicción a un paso). Deshacemos la normalización para obtener los precios en euros.
+
+    ```{python}
+    with torch.no_grad():
+        pred_torch = red_stock(Xt_test).numpy().ravel() * desv + media
+    pred_keras = red_stock_keras.predict(X_test, verbose=0).ravel() * desv + media
+    reales = Y_test.ravel() * desv + media
+    dias_test = df["dia"].iloc[-50:]
+
+    plt.plot(df["dia"], df["precio"], color="gray", label="Real")
+    plt.plot(dias_test, pred_torch, label="Predicción PyTorch")
+    plt.plot(dias_test, pred_keras, label="Predicción Keras 3")
+    plt.xlabel("Día")
+    plt.ylabel("Precio de la acción (€)")
+    plt.legend()
+    plt.show()
+    for nombre, pred in [("PyTorch", pred_torch), ("Keras 3", pred_keras)]:
+        print(f"RMSE {nombre}: {np.sqrt(np.mean((pred - reales) ** 2)):.3f} €")
+    ```
+
+    Como referencia, comparamos con el modelo más simple posible, que predice que el precio de mañana será igual al de hoy.
+
+    ```{python}
+    ingenuo = X_test[:, -1, 0] * desv + media
+    print(f"RMSE del modelo ingenuo: {np.sqrt(np.mean((ingenuo - reales) ** 2)):.3f} €")
+    ```
+
+    En esta ejecución, la red de PyTorch mejora algo al modelo ingenuo, mientras que la de Keras, aunque tiene un coste mucho menor en entrenamiento, es peor que el modelo ingenuo en test: ha sobreajustado los datos de entrenamiento, como se veía en la gráfica de los costes. Los resultados cambian bastante con la inicialización aleatoria de los pesos, y en general predecir el precio de una acción es muy difícil, por lo que siempre conviene comparar con un modelo de referencia sencillo como este.
+    :::
+:::
+
+## Ejercicios Propuestos
+
+:::{#exr-redes-neuronales-recurrentes-propuesto}
+Volver a resolver el ejercicio de las acciones en bolsa con los siguientes cambios y comparar los resultados.
+
+a.  Sustituir la capa recurrente simple por una capa LSTM ([`nn.LSTM`](https://pytorch.org/docs/stable/generated/torch.nn.LSTM.html) en PyTorch y [`keras.layers.LSTM`](https://keras.io/api/layers/recurrent_layers/lstm/) en Keras), que está diseñada para recordar información durante más pasos de la secuencia.
+a.  Usar secuencias de 20 términos en lugar de 50.
+a.  Predecir los 50 últimos días de forma recursiva: predecir el primer día a partir de los datos reales y, a partir de ahí, usar las propias predicciones como entradas para predecir los días siguientes. ¿Qué ocurre con el error a medida que nos alejamos de los datos reales?
+:::

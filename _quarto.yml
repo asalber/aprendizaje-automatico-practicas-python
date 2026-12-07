@@ -44,12 +44,13 @@ book:
   chapters:
     - index.qmd
     - 01-introduccion.qmd
-    # - 02-preprocesamiento.qmd
-    # - 03-aprendizaje-no-supervisado.qmd
-    # - 04-regresion.qmd
-    # - 05-k-vecinos.qmd
-    # - 06-arboles-decision.qmd
-    # - 07-redes-neuronales.qmd
+    - 02-preprocesamiento.qmd
+    - 03-aprendizaje-no-supervisado.qmd
+    - 04-regresion.qmd
+    - 05-k-vecinos.qmd
+    - 06-arboles-decision.qmd
+    - 07-redes-neuronales.qmd
+    - 08-redes-neuronales-recurrentes.qmd
 
 #bibliography: references.bib
 
