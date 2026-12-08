@@ -1,0 +1,751 @@
+# Huecos de los notebooks de las prácticas.
+#
+# Para cada práctica (nombre del fichero .qmd sin extensión) se indican las
+# líneas de código de las soluciones que se eliminan en el notebook para que
+# las complete el alumno. Cada hueco tiene:
+#
+# - codigo: la línea o líneas exactas que se eliminan, sin la sangría.
+# - instrucciones: lo que debe completar el alumno. Se escribe en un
+#   comentario "# COMPLETAR:" justo antes del hueco.
+# - hueco (opcional): el texto que sustituye al código. Si se omite, se
+#   conserva la parte de la línea que no hay que completar: "x = ___",
+#   "return ___", "if ___:", "nombre=___,", etc. En un hueco de varias líneas
+#   se pueden escribir los comentarios "# COMPLETAR:" dentro del propio hueco,
+#   uno antes de cada línea con hueco, y omitir las instrucciones.
+# - ocurrencia (opcional): qué aparición de la línea se elimina si se repite
+#   en la práctica (por defecto, la primera).
+#
+# El script scripts/generar_notebooks.py da un error si alguna línea no se
+# encuentra, si algún hueco queda sin instrucciones o si el código resultante
+# no es Python válido.
+
+02-preprocesamiento:
+  - codigo: |
+      df["Beneficios"] = df["Ingresos"] - df["Gastos"] - df["Impuestos"]
+    instrucciones: Calcular los beneficios restando a los ingresos los gastos y los impuestos.
+  - codigo: |
+      df["Balance"] = np.where(df["Beneficios"] > 0, "positivo", "negativo")
+    instrucciones: Usar np.where para asignar 'positivo' si los beneficios son mayores que 0 y 'negativo' en caso contrario.
+  - codigo: |
+      df.loc[df["Balance"] == "positivo", ["Mes", "Beneficios"]]
+    instrucciones: Usar loc con una condición sobre la columna Balance para seleccionar las filas y una lista con las columnas Mes y Beneficios.
+  - codigo: |
+      df["imc"] = (df["peso"] / df["altura"] ** 2).round()
+    instrucciones: Dividir el peso entre el cuadrado de la altura y redondear el resultado con el método round.
+  - codigo: |
+      df["obesidad"] = pd.cut(df["imc"], bins=[0, 18.5, 24.5, 30, np.inf],
+      labels=["Bajo peso", "Saludable", "Sobrepeso", "Obeso"])
+    hueco: |
+      df["obesidad"] = ___
+    instrucciones: Recodificar el IMC con pd.cut usando los límites 0, 18.5, 24.5, 30 e infinito (np.inf) y las etiquetas Bajo peso, Saludable, Sobrepeso y Obeso.
+  - codigo: |
+      df = df.drop(columns="nombre")
+    instrucciones: Eliminar la columna nombre con el método drop.
+  - codigo: |
+      df[(df["sexo"] == "H") & (df["edad"] > 30)]
+    instrucciones: Combinar con el operador & las condiciones sexo igual a 'H' y edad mayor que 30, escribiendo cada condición entre paréntesis.
+  - codigo: |
+      df.dropna(subset=["colesterol"])
+    instrucciones: Usar el método dropna con el parámetro subset para fijarse solo en la columna colesterol.
+  - codigo: |
+      df["colesterol"] = df["colesterol"].fillna(df["colesterol"].mean())
+    instrucciones: Rellenar los valores perdidos con el método fillna usando la media de la columna.
+  - codigo: |
+      df["colesterol_tipificado"] = (df["colesterol"] - df["colesterol"].mean()) / df["colesterol"].std()
+    instrucciones: Restar a cada valor la media de la columna y dividir el resultado entre la desviación típica (método std).
+  - codigo: |
+      df.sort_values(["sexo", "edad"], ascending=[True, False])
+    instrucciones: Usar sort_values con una lista de columnas y otra lista de valores lógicos para el parámetro ascending.
+  - codigo: |
+      df.isna().sum()
+    instrucciones: Contar los valores perdidos de cada columna combinando los métodos isna y sum.
+  - codigo: |
+      pd.get_dummies(df["grupo"], prefix="grupo", dtype=int).head()
+    hueco: |
+      ___.head()
+    instrucciones: Recodificar la columna grupo con pd.get_dummies usando el prefijo 'grupo' y el tipo entero.
+  - codigo: |
+      df_largo = df.melt(id_vars=["sexo", "turno", "grupo", "trabaja"],
+      var_name="asignatura", value_name="nota")
+    hueco: |
+      df_largo = ___
+    instrucciones: Pasar el data frame a formato largo con el método melt, manteniendo como identificadores las columnas sexo, turno, grupo y trabaja, y llamando asignatura a la columna de las variables y nota a la de los valores.
+  - codigo: |
+      df_largo["calificación"] = pd.cut(df_largo["nota"], bins=[0, 4.99, 6.99, 8.99, 10],
+      labels=["Suspenso", "Aprobado", "Notable", "Sobresaliente"], include_lowest=True)
+    hueco: |
+      df_largo["calificación"] = ___
+    instrucciones: Recodificar la nota con pd.cut usando los límites 0, 4.99, 6.99, 8.99 y 10, las etiquetas Suspenso, Aprobado, Notable y Sobresaliente, e incluyendo el límite inferior del primer intervalo (include_lowest).
+  - codigo: |
+      (df_largo
+      .query("sexo == 'Mujer' and grupo == 'A'")
+      .loc[:, ["asignatura", "nota"]]
+      .sort_values("nota", ascending=False))
+    instrucciones: Encadenar los métodos query (mujeres del grupo A), loc (columnas asignatura y nota) y sort_values (nota de mayor a menor).
+  - codigo: |
+      df = pd.concat([df_a, df_b], ignore_index=True)
+    instrucciones: Unir las filas de los dos data frames con pd.concat, renumerando el índice (ignore_index).
+  - codigo: |
+      df = df.merge(claves, on="CLAVE", how="left")
+    instrucciones: Fusionar los data frames con el método merge por la columna CLAVE, conservando todos los pacientes (how='left').
+  - codigo: |
+      df["SEXO"] = df["SEXO"].map({0: "Hombre", 1: "Mujer"}).astype("category")
+    instrucciones: Recodificar 0 como Hombre y 1 como Mujer con el método map y convertir el resultado a factor con astype('category').
+  - codigo: |
+      df["EDAD"] = (df["F_INCLUS"] - df["F_NACIM"]).dt.days / 365.25
+    instrucciones: Restar las fechas de inclusión y de nacimiento, obtener el número de días con .dt.days y pasarlos a años dividiendo entre 365.25.
+  - codigo: |
+      df["IMC"] = df["PESO"] / (df["ALTURA"] / 100) ** 2
+    instrucciones: Calcular el IMC teniendo en cuenta que la altura está en centímetros y hay que pasarla a metros.
+
+03-aprendizaje-no-supervisado:
+  - codigo: |
+      df = df.drop(columns=["Isla", "Sexo", "Peso"]).dropna().reset_index(drop=True)
+    instrucciones: Eliminar las columnas Isla, Sexo y Peso con drop, las filas con valores perdidos con dropna, y renumerar las filas con reset_index(drop=True).
+  - codigo: |
+      Xc = X - X.mean(axis=0)
+    instrucciones: Centrar las variables restando a cada columna su media.
+  - codigo: |
+      Z.T @ Z
+    instrucciones: La matriz de correlaciones es el producto de la traspuesta de Z por Z.
+  - codigo: |
+      Z = (X - X.mean(axis=0)) / X.std(axis=0)
+    instrucciones: Normalizar cada columna restando su media y dividiendo entre su desviación típica.
+  - codigo: |
+      S = Z.T @ Z / len(Z)
+    instrucciones: Calcular la matriz de covarianzas de las variables normalizadas.
+  - codigo: |
+      autovalores, autovectores = np.linalg.eigh(S)
+    instrucciones: Calcular los autovalores y autovectores de la matriz simétrica S con np.linalg.eigh.
+  - codigo: |
+      componentes = Z @ autovectores
+    instrucciones: Proyectar los datos normalizados sobre los autovectores.
+  - codigo: |
+      varianza_explicada = autovalores / autovalores.sum()
+    instrucciones: La proporción de varianza explicada por cada componente es su autovalor dividido entre la suma de todos los autovalores.
+  - codigo: |
+      modelo_pca = PCA().fit(Z)
+    instrucciones: Ajustar un modelo PCA de scikit-learn a las variables normalizadas.
+  - codigo: |
+      distancias = ((X[:, None, :] - centroides[None, :, :]) ** 2).sum(axis=2)
+    instrucciones: Calcular la matriz n x k de distancias al cuadrado entre cada punto y cada centroide (usar broadcasting añadiendo ejes con None).
+  - codigo: |
+      grupos = distancias.argmin(axis=1)
+    instrucciones: Asignar cada punto al grupo del centroide más cercano.
+  - codigo: |
+      nuevos = np.array([X[grupos == j].mean(axis=0) for j in range(k)])
+    instrucciones: Calcular los nuevos centroides como la media de los puntos de cada grupo.
+  - codigo: |
+      kmeans = KMeans(n_clusters=3, n_init=10, random_state=123).fit(Z)
+    instrucciones: Ajustar un modelo KMeans de scikit-learn con 3 grupos, 10 inicializaciones y semilla 123.
+  - codigo: |
+      tabla = pd.crosstab(df["Especie"], df["Grupo"])
+    instrucciones: Construir la tabla de contingencia de la especie y el grupo con pd.crosstab.
+  - codigo: |
+      po = np.trace(tabla) / n
+    instrucciones: La concordancia observada es la proporción de casos en la diagonal de la tabla.
+  - codigo: |
+      pe = (tabla.sum(axis=1) * tabla.sum(axis=0)).sum() / n ** 2
+    instrucciones: La concordancia esperada por azar es la suma de los productos de las frecuencias marginales de cada categoría dividida entre n al cuadrado.
+  - codigo: |
+      i, j = np.unravel_index(D.argmin(), D.shape)
+    instrucciones: Obtener la fila y la columna del mínimo de la matriz de distancias (usar argmin y np.unravel_index).
+  - codigo: |
+      D[i, :] = np.maximum(D[i, :], D[j, :])
+    instrucciones: Con el enlace completo, la distancia del grupo fusionado a otro grupo es el máximo de las distancias de los grupos i y j.
+  - codigo: |
+      enlaces = linkage(Z, method="complete")
+    instrucciones: Realizar el agrupamiento jerárquico con la función linkage de SciPy y el método de enlace completo.
+  - codigo: |
+      grupos_scipy = fcluster(enlaces, t=3, criterion="maxclust")
+    instrucciones: Cortar el dendrograma para obtener 3 grupos con la función fcluster y el criterio 'maxclust'.
+  - codigo: |
+      modelo_pca = PCA(n_components=0.9).fit(Z)
+    instrucciones: Ajustar un PCA indicando con n_components la proporción de varianza que deben explicar los componentes (90 %).
+
+04-regresion:
+  - codigo: |
+      df = df[df["Edad"] >= 18].dropna().reset_index(drop=True)
+    instrucciones: Filtrar las personas con 18 años o más, eliminar las filas con valores perdidos y renumerar las filas.
+  - codigo: |
+      df_entrenamiento = df.iloc[indices[:n_entrenamiento]]
+    instrucciones: Seleccionar con iloc las filas de los primeros n_entrenamiento índices barajados.
+  - codigo: |
+      df_test = df.iloc[indices[n_entrenamiento:]]
+    instrucciones: Seleccionar con iloc las filas del resto de índices barajados.
+  - codigo: |
+      return np.linalg.solve(X.T @ X, X.T @ y)
+    instrucciones: Resolver las ecuaciones normales (X^T X) beta = X^T y con np.linalg.solve.
+  - codigo: |
+      return matriz_diseño(X) @ beta
+    instrucciones: Multiplicar la matriz de diseño por el vector de coeficientes.
+  - codigo: |
+      gradiente = -2 / len(y) * X.T @ residuos
+    instrucciones: Calcular el gradiente del error cuadrático medio, que es -2/n X^T (y - X b).
+  - codigo: |
+      b = b - tasa * gradiente
+    instrucciones: Actualizar los coeficientes moviéndolos en la dirección opuesta al gradiente.
+  - codigo: |
+      modelo = LinearRegression().fit(df_entrenamiento[["Estatura"]], df_entrenamiento["Peso"])
+    instrucciones: Ajustar un modelo LinearRegression con la estatura (como data frame de una columna) y el peso.
+  - codigo: |
+      return np.sqrt(np.mean((np.asarray(y) - np.asarray(y_pred)) ** 2))
+    instrucciones: Raíz cuadrada de la media de los errores al cuadrado.
+  - codigo: |
+      return 1 - np.sum((y - y_pred) ** 2) / np.sum((y - y.mean()) ** 2)
+    instrucciones: Uno menos el cociente entre la suma de cuadrados de los residuos y la suma de cuadrados total.
+  - codigo: |
+      return pd.get_dummies(df[columnas], drop_first=True, dtype=float)
+    instrucciones: Codificar las variables categóricas con pd.get_dummies, eliminando la primera categoría de cada una (drop_first).
+  - codigo: |
+      beta = ajustar_mco(f_x(x[entrenamiento]), f_y(y[entrenamiento]))
+    instrucciones: Ajustar el modelo lineal sobre los datos de entrenamiento transformados con f_x y f_y.
+  - codigo: |
+      pred = f_y_inv(predecir_lineal(beta, f_x(x[test])))
+    instrucciones: Predecir el pliegue de test y deshacer la transformación de la variable objetivo con f_y_inv.
+  - codigo: |
+      sigmoidal = TransformedTargetRegressor(
+      regressor=make_pipeline(FunctionTransformer(lambda x: 1 / x), LinearRegression()),
+      func=np.log, inverse_func=np.exp)
+    hueco: |
+      sigmoidal = TransformedTargetRegressor(
+          # COMPLETAR: Transformar la variable predictiva con la función 1/x.
+          regressor=make_pipeline(FunctionTransformer(___), LinearRegression()),
+          # COMPLETAR: Transformar la variable objetivo con el logaritmo y
+          #   deshacer la transformación con la exponencial.
+          func=___, inverse_func=___)
+  - codigo: |
+      inverso = make_pipeline(FunctionTransformer(lambda x: 1 / x), LinearRegression())
+    instrucciones: Encadenar con make_pipeline la transformación 1/x de la variable predictiva y una regresión lineal.
+  - codigo: |
+      potencial = TransformedTargetRegressor(
+      regressor=make_pipeline(FunctionTransformer(np.log), LinearRegression()),
+      func=np.log, inverse_func=np.exp)
+    hueco: |
+      potencial = TransformedTargetRegressor(
+          # COMPLETAR: Transformar la variable predictiva con el logaritmo.
+          regressor=make_pipeline(FunctionTransformer(___), LinearRegression()),
+          # COMPLETAR: Transformar la variable objetivo con el logaritmo y
+          #   deshacer la transformación con la exponencial.
+          func=___, inverse_func=___)
+  - codigo: |
+      df[cualitativas + ["Infarto"]] = df[cualitativas + ["Infarto"]].astype("category")
+    instrucciones: Convertir las variables cualitativas y la variable Infarto a factores con astype('category').
+  - codigo: |
+      df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["Infarto"], random_state=123)
+    instrucciones: Dividir con train_test_split dejando el 20 % para test, estratificando por la variable Infarto y con semilla 123.
+  - codigo: |
+      altas = [c for c in superior.columns if (superior[c] > 0.9).any()]
+    instrucciones: Obtener la lista de columnas con alguna correlación mayor que 0.9 en el triángulo superior.
+  - codigo: |
+      num = (X[numericas] - medias) / desviaciones
+    instrucciones: Normalizar las variables numéricas con las medias y desviaciones típicas del conjunto de entrenamiento.
+  - codigo: |
+      preprocesador = ColumnTransformer([
+      ("num", StandardScaler(), numericas),
+      ("cat", OneHotEncoder(drop="first"), cualitativas)])
+    hueco: |
+      preprocesador = ColumnTransformer([
+          # COMPLETAR: Normalizar las variables numéricas con StandardScaler.
+          ("num", ___, numericas),
+          # COMPLETAR: Codificar las variables cualitativas con OneHotEncoder
+          #   eliminando la primera categoría.
+          ("cat", ___, cualitativas)])
+  - codigo: |
+      p = sigmoide(X @ beta)
+    instrucciones: Calcular las probabilidades aplicando la función sigmoide a la combinación lineal X beta.
+  - codigo: |
+      perdidas.append(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+    hueco: |
+      perdidas.append(___)
+    instrucciones: Calcular la entropía cruzada media -[y log(p) + (1 - y) log(1 - p)].
+  - codigo: |
+      gradiente = X.T @ (p - y) / len(y)
+    instrucciones: El gradiente de la entropía cruzada es X^T (p - y) / n.
+  - codigo: |
+      modelo_log = make_pipeline(preprocesador, LogisticRegression(C=np.inf, max_iter=1000))
+    instrucciones: Encadenar el preprocesador y un modelo LogisticRegression sin regularización (C=np.inf) y con 1000 iteraciones como máximo.
+  - codigo: |
+      pred = (proba > 0.5).astype(int)
+    instrucciones: Clasificar como 1 los casos con probabilidad mayor que 0.5 y como 0 el resto.
+  - codigo: |
+      precision = vp / (vp + fp)
+    instrucciones: Proporción de verdaderos positivos entre los casos predichos como positivos.
+  - codigo: |
+      sensibilidad = vp / (vp + fn)
+    instrucciones: Proporción de verdaderos positivos entre los casos realmente positivos.
+  - codigo: |
+      "Especificidad": vn / (vn + fp),
+    instrucciones: Proporción de verdaderos negativos entre los casos realmente negativos.
+  - codigo: |
+      tvp = np.array([np.mean(proba[y == 1] >= u) for u in umbrales])  # sensibilidad
+    instrucciones: Para cada umbral, proporción de casos positivos con probabilidad mayor o igual que el umbral (sensibilidad).
+  - codigo: |
+      tfp = np.array([np.mean(proba[y == 0] >= u) for u in umbrales])  # 1 - especificidad
+    instrucciones: Para cada umbral, proporción de casos negativos con probabilidad mayor o igual que el umbral (1 - especificidad).
+  - codigo: |
+      auc = np.trapezoid(tvp, tfp)
+    instrucciones: Calcular el área bajo la curva ROC con la regla del trapecio (np.trapezoid).
+  - codigo: |
+      return theta[0] + theta[1] * x
+    instrucciones: Devolver el valor de la recta theta_0 + theta_1 x.
+  - codigo: |
+      return np.sum((modelo_lineal(theta, x) - y) ** 2) / (2 * len(y))
+    instrucciones: Devolver la suma de los errores al cuadrado dividida entre 2n.
+  - codigo: |
+      return np.array([residuos.mean(), (residuos * x).mean()])
+    instrucciones: Devolver las derivadas parciales del coste respecto a theta_0 (media de los residuos) y a theta_1 (media de los residuos por x).
+  - codigo: |
+      return theta - eta * gradiente(theta, x, y)
+    instrucciones: Devolver los parámetros desplazados en la dirección opuesta al gradiente, multiplicado por la tasa de aprendizaje.
+  - codigo: |
+      if (costes[-2] - costes[-1]) / costes[-2] < 1e-6:
+    instrucciones: Parar cuando la reducción relativa del coste sea menor que 0.0001 % (1e-6).
+
+05-k-vecinos:
+  - codigo: |
+      df = df.drop(columns=["Isla", "Sexo", "Peso"]).dropna().reset_index(drop=True)
+    instrucciones: Eliminar las columnas Isla, Sexo y Peso con drop, las filas con valores perdidos con dropna, y renumerar las filas con reset_index(drop=True).
+  - codigo: |
+      df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["Especie"], random_state=123)
+    instrucciones: Dividir con train_test_split dejando el 20 % para test, estratificando por la especie y con semilla 123.
+  - codigo: |
+      Z_entrenamiento = (X_entrenamiento - medias) / desviaciones
+    instrucciones: Normalizar el conjunto de entrenamiento con sus medias y desviaciones típicas.
+  - codigo: |
+      Z_test = (X_test - medias) / desviaciones
+    instrucciones: Normalizar el conjunto de test con las mismas medias y desviaciones típicas.
+  - codigo: |
+      cuadrados = (A ** 2).sum(axis=1)[:, None] + (B ** 2).sum(axis=1)[None, :] - 2 * A @ B.T
+    instrucciones: Calcular las distancias al cuadrado usando que |a - b|^2 = |a|^2 + |b|^2 - 2 a·b, con broadcasting para todos los pares de filas.
+  - codigo: |
+      return valores[frecuencias.argmax()]
+    instrucciones: Devolver el valor con mayor frecuencia.
+  - codigo: |
+      vecinos = np.argsort(D, axis=1)[:, :k]
+    instrucciones: Ordenar las distancias de cada fila con np.argsort y quedarse con los índices de las k primeras.
+  - codigo: |
+      return np.array([votacion(y_ent[v]) for v in vecinos])
+    instrucciones: Para cada caso nuevo, aplicar la función votacion a las clases de sus vecinos.
+  - codigo: |
+      modelo = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=11))
+    instrucciones: Encadenar con make_pipeline la normalización (StandardScaler) y un clasificador KNeighborsClassifier con 11 vecinos.
+  - codigo: |
+      Z_ent, Z_val = (X[ent] - media) / desv, (X[val] - media) / desv
+    instrucciones: Normalizar los pliegues de entrenamiento y de validación con la media y la desviación del de entrenamiento.
+  - codigo: |
+      pred = np.array([votacion(y[ent][v]) for v in vecinos[:, :k]])
+    instrucciones: Predecir la clase de cada caso de validación por votación entre sus k vecinos más cercanos.
+  - codigo: |
+      param_grid={"kneighborsclassifier__n_neighbors": ks},
+    instrucciones: Definir la rejilla de valores del parámetro n_neighbors del paso kneighborsclassifier de la tubería.
+  - codigo: |
+      pred = y[ent][vecinos[:, :k]].mean(axis=1)
+    instrucciones: La predicción es la media de la calidad de los k vecinos más cercanos.
+  - codigo: |
+      return y_ent[vecinos].mean(axis=1)
+    instrucciones: Devolver la media de la respuesta de los vecinos de cada caso nuevo.
+
+06-arboles-decision:
+  - codigo: |
+      X = pd.get_dummies(df.drop(columns="Infarto"), columns=cualitativas, dtype=float)
+    instrucciones: Quitar la variable objetivo y codificar las variables cualitativas como variables dummy con pd.get_dummies.
+  - codigo: |
+      X_entrenamiento, X_test, y_entrenamiento, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=123)
+    instrucciones: Dividir con train_test_split dejando el 20 % para test, estratificando por la variable objetivo y con semilla 123.
+  - codigo: |
+      return 2 * p * (1 - p)  # = 1 - p^2 - (1-p)^2
+    instrucciones: Devolver el índice de Gini de un nodo binario, 1 - p^2 - (1 - p)^2 = 2p(1 - p).
+  - codigo: |
+      impureza = (n_izq * gini(pos_izq, n_izq) + (n - n_izq) * gini(pos_der, n - n_izq)) / n
+    instrucciones: Calcular la impureza de Gini de cada posible división como la media de la impureza de los dos nodos hijos ponderada por su número de casos.
+  - codigo: |
+      mejor = (j, (x_ord[i] + x_ord[i + 1]) / 2, impureza[i])
+    hueco: |
+      mejor = (j, ___, impureza[i])
+    instrucciones: Tomar como umbral el punto medio entre el valor de la posición i y el siguiente.
+  - codigo: |
+      if profundidad >= max_profundidad or n < min_casos_division or y.min() == y.max():
+    instrucciones: Parar si se ha alcanzado la profundidad máxima, si hay menos casos que el mínimo para dividir o si todos los casos son de la misma clase.
+  - codigo: |
+      izq = X[:, j] <= umbral
+    instrucciones: Casos que van al nodo izquierdo (valor de la variable j menor o igual que el umbral).
+  - codigo: |
+      izq=construir_arbol(X[izq], y[izq], **argumentos),
+    instrucciones: Construir recursivamente el subárbol izquierdo con los casos de la izquierda.
+  - codigo: |
+      der=construir_arbol(X[~izq], y[~izq], **argumentos))
+    hueco: |
+      der=___)
+    instrucciones: Construir recursivamente el subárbol derecho con el resto de casos.
+  - codigo: |
+      nodo = nodo["izq"] if x[nodo["variable"]] <= nodo["umbral"] else nodo["der"]
+    instrucciones: Bajar al hijo izquierdo si el valor de la variable del nodo es menor o igual que el umbral, o al derecho en caso contrario.
+  - codigo: |
+      modelo_arbol = DecisionTreeClassifier(max_depth=5, random_state=123).fit(X_entrenamiento, y_entrenamiento)
+    instrucciones: Ajustar un DecisionTreeClassifier con profundidad máxima 5 y semilla 123.
+  - codigo: |
+      param_grid={"max_depth": [3, 4, 5, 6],
+      "ccp_alpha": [0, 0.002, 0.005, 0.01, 0.02, 0.05],
+      "min_samples_split": [2, 10, 20, 40]},
+    hueco: |
+      param_grid=___,
+    instrucciones: Definir la rejilla con profundidades máximas 3, 4, 5 y 6, costes por complejidad 0, 0.002, 0.005, 0.01, 0.02 y 0.05, y mínimos de casos para dividir 2, 10, 20 y 40.
+  - codigo: |
+      arbol_final = busqueda_arbol.best_estimator_
+    instrucciones: Obtener el mejor árbol encontrado por la búsqueda en rejilla.
+  - codigo: |
+      importancias_sk = pd.Series(arbol_final.feature_importances_, index=X.columns).sort_values()
+    instrucciones: Crear una serie con las importancias de las variables (atributo feature_importances_) ordenadas.
+  - codigo: |
+      muestra = rng.integers(0, len(X), size=len(X))
+    instrucciones: Elegir n índices al azar con reemplazamiento (muestra bootstrap).
+  - codigo: |
+      return np.mean([[predecir_proba_arbol(arbol, x) for x in X] for arbol in bosque], axis=0)
+    instrucciones: Devolver la media de las probabilidades predichas por todos los árboles del bosque.
+  - codigo: |
+      RandomForestClassifier(n_estimators=500, random_state=123),
+    instrucciones: Bosque aleatorio de 500 árboles con semilla 123.
+  - codigo: |
+      p = frecuencias / frecuencias.sum()
+    instrucciones: Calcular la proporción de cada clase.
+  - codigo: |
+      return 1 - np.sum(p ** 2)
+    instrucciones: Devolver el índice de Gini, 1 menos la suma de los cuadrados de las proporciones.
+  - codigo: |
+      gini_dividido = sum(len(grupo) / len(df) * indice_gini(grupo[objetivo])
+      for _, grupo in df.groupby(variable))
+    hueco: |
+      gini_dividido = ___
+    instrucciones: Sumar el índice de Gini de cada grupo de la variable ponderado por la proporción de casos del grupo (usar groupby).
+  - codigo: |
+      return indice_gini(df[objetivo]) - gini_dividido
+    instrucciones: Devolver la reducción del índice de Gini.
+  - codigo: |
+      arbol_tenis_sk = DecisionTreeClassifier(random_state=123).fit(X_tenis, df["Tenis"])
+    instrucciones: Ajustar un DecisionTreeClassifier con semilla 123 a las variables meteorológicas codificadas.
+  - codigo: |
+      gini_dividido = izq.mean() * indice_gini(etiquetas[izq]) + (~izq).mean() * indice_gini(etiquetas[~izq])
+    instrucciones: Media del índice de Gini de los dos grupos ponderada por la proporción de casos de cada uno.
+  - codigo: |
+      umbrales = (valores[:-1] + valores[1:]) / 2
+    instrucciones: Tomar como umbrales los puntos medios entre cada par de valores consecutivos.
+  - codigo: |
+      optimo = umbrales[reducciones.argmax()]
+    instrucciones: Elegir el umbral con mayor reducción del índice de Gini.
+  - codigo: |
+      arbol_p = DecisionTreeClassifier(random_state=123).fit(X_ent_p, df_entrenamiento["Especie"])
+    instrucciones: Ajustar un DecisionTreeClassifier con semilla 123 para predecir la especie.
+  - codigo: |
+      df["bueno"] = (df["calidad"] > 6.5).astype(int)
+    instrucciones: Crear la variable binaria que vale 1 si la calidad es mayor que 6.5 y 0 en caso contrario.
+  - codigo: |
+      proba_cv = cross_val_predict(modelo_vino, X, y, cv=pliegues, method="predict_proba")[:, 1]
+    instrucciones: Obtener con cross_val_predict las probabilidades de la clase 1 (method='predict_proba') para cada caso cuando está en el pliegue de validación.
+  - codigo: |
+      "Valor predictivo positivo": vp / (vp + fp),
+    instrucciones: Proporción de verdaderos positivos entre los casos predichos como positivos.
+  - codigo: |
+      "Valor predictivo negativo": vn / (vn + fn),
+    instrucciones: Proporción de verdaderos negativos entre los casos predichos como negativos.
+  - codigo: |
+      busqueda_prof = GridSearchCV(DecisionTreeClassifier(random_state=123), {"max_depth": range(2, 11)},
+      cv=pliegues, scoring="accuracy")
+    hueco: |
+      busqueda_prof = ___
+    instrucciones: Búsqueda en rejilla con GridSearchCV de la profundidad máxima del árbol entre 2 y 10, con los pliegues anteriores y la exactitud como métrica.
+  - codigo: |
+      exact_ent, exact_val = validation_curve(DecisionTreeClassifier(random_state=123), X, y, param_name="max_depth",
+      param_range=profundidades, cv=pliegues, scoring="accuracy")
+    hueco: |
+      exact_ent, exact_val = ___
+    instrucciones: Calcular con validation_curve la exactitud en entrenamiento y en validación para cada profundidad máxima.
+
+07-redes-neuronales:
+  - codigo: |
+      return w * x + b   # función de activación identidad
+    instrucciones: Devolver la salida del perceptrón con la función de activación identidad.
+  - codigo: |
+      return torch.mean((y_pred - y) ** 2)
+    instrucciones: Devolver la media de los errores al cuadrado.
+  - codigo: |
+      perdida.backward()
+    instrucciones: Calcular el gradiente de la pérdida respecto a los parámetros w y b.
+  - codigo: |
+      w -= eta * w.grad
+      b -= eta * b.grad
+    hueco: |
+      # COMPLETAR: Actualizar w en la dirección opuesta a su gradiente
+      #   (atributo grad), multiplicado por la tasa de aprendizaje.
+      w -= ___
+      # COMPLETAR: Hacer lo mismo con b.
+      b -= ___
+  - codigo: |
+      parametro -= eta * parametro.grad
+    instrucciones: Actualizar el parámetro en la dirección opuesta a su gradiente.
+  - codigo: |
+      modelo_lineal = nn.Linear(1, 1)
+    instrucciones: Crear una capa lineal de PyTorch con una entrada y una salida.
+  - codigo: |
+      modelo_lineal_keras = keras.Sequential([keras.Input(shape=(1,)), keras.layers.Dense(1)])
+    instrucciones: Crear un modelo Sequential de Keras con una entrada y una capa Dense de una neurona.
+  - codigo: |
+      coste_ecm = nn.MSELoss()
+    instrucciones: Usar la función de pérdida del error cuadrático medio de PyTorch.
+  - codigo: |
+      optimizador.zero_grad()
+    instrucciones: Poner los gradientes a cero.
+  - codigo: |
+      perdida = coste_ecm(modelo(X), Y)
+    instrucciones: Calcular el error cuadrático medio de las predicciones del modelo.
+  - codigo: |
+      optimizador.step()
+    instrucciones: Actualizar los parámetros con el optimizador.
+  - codigo: |
+      if len(costes) > 1 and (costes[-2] - costes[-1]) / costes[-2] < tolerancia:
+    instrucciones: Parar cuando la reducción relativa del coste respecto a la iteración anterior sea menor que la tolerancia.
+  - codigo: |
+      modelo_multiple = nn.Linear(12, 1)
+    instrucciones: Crear una capa lineal con 12 entradas y una salida.
+  - codigo: |
+      caracteristicas[binarias] = (caracteristicas[binarias] == "si").astype(float)
+    instrucciones: Convertir las variables binarias a 1 si valen 'si' y a 0 en caso contrario.
+  - codigo: |
+      X_viv = (X_viv - X_viv.mean(dim=0)) / X_viv.std(dim=0)
+    instrucciones: Normalizar cada columna restando su media y dividiendo entre su desviación típica.
+  - codigo: |
+      y_p = df["Especie"].cat.codes.to_numpy().astype("int64")
+    instrucciones: Obtener los códigos numéricos de la especie (cat.codes) como enteros de 64 bits.
+  - codigo: |
+      red_p = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
+    instrucciones: Crear con nn.Sequential una capa lineal de 3 a 6 neuronas, la activación ReLU y una capa lineal de 6 a 3 neuronas.
+  - codigo: |
+      optimizador_p = torch.optim.Adam(red_p.parameters(), lr=0.01)
+    instrucciones: Crear un optimizador Adam para los parámetros de la red con tasa de aprendizaje 0.01.
+  - codigo: |
+      keras.layers.Dense(6, activation="relu"),
+      keras.layers.Dense(3, activation="softmax")])
+    hueco: |
+      # COMPLETAR: Capa oculta de 6 neuronas con activación ReLU.
+      ___,
+      # COMPLETAR: Capa de salida de 3 neuronas con activación softmax.
+      ___])
+  - codigo: |
+      return torch.softmax(red(torch.tensor(X)), dim=1).numpy()
+    instrucciones: Aplicar la función softmax por filas a la salida de la red y convertir el resultado a un array de NumPy.
+  - codigo: |
+      optimizador.zero_grad()                                # pone los gradientes a cero
+    instrucciones: Poner los gradientes a cero.
+  - codigo: |
+      perdida = funcion_perdida(modelo(X[lote]).squeeze(1), y[lote])
+    instrucciones: Calcular la pérdida del lote con la salida del modelo (aplicando squeeze(1)).
+  - codigo: |
+      perdida.backward()                                     # retropropagación
+    instrucciones: Retropropagar la pérdida para calcular los gradientes.
+  - codigo: |
+      optimizador.step()                                     # actualización de los pesos
+    instrucciones: Actualizar los pesos con el optimizador.
+  - codigo: |
+      Zp_ent, Zp_test = (Xp_ent - media_p) / desv_p, (Xp_test - media_p) / desv_p
+    instrucciones: Estandarizar los conjuntos de entrenamiento y de test con la media y la desviación típica del de entrenamiento.
+  - codigo: |
+      y = (df["Diagnostico"] == "M").astype(int).to_numpy()
+    instrucciones: Codificar el diagnóstico como 1 si es maligno (M) y 0 en caso contrario.
+  - codigo: |
+      Xe = torch.tensor((X_entrenamiento - medias) / desviaciones, dtype=torch.float32)
+    instrucciones: Normalizar el conjunto de entrenamiento y convertirlo en un tensor de tipo float32.
+  - codigo: |
+      W2 = (torch.randn(n_ocultas, 1) * np.sqrt(2 / n_ocultas)).requires_grad_()
+    instrucciones: Inicializar los pesos de la capa de salida igual que los de la capa oculta, con dimensiones (n_ocultas, 1).
+  - codigo: |
+      H = torch.relu(X @ W1 + b1)       # capa oculta
+    instrucciones: Calcular la salida de la capa oculta aplicando la función ReLU a X W1 + b1.
+  - codigo: |
+      return (H @ W2 + b2).squeeze(1)   # capa de salida (sin activación)
+    hueco: |
+      return (___).squeeze(1)
+    instrucciones: Calcular la salida de la capa de salida (sin función de activación).
+  - codigo: |
+      perdida = entropia_cruzada_binaria(red(X[lote], pesos), y[lote])
+    instrucciones: Calcular la entropía cruzada binaria de la salida de la red para el lote.
+  - codigo: |
+      w -= tasa * w.grad
+    instrucciones: Actualizar cada peso en la dirección opuesta a su gradiente.
+  - codigo: |
+      return nn.Sequential(nn.Linear(n_entradas, n_ocultas), nn.ReLU(), nn.Linear(n_ocultas, n_salidas))
+    instrucciones: Devolver una red nn.Sequential con una capa lineal oculta, la activación ReLU y una capa lineal de salida.
+  - codigo: |
+      keras.layers.Dense(int(n_ocultas), activation="relu"),   # capa oculta
+    instrucciones: Capa oculta de n_ocultas neuronas con activación ReLU.
+  - codigo: |
+      keras.layers.Dense(1, activation="sigmoid")         # capa de salida
+    instrucciones: Capa de salida de una neurona con activación sigmoide.
+  - codigo: |
+      historial_keras = modelo_keras.fit(Xe_np, y_entrenamiento, epochs=2, batch_size=32, verbose=0)
+    instrucciones: Entrenar el modelo de Keras durante 2 épocas con lotes de 32 casos.
+  - codigo: |
+      dW2, db2 = H.T @ dz, dz.sum(0)
+    instrucciones: Calcular los gradientes de W2 y b2 a partir de la salida de la capa oculta H y del gradiente dz.
+  - codigo: |
+      dZ1 = (dz @ W2.T) * (Z1 > 0)
+    instrucciones: Retropropagar el gradiente a la capa oculta, multiplicando por la derivada de la ReLU (1 si Z1 > 0, 0 si no).
+  - codigo: |
+      proba = torch.sigmoid(red(X, pesos)).numpy()
+    instrucciones: Calcular las probabilidades aplicando la función sigmoide a la salida de la red.
+  - codigo: |
+      df["calidad"] = pd.cut(df["calidad"], bins=[0, 2, 4, 5, 6, 8, 10], labels=categorias)
+    instrucciones: Recodificar la calidad con pd.cut usando los límites 0, 2, 4, 5, 6, 8 y 10 y las etiquetas de categorias.
+  - codigo: |
+      df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["calidad"], random_state=123)
+    instrucciones: Dividir con train_test_split dejando el 20 % para test, estratificando por la calidad y con semilla 123.
+  - codigo: |
+      y = torch.tensor(d["calidad"].cat.codes.to_numpy(), dtype=torch.long)
+    instrucciones: Convertir los códigos de la calidad (cat.codes) en un tensor de enteros (torch.long).
+  - codigo: |
+      log_p = Z[torch.arange(len(y)), y] - torch.logsumexp(Z, dim=1)
+    instrucciones: Calcular el logaritmo de la probabilidad de la clase real de cada caso, z_{i,y_i} - log(sum_k exp(z_{i,k})), usando torch.logsumexp.
+  - codigo: |
+      modelo = crear_red(X.shape[1], n_ocultas, n_salidas=len(clases))
+    instrucciones: Crear la red con la función crear_red, con tantas salidas como clases.
+  - codigo: |
+      return torch.softmax(modelo(X), dim=1).numpy()
+    instrucciones: Devolver las probabilidades de cada clase aplicando softmax por filas a la salida del modelo.
+  - codigo: |
+      for ent, val in pliegues.split(Xe, ye):
+    hueco: |
+      for ent, val in ___:
+    instrucciones: Recorrer los pliegues de la validación cruzada estratificada con el método split.
+  - codigo: |
+      keras.layers.Dense(len(clases), activation="softmax")
+    instrucciones: Capa de salida con una neurona por clase y activación softmax.
+  - codigo: |
+      modelo.fit(X, y, epochs=epocas, batch_size=64, verbose=0)
+    instrucciones: Entrenar el modelo con el número de épocas indicado y lotes de 64 casos.
+  - codigo: |
+      mejor = resultados[("Exactitud", "mean")].idxmax()
+    instrucciones: Obtener el número de neuronas con mayor exactitud media (método idxmax).
+
+08-redes-neuronales-recurrentes:
+  - codigo: |
+      a[i] = a[i - 1] + a[i - 2]
+    instrucciones: Cada término es la suma de los dos anteriores.
+  - codigo: |
+      X = np.stack([serie[i:i + tamaño] for i in range(n)])[:, :, None]  # (n, tamaño, 1)
+    instrucciones: Apilar con np.stack las subsecuencias de longitud tamaño que empiezan en cada posición y añadir un último eje para la característica (dimensiones (n, tamaño, 1)).
+  - codigo: |
+      Y = np.array([serie[i + tamaño] for i in range(n)])[:, None]        # (n, 1)
+    instrucciones: Guardar el término siguiente a cada subsecuencia, con dimensiones (n, 1).
+  - codigo: |
+      h = w_x * X[:, t, :] + w_h * h      # activación identidad
+    instrucciones: Actualizar el estado oculto combinando la entrada del paso t y el estado anterior (activación identidad).
+  - codigo: |
+      keras.layers.SimpleRNN(1, activation="linear", use_bias=False)])
+    hueco: |
+      ___])
+    instrucciones: Capa SimpleRNN con un estado oculto de tamaño 1, activación lineal y sin término independiente.
+  - codigo: |
+      return torch.mean((rnn(X) - Y) ** 2)
+    instrucciones: Devolver el error cuadrático medio entre la salida de la red y los valores reales.
+  - codigo: |
+      perdida = coste(Xt_fib, Yt_fib)
+    instrucciones: Calcular el coste en todas las secuencias.
+  - codigo: |
+      perdida.backward()
+    instrucciones: Retropropagar el coste para calcular los gradientes de w_x y w_h.
+  - codigo: |
+      optimizador.step()
+    instrucciones: Actualizar los pesos con el optimizador.
+  - codigo: |
+      historial = rnn_keras.fit(X_fib, Y_fib, epochs=200, batch_size=len(X_fib), verbose=0)
+    instrucciones: Entrenar el modelo de Keras durante 200 épocas usando todas las secuencias en cada lote.
+  - codigo: |
+      serie = ((df["precio"] - media) / desv).to_numpy(dtype=np.float32)
+    instrucciones: Normalizar los precios y convertirlos a un array de tipo float32.
+  - codigo: |
+      X_s, Y_s = crear_secuencias(serie, 50)
+    instrucciones: Crear las secuencias de 50 términos con la función crear_secuencias.
+  - codigo: |
+      X_ent, Y_ent = X_s[:200], Y_s[:200]
+    instrucciones: Tomar las 200 primeras secuencias para entrenamiento.
+  - codigo: |
+      X_test, Y_test = X_s[200:], Y_s[200:]
+    instrucciones: Tomar el resto de secuencias para test.
+  - codigo: |
+      self.rnn = nn.RNN(input_size=1, hidden_size=n_ocultas, batch_first=True)  # activación tanh
+    instrucciones: Crear una capa nn.RNN con una característica de entrada, n_ocultas neuronas en el estado oculto y batch_first=True.
+  - codigo: |
+      return self.densa(estados[:, -1, :])  # último estado oculto -> predicción
+    instrucciones: Aplicar la capa densa al estado oculto del último paso de cada secuencia.
+  - codigo: |
+      keras.layers.SimpleRNN(64),      # activación tanh; devuelve solo el último estado
+    instrucciones: Capa SimpleRNN con un estado oculto de tamaño 64.
+  - codigo: |
+      perdida = coste_ecm(red_stock(Xt_ent), Yt_ent)
+    instrucciones: Calcular el error cuadrático medio de la red en el conjunto de entrenamiento.
+  - codigo: |
+      costes_test.append(coste_ecm(red_stock(Xt_test), Yt_test).item())
+    hueco: |
+      costes_test.append(___)
+    instrucciones: Calcular el error cuadrático medio en el conjunto de test (con item() para obtener un número).
+  - codigo: |
+      pred_torch = red_stock(Xt_test).numpy().ravel() * desv + media
+    instrucciones: Predecir el conjunto de test y deshacer la normalización.
+  - codigo: |
+      ingenuo = X_test[:, -1, 0] * desv + media
+    instrucciones: El modelo ingenuo predice el último precio de cada secuencia (sin normalizar).
+  - codigo: |
+      datos["r"] = np.log(datos["spx"]).diff()
+    instrucciones: Calcular las diferencias (método diff) de los logaritmos de los precios.
+  - codigo: |
+      datos["rv21"] = np.sqrt(252 / 21 * (datos["r"] ** 2).rolling(21).sum())
+    instrucciones: Calcular la volatilidad realizada a 21 días igual que la de 5 días.
+  - codigo: |
+      "|r|": [datos["abs_r"].autocorr(k) for k in retardos]},
+    hueco: |
+      "|r|": ___},
+    instrucciones: Calcular la autocorrelación de los valores absolutos de los rendimientos para cada retardo.
+  - codigo: |
+      datos["y"] = np.log(datos["rv21"].shift(-21))
+    instrucciones: Logaritmo de la volatilidad a 21 días desplazada 21 días hacia atrás (método shift).
+  - codigo: |
+      escalador = StandardScaler().fit(entrenamiento[variables])
+    instrucciones: Ajustar un StandardScaler solo con las variables del conjunto de entrenamiento.
+  - codigo: |
+      Xs = np.stack([X[i:i + longitud] for i in range(n)])
+    instrucciones: Apilar las n ventanas de longitud consecutivas.
+  - codigo: |
+      ys = y[longitud - 1:]
+    instrucciones: El objetivo de cada ventana es el del último día de la ventana.
+  - codigo: |
+      har.fit(variables_har(entrenamiento), entrenamiento["y"])
+    instrucciones: Ajustar la regresión lineal con las variables HAR del conjunto de entrenamiento.
+  - codigo: |
+      predicciones["HAR"] = har.predict(variables_har(test_v))
+    instrucciones: Predecir con el modelo HAR los días de test con ventana.
+  - codigo: |
+      estados, _ = self.recurrente(self.dropout(X))
+    instrucciones: Aplicar el dropout a las entradas y pasarlas por la capa recurrente.
+  - codigo: |
+      perdida = coste(red(Xe[lote]), ye[lote])
+    instrucciones: Calcular el error cuadrático medio de la red en el lote.
+  - codigo: |
+      if costes_val[-1] < mejor:
+    instrucciones: Comprobar si el coste en validación de esta época mejora el mejor obtenido hasta ahora.
+  - codigo: |
+      mejores_pesos = copy.deepcopy(red.state_dict())
+    instrucciones: Guardar una copia de los pesos de la red (método state_dict y copy.deepcopy).
+  - codigo: |
+      capa(32, dropout=0.1),
+    instrucciones: Capa recurrente del tipo recibido con 32 neuronas y dropout del 10 % en las entradas.
+  - codigo: |
+      parada = keras.callbacks.EarlyStopping(
+      patience=10, restore_best_weights=True)
+    hueco: |
+      parada = ___
+    instrucciones: Crear un callback EarlyStopping con paciencia de 10 épocas que recupere los mejores pesos.
+  - codigo: |
+      cociente = np.exp(2 * y) / np.exp(2 * pred)
+    instrucciones: Cociente entre la varianza observada y la predicha.
+  - codigo: |
+      return np.mean(cociente - np.log(cociente) - 1)
+    instrucciones: Devolver la pérdida QLIKE media.

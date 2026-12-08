@@ -1,0 +1,28 @@
+% Perceptrón con una sola entrada y función de activación identidad
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\newcommand{\identityfunc}{\draw[thick, blue] (-0.3,-0.3) -- (0.3,0.3);}
+\begin{document}
+\begin{tikzpicture}[node distance=1.2cm]
+  % Entradas
+  \node[input] (x) {$x$};
+  \node[input, fill=gray!30, above=1.2cm of x] (b) {$1$};
+  % Suma ponderada
+  \node[neuron, minimum size=1.2cm, right=2.8cm of x, yshift=0.9cm] (sum) {\Large $\sum$};
+  \draw[conn] (b) -- (sum) node[weight] {$b$};
+  \draw[conn] (x) -- (sum) node[weight] {$w$};
+  % Activación
+  \node[neuron, minimum size=1.2cm, right=1.3cm of sum] (act) {};
+  \begin{scope}[shift={(act.center)}] \addaxes \identityfunc \end{scope}
+  \draw[conn] (sum) -- (act) node[weight] {$z$};
+  % Salida
+  \node[output, right=1.3cm of act] (out) {$\hat{y}$};
+  \draw[conn] (act) -- (out);
+  % Etiquetas
+  \node[left=4mm of x, rotate=90, anchor=south] {Entrada};
+  \node[above=2mm of b, font=\small] {Sesgo};
+  \node[below=3mm of out] {Salida};
+  \node[below=1.0cm of sum, xshift=-0.4cm, align=center, font=\small] {Suma ponderada\\$z = wx + b$};
+  \node[below=1.0cm of act, xshift=1.0cm, align=center, font=\small] {Función de activación\\$\hat{y}=f(z)=z$};
+\end{tikzpicture}
+\end{document}

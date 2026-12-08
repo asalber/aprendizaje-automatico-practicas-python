@@ -476,6 +476,8 @@ window.Quarto = {
 
 <p>El aprendizaje no supervisado abarca técnicas de aprendizaje automático que buscan identificar patrones en los datos sin utilizar clases o categorías predefinidas. A diferencia del aprendizaje supervisado, donde se entrena un modelo con datos etiquetados, el aprendizaje no supervisado no busca clasificar o predecir una variable respuesta, sino que se centra en descubrir estructuras ocultas en los datos. En esta práctica, exploraremos dos técnicas comunes de aprendizaje no supervisado: el análisis de componentes principales (PCA) que consiste en buscar una representación de los datos en un espacio de menor dimensión preservando la mayor cantidad de varianza posible, y el agrupamiento (clustering) que busca agrupar los datos en grupos similares basándose en sus características. Estas técnicas son útiles para la exploración de datos, la reducción de dimensionalidad y la identificación de patrones subyacentes en conjuntos de datos complejos.</p>
 <p>Para entender bien cómo funcionan estos algoritmos, primero los implementaremos desde cero con <code>numpy</code> y después compararemos los resultados con las implementaciones del paquete <a href="https://scikit-learn.org/"><code>scikit-learn</code></a>.</p>
+<p><a href="notebooks/03-aprendizaje-no-supervisado.ipynb" class="btn btn-primary" download="03-aprendizaje-no-supervisado.ipynb"><i class="bi bi-download"></i> Descargar notebook</a></p>
+<p>El notebook contiene los ejercicios con el código de las soluciones incompleto, para que completes las partes más importantes.</p>
 <section id="ejercicios-resueltos" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="ejercicios-resueltos"><span class="header-section-number">3.1</span> Ejercicios Resueltos</h2>
 <p>Para la realización de esta práctica se requieren los siguientes paquetes:</p>
@@ -514,7 +516,7 @@ window.Quarto = {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a6b26c8a" class="cell" data-execution_count="2">
+<div id="a6b26c8a" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/pingüinos.csv"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -608,7 +610,7 @@ window.Quarto = {
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>El método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html"><code>describe</code></a> calcula los estadísticos descriptivos principales de cada columna y con <code>isna().sum()</code> contamos los valores perdidos.</p>
-<div id="cfef4261" class="cell" data-execution_count="3">
+<div id="cfef4261" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
@@ -736,7 +738,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="eda65d89" class="cell" data-execution_count="4">
+<div id="eda65d89" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
 <pre><code>Especie              0
@@ -749,7 +751,7 @@ Sexo                11
 dtype: int64</code></pre>
 </div>
 </div>
-<div id="fe6f20e6" class="cell" data-execution_count="5">
+<div id="fe6f20e6" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sns.pairplot(df, hue<span class="op">=</span><span class="st">"Especie"</span>, corner<span class="op">=</span><span class="va">True</span>, plot_kws<span class="op">=</span>{<span class="st">"alpha"</span>: <span class="fl">0.6</span>})</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -776,7 +778,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="0d9b79fb" class="cell" data-execution_count="6">
+<div id="0d9b79fb" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.drop(columns<span class="op">=</span>[<span class="st">"Isla"</span>, <span class="st">"Sexo"</span>, <span class="st">"Peso"</span>]).dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>variables <span class="op">=</span> [<span class="st">"Longitud_pico"</span>, <span class="st">"Profundidad_pico"</span>, <span class="st">"Longitud_ala"</span>]</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>df.shape</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -827,7 +829,7 @@ dtype: int64</code></pre>
 <p>El coeficiente de correlación de Pearson entre dos variables <span class="math inline">\(x\)</span> e <span class="math inline">\(y\)</span> es la covarianza dividida por el producto de las desviaciones típicas <span class="math display">\[
 r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\bar x)^2}\sqrt{\sum_{i=1}^n (y_i-\bar y)^2}}.
 \]</span> Si centramos las columnas de la matriz de datos <span class="math inline">\(X\)</span> y las dividimos por su norma, la matriz de correlación es simplemente <span class="math inline">\(Z^\top Z\)</span>.</p>
-<div id="b9912ded" class="cell" data-execution_count="7">
+<div id="b9912ded" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> df[variables].to_numpy()</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>Xc <span class="op">=</span> X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> Xc <span class="op">/</span> np.linalg.norm(Xc, axis<span class="op">=</span><span class="dv">0</span>)</span>
@@ -840,7 +842,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="95a8f104" class="cell" data-execution_count="8">
+<div id="95a8f104" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>sns.heatmap(df[variables].corr(), annot<span class="op">=</span><span class="va">True</span>, cmap<span class="op">=</span><span class="st">"coolwarm"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
@@ -886,7 +888,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="5102d80c" class="cell" data-execution_count="9">
+<div id="5102d80c" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">6</span>)).add_subplot(projection<span class="op">=</span><span class="st">"3d"</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> especie, grupo <span class="kw">in</span> df.groupby(<span class="st">"Especie"</span>):</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    ax.scatter(grupo[<span class="st">"Longitud_pico"</span>], grupo[<span class="st">"Profundidad_pico"</span>], grupo[<span class="st">"Longitud_ala"</span>], label<span class="op">=</span>especie)</span>
@@ -951,7 +953,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 <li>Calcular sus autovalores <span class="math inline">\(\lambda_1\geq \cdots \geq \lambda_p\)</span> y autovectores <span class="math inline">\(v_1,\ldots,v_p\)</span>.</li>
 <li>Las coordenadas de los individuos en los componentes principales se obtienen proyectando los datos normalizados sobre los autovectores: <span class="math inline">\(C = ZV\)</span>.</li>
 </ol>
-<div id="95c3129d" class="cell" data-execution_count="10">
+<div id="95c3129d" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pca(X):</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Análisis de componentes principales de la matriz de datos X (n x p)."""</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Normalizamos las variables.</span></span>
@@ -1012,7 +1014,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div id="a7a618b0" class="cell" data-execution_count="11">
+<div id="a7a618b0" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1060,7 +1062,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <p>El primer componente explica casi el 67% de la varianza y los dos primeros más del 92%, por lo que podemos representar los datos en el plano de los dos primeros componentes sin perder mucha información.</p>
-<div id="223b2f74" class="cell" data-execution_count="12">
+<div id="223b2f74" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>plt.bar([<span class="st">"CP1"</span>, <span class="st">"CP2"</span>, <span class="st">"CP3"</span>], <span class="dv">100</span> <span class="op">*</span> varianza_explicada)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"</span><span class="sc">% d</span><span class="st">e varianza explicada"</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1092,7 +1094,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
-<div id="46af6679" class="cell" data-execution_count="13">
+<div id="46af6679" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(autovectores, index<span class="op">=</span>variables, columns<span class="op">=</span>[<span class="st">"CP1"</span>, <span class="st">"CP2"</span>, <span class="st">"CP3"</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
 <div>
@@ -1135,7 +1137,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
 <p>En <code>scikit-learn</code> los autovectores están en las filas del atributo <code>components_</code>.</p>
-<div id="89c05fd1" class="cell" data-execution_count="14">
+<div id="89c05fd1" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(modelo_pca.components_.T, index<span class="op">=</span>variables, columns<span class="op">=</span>[<span class="st">"CP1"</span>, <span class="st">"CP2"</span>, <span class="st">"CP3"</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="14">
 <div>
@@ -1195,7 +1197,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="854b260d" class="cell" data-execution_count="15">
+<div id="854b260d" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>df_cp <span class="op">=</span> pd.DataFrame(componentes[:, :<span class="dv">2</span>], columns<span class="op">=</span>[<span class="st">"CP1"</span>, <span class="st">"CP2"</span>])</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>df_cp[<span class="st">"Especie"</span>] <span class="op">=</span> df[<span class="st">"Especie"</span>]</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>df_cp, x<span class="op">=</span><span class="st">"CP1"</span>, y<span class="op">=</span><span class="st">"CP2"</span>, hue<span class="op">=</span><span class="st">"Especie"</span>)</span>
@@ -1257,7 +1259,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
-<div id="02fec1e9" class="cell" data-execution_count="16">
+<div id="02fec1e9" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> kmedias(X, k, max_iter<span class="op">=</span><span class="dv">100</span>, n_init<span class="op">=</span><span class="dv">10</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Agrupamiento de las filas de X en k grupos con el algoritmo de Lloyd."""</span></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
@@ -1296,7 +1298,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <p>El codo se produce en <span class="math inline">\(k=3\)</span>, que coincide con el número de especies.</p>
-<div id="746185cf" class="cell" data-execution_count="17">
+<div id="746185cf" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>grupos, centroides, _ <span class="op">=</span> kmedias(Z, <span class="dv">3</span>)</span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Grupo"</span>] <span class="op">=</span> grupos</span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>df_cp[<span class="st">"Grupo"</span>] <span class="op">=</span> grupos.astype(<span class="bu">str</span>)</span>
@@ -1312,7 +1314,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div id="c8aaca60" class="cell" data-execution_count="18">
+<div id="c8aaca60" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>wss <span class="op">=</span> [KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">123</span>).fit(Z).inertia_ <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)]</span>
@@ -1328,7 +1330,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 </div>
-<div id="29ab52ba" class="cell" data-execution_count="19">
+<div id="29ab52ba" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>kmeans <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">123</span>).fit(Z)</span>
 <span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>df_cp[<span class="st">"Grupo sklearn"</span>] <span class="op">=</span> kmeans.labels_.astype(<span class="bu">str</span>)</span>
 <span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>df_cp, x<span class="op">=</span><span class="st">"CP1"</span>, y<span class="op">=</span><span class="st">"CP2"</span>, hue<span class="op">=</span><span class="st">"Grupo sklearn"</span>, style<span class="op">=</span><span class="st">"Especie"</span>)</span>
@@ -1362,7 +1364,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con la función <a href="https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html"><code>crosstab</code></a> de <code>pandas</code>.</p>
-<div id="9ec15650" class="cell" data-execution_count="20">
+<div id="9ec15650" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>tabla <span class="op">=</span> pd.crosstab(df[<span class="st">"Especie"</span>], df[<span class="st">"Grupo"</span>])</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>tabla</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
@@ -1448,7 +1450,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
-<div id="3dff0d1c" class="cell" data-execution_count="21">
+<div id="3dff0d1c" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> linear_sum_assignment</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Emparejamos cada grupo con una especie maximizando las coincidencias.</span></span>
@@ -1470,7 +1472,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div id="35f5ac6d" class="cell" data-execution_count="22">
+<div id="35f5ac6d" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> cohen_kappa_score</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>cohen_kappa_score(df[<span class="st">"Especie"</span>], df[<span class="st">"Especie_grupo"</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="22">
@@ -1523,7 +1525,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 <div class="tab-content">
 <div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
 <p>Partimos de la matriz de distancias entre todos los pares de puntos. Cuando se fusionan los grupos <span class="math inline">\(i\)</span> y <span class="math inline">\(j\)</span>, la distancia del nuevo grupo a cualquier otro grupo <span class="math inline">\(l\)</span> con enlace completo es <span class="math inline">\(\max(d_{il}, d_{jl})\)</span>.</p>
-<div id="08bb4020" class="cell" data-execution_count="23">
+<div id="08bb4020" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> jerarquico_completo(X, k):</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Agrupamiento jerárquico aglomerativo con enlace completo hasta obtener k grupos."""</span></span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(X)</span>
@@ -1594,7 +1596,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div id="227d30d8" class="cell" data-execution_count="24">
+<div id="227d30d8" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> linkage, dendrogram, fcluster</span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>enlaces <span class="op">=</span> linkage(Z, method<span class="op">=</span><span class="st">"complete"</span>)</span>
@@ -1610,7 +1612,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 </div>
-<div id="7761d17b" class="cell" data-execution_count="25">
+<div id="7761d17b" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>grupos_scipy <span class="op">=</span> fcluster(enlaces, t<span class="op">=</span><span class="dv">3</span>, criterion<span class="op">=</span><span class="st">"maxclust"</span>)</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>pd.crosstab(df[<span class="st">"Especie"</span>], grupos_scipy)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="25">
@@ -1661,7 +1663,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 </div>
 <p>Para ver qué especies quedan en cada rama del dendograma, podemos colorear las etiquetas de las hojas según la especie.</p>
-<div id="e2cbe43a" class="cell" data-execution_count="26">
+<div id="e2cbe43a" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>colores <span class="op">=</span> {<span class="st">"Adelie"</span>: <span class="st">"tab:blue"</span>, <span class="st">"Chinstrap"</span>: <span class="st">"tab:orange"</span>, <span class="st">"Gentoo"</span>: <span class="st">"tab:green"</span>}</span>
 <span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">5</span>))</span>
 <span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> dendrogram(enlaces, color_threshold<span class="op">=</span>enlaces[<span class="op">-</span><span class="dv">3</span>, <span class="dv">2</span>], labels<span class="op">=</span>df[<span class="st">"Especie"</span>].to_list())</span>
@@ -1705,7 +1707,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="995f80ec" class="cell" data-execution_count="27">
+<div id="995f80ec" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/glaucoma.csv"</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="27">
@@ -1883,7 +1885,7 @@ r_{xy} = \frac{\sum_{i=1}^n (x_i-\bar x)(y_i-\bar y)}{\sqrt{\sum_{i=1}^n (x_i-\b
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="66d7a611" class="cell" data-execution_count="28">
+<div id="66d7a611" class="cell" data-execution_count="29">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>df.info()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
@@ -1926,7 +1928,7 @@ dtypes: float64(28), object(3)
 memory usage: 240.1+ KB</code></pre>
 </div>
 </div>
-<div id="9ed5b78a" class="cell" data-execution_count="29">
+<div id="9ed5b78a" class="cell" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Glaucoma"</span>].value_counts()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="29">
 <pre><code>Glaucoma
@@ -1935,7 +1937,7 @@ Sí    226
 Name: count, dtype: int64</code></pre>
 </div>
 </div>
-<div id="bfad0bab" class="cell" data-execution_count="30">
+<div id="bfad0bab" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>df.describe().T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="30">
 <div>
@@ -2286,7 +2288,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="b7d4e235" class="cell" data-execution_count="31">
+<div id="b7d4e235" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>variables <span class="op">=</span> df.select_dtypes(<span class="st">"number"</span>).columns</span>
 <span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">8</span>))</span>
 <span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>sns.heatmap(df[variables].corr(), cmap<span class="op">=</span><span class="st">"coolwarm"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>)</span>
@@ -2321,7 +2323,7 @@ Name: count, dtype: int64</code></pre>
 <div class="tab-content">
 <div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
 <p>Reutilizamos la función <code>pca</code> definida en el ejercicio anterior.</p>
-<div id="f7355155" class="cell" data-execution_count="32">
+<div id="f7355155" class="cell" data-execution_count="33">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> df[variables].to_numpy()</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>autovalores, autovectores, componentes <span class="op">=</span> pca(X)</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>varianza_explicada <span class="op">=</span> autovalores <span class="op">/</span> autovalores.<span class="bu">sum</span>()</span>
@@ -2341,7 +2343,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
 <p>Si a <code>PCA</code> le pasamos un número entre 0 y 1 en <code>n_components</code>, se queda con los componentes necesarios para explicar esa proporción de la varianza.</p>
-<div id="460f29ef" class="cell" data-execution_count="33">
+<div id="460f29ef" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> StandardScaler().fit_transform(X)</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>modelo_pca <span class="op">=</span> PCA(n_components<span class="op">=</span><span class="fl">0.9</span>).fit(Z)</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Componentes necesarios para explicar el 90</span><span class="sc">% d</span><span class="st">e la varianza:"</span>, modelo_pca.n_components_)</span>
@@ -2372,7 +2374,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="be4e9409" class="cell" data-execution_count="34">
+<div id="be4e9409" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>df_cp <span class="op">=</span> pd.DataFrame(componentes[:, :<span class="dv">2</span>], columns<span class="op">=</span>[<span class="st">"CP1"</span>, <span class="st">"CP2"</span>])</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>df_cp[<span class="st">"Glaucoma"</span>] <span class="op">=</span> df[<span class="st">"Glaucoma"</span>]</span>
 <span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>df_cp, x<span class="op">=</span><span class="st">"CP1"</span>, y<span class="op">=</span><span class="st">"CP2"</span>, hue<span class="op">=</span><span class="st">"Glaucoma"</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
@@ -2406,7 +2408,7 @@ Name: count, dtype: int64</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
-<div id="ae57c88c" class="cell" data-execution_count="35">
+<div id="ae57c88c" class="cell" data-execution_count="36">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> (X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)) <span class="op">/</span> X.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>wss <span class="op">=</span> [kmedias(Z, k)[<span class="dv">2</span>] <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>)]</span>
 <span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>plt.plot(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">11</span>), wss, marker<span class="op">=</span><span class="st">"o"</span>)</span>
@@ -2422,7 +2424,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p>No hay un codo claro, así que tomamos <span class="math inline">\(k=2\)</span> para comparar los grupos con el diagnóstico.</p>
-<div id="efaa1649" class="cell" data-execution_count="36">
+<div id="efaa1649" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>grupos, _, _ <span class="op">=</span> kmedias(Z, <span class="dv">2</span>)</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>df_cp[<span class="st">"Grupo"</span>] <span class="op">=</span> grupos.astype(<span class="bu">str</span>)</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>df_cp, x<span class="op">=</span><span class="st">"CP1"</span>, y<span class="op">=</span><span class="st">"CP2"</span>, hue<span class="op">=</span><span class="st">"Grupo"</span>, style<span class="op">=</span><span class="st">"Glaucoma"</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
@@ -2437,7 +2439,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
-<div id="f38d042c" class="cell" data-execution_count="37">
+<div id="f38d042c" class="cell" data-execution_count="38">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>kmeans <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">2</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">123</span>).fit(Z)</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>df_cp[<span class="st">"Grupo sklearn"</span>] <span class="op">=</span> kmeans.labels_.astype(<span class="bu">str</span>)</span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(data<span class="op">=</span>df_cp, x<span class="op">=</span><span class="st">"CP1"</span>, y<span class="op">=</span><span class="st">"CP2"</span>, hue<span class="op">=</span><span class="st">"Grupo sklearn"</span>, style<span class="op">=</span><span class="st">"Glaucoma"</span>, alpha<span class="op">=</span><span class="fl">0.7</span>)</span>
@@ -2453,7 +2455,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<div id="9b9e4028" class="cell" data-execution_count="38">
+<div id="9b9e4028" class="cell" data-execution_count="39">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>pd.crosstab(df[<span class="st">"Glaucoma"</span>], grupos)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="38">
 <div>

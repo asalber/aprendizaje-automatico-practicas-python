@@ -1,0 +1,32 @@
+% Neurona artificial (perceptrón) con n entradas
+\documentclass[tikz,border=6pt]{standalone}
+\input{estilo.tex}
+\begin{document}
+\begin{tikzpicture}[node distance=1.2cm]
+  % Entradas
+  \node[input] (in1) {$x_1$};
+  \node[input, below of=in1] (in2) {$x_2$};
+  \node[below of=in2] (in3) {$\vdots$};
+  \node[input, below of=in3] (in4) {$x_n$};
+  \node[input, fill=gray!30, above of=in1] (b) {$1$};
+  % Suma ponderada
+  \node[neuron, minimum size=1.2cm, right=2.8cm of in2, yshift=-0.6cm] (sum) {\Large $\sum$};
+  \draw[conn] (b) -- (sum) node[weight] {$b$};
+  \draw[conn] (in1) -- (sum) node[weight] {$w_1$};
+  \draw[conn] (in2) -- (sum) node[weight] (w2) {$w_2$};
+  \draw[conn] (in4) -- (sum) node[weight] {$w_n$};
+  % Activación
+  \node[neuron, minimum size=1.2cm, right=1.3cm of sum] (act) {};
+  \begin{scope}[shift={(act.center)}] \addaxes \sigmoidfunc \end{scope}
+  \draw[conn] (sum) -- (act) node[weight] {$z$};
+  % Salida
+  \node[output, right=1.3cm of act] (out) {$\hat{y}$};
+  \draw[conn] (act) -- (out);
+  % Etiquetas
+  \node[left=4mm of in2, yshift=-0.6cm, rotate=90, anchor=south] {Entradas};
+  \node[below=3mm of out] {Salida};
+  \node[below=1.0cm of sum, xshift=-0.4cm, align=center, font=\small] (ls) {Suma ponderada\\$z=\sum_{i=1}^n w_i x_i + b$};
+  \node[below=1.0cm of act, xshift=1.0cm, align=center, font=\small] {Función de activación\\$\hat{y}=f(z)$};
+  \node[above=2mm of b, font=\small] {Sesgo};
+\end{tikzpicture}
+\end{document}

@@ -16,6 +16,16 @@ Esta práctica contiene ejercicios que muestran como preprocesar un conjunto de 
 
 En Python, la librería de referencia para el preprocesamiento de datos tabulares es [`pandas`](https://pandas.pydata.org/), que proporciona la estructura de datos `DataFrame`, equivalente a los data frames de R. Cuando sea interesante, también mostraremos cómo hacer la misma operación directamente con [`numpy`](https://numpy.org/), para entender qué ocurre por debajo de `pandas`.
 
+::: {.content-visible when-format="html"}
+[<i class="bi bi-download"></i> Descargar notebook](notebooks/02-preprocesamiento.ipynb){.btn .btn-primary download="02-preprocesamiento.ipynb"}
+
+El notebook contiene los ejercicios con el código de las soluciones incompleto, para que completes las partes más importantes.
+:::
+
+::: {.content-hidden when-format="html"}
+Puedes descargar un notebook con los ejercicios de esta práctica y el código de las soluciones incompleto, para que completes las partes más importantes, en <https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/02-preprocesamiento.ipynb>.
+:::
+
 ## Ejercicios Resueltos
 
 Para la realización de esta práctica se requieren los siguientes paquetes.

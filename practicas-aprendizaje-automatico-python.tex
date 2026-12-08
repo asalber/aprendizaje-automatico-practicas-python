@@ -659,6 +659,11 @@ la misma operación directamente con
 \href{https://numpy.org/}{\texttt{numpy}}, para entender qué ocurre por
 debajo de \texttt{pandas}.
 
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/02-preprocesamiento.ipynb}.
+
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos}
 
 Para la realización de esta práctica se requieren los siguientes
@@ -2181,6 +2186,11 @@ implementaremos desde cero con \texttt{numpy} y después compararemos los
 resultados con las implementaciones del paquete
 \href{https://scikit-learn.org/}{\texttt{scikit-learn}}.
 
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/03-aprendizaje-no-supervisado.ipynb}.
+
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-1}
 
 Para la realización de esta práctica se requieren los siguientes
@@ -3494,6 +3504,11 @@ Python. En cada caso, primero implementaremos el algoritmo de ajuste
 desde cero con \texttt{numpy} (mínimos cuadrados, descenso del
 gradiente, validación cruzada, métricas de evaluación) y después lo
 compararemos con las clases equivalentes de \texttt{scikit-learn}.
+
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/04-regresion.ipynb}.
 
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-2}
 
@@ -5692,6 +5707,11 @@ Observa que no hay una fase de entrenamiento propiamente dicha: el
 modelo \emph{es} el propio conjunto de entrenamiento. Por eso se dice
 que KNN es un método de aprendizaje \emph{perezoso}.
 
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/05-k-vecinos.ipynb}.
+
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-3}
 
 Para la realización de esta práctica se requieren los siguientes
@@ -6783,6 +6803,11 @@ bosque aleatorio. Después compararemos los resultados con las clases
 y
 \href{https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html}{\texttt{RandomForestClassifier}}
 de \texttt{scikit-learn}.
+
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/06-arboles-decision.ipynb}.
 
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-4}
 
@@ -9031,7 +9056,7 @@ tanto, se utilizan a menudo en tareas de clasificación o regresión.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=0.6\linewidth,height=\textheight,keepaspectratio]{img/redes-neuronales/perceptron2.png}
+{\centering \includegraphics[width=0.8\linewidth,height=\textheight,keepaspectratio]{img/redes-neuronales/perceptron.pdf}
 
 }
 
@@ -9076,6 +9101,11 @@ PyTorch como motor de cálculo (\emph{backend}), de modo que por debajo
 se ejecuta exactamente el mismo tipo de operaciones con tensores que
 hemos programado a mano.
 
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/07-redes-neuronales.ipynb}.
+
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-5}
 
 Para la realización de esta práctica se requieren los siguientes
@@ -9096,6 +9126,1173 @@ paquetes:
 \ImportTok{from}\NormalTok{ sklearn }\ImportTok{import}\NormalTok{ metrics      }\CommentTok{\# para las métricas de evaluación.}
 \end{Highlighting}
 \end{Shaded}
+
+\begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-viviendas}{}\label{exr-redes-neuronales-viviendas}
+
+El conjunto de datos \href{datos/viviendas.csv}{\texttt{viviendas.csv}}
+contiene información sobre el precio de venta de viviendas en una
+ciudad.
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi}.}
+\item
+  Cargar los datos del archivo
+  \href{datos/viviendas.csv}{\texttt{viviendas.csv}} en un data frame.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"datos/viviendas.csv"}\NormalTok{)}
+\NormalTok{df.head()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+     precio  area  dormitorios  baños  habitaciones calleprincipal  \
+0  13300000  7420            4      2             3             si   
+1  12250000  8960            4      4             4             si   
+2  12250000  9960            3      2             2             si   
+3  12215000  7500            4      2             2             si   
+4  11410000  7420            4      1             2             si   
+
+  huespedes sotano calentador climatizacion  garaje centrico  \
+0        no     no         no            si       2       si   
+1        no     no         no            si       3       no   
+2        no     si         no            no       2       si   
+3        no     si         no            si       3       si   
+4        si     si         no            si       2       no   
+
+        amueblado  
+0       amueblado  
+1       amueblado  
+2  semi-amueblado  
+3       amueblado  
+4       amueblado  
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Extraer las columnas \texttt{area} y \texttt{precio} del data frame y
+  convertirlas a tensores de tipo \texttt{float32}. Pasar el precio a
+  miles de euros.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{area }\OperatorTok{=}\NormalTok{ torch.tensor(df[}\StringTok{"area"}\NormalTok{].to\_numpy(), dtype}\OperatorTok{=}\NormalTok{torch.float32)}
+\NormalTok{precio }\OperatorTok{=}\NormalTok{ torch.tensor(df[}\StringTok{"precio"}\NormalTok{].to\_numpy() }\OperatorTok{/} \DecValTok{1000}\NormalTok{, dtype}\OperatorTok{=}\NormalTok{torch.float32)}
+\NormalTok{area[:}\DecValTok{5}\NormalTok{], precio[:}\DecValTok{5}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(tensor([7420., 8960., 9960., 7500., 7420.]),
+ tensor([13300., 12250., 12250., 12215., 11410.]))
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Dibujar un diagrama de dispersión entre el precio y el area de las
+  viviendas.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.5}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-5-output-1.pdf}}
+
+  \end{tcolorbox}
+\item
+  Construir un modelo lineal simple usando un perceptrón como el de la
+  figura, tomando como función de activación la función identidad.
+
+  \begin{figure}[H]
+
+  {\centering \includegraphics[width=0.7\linewidth,height=\textheight,keepaspectratio]{img/redes-neuronales/perceptron1.pdf}
+
+  }
+
+  \caption{Perceptrón de una sola entrada.}
+
+  \end{figure}%
+
+  Inicializar los parámetros del modelo a 0 y dibujarlo en el diagrama
+  de dispersión.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Con la función identidad como activación, el perceptrón calcula
+  \(\hat y = wx + b\), es decir, es un modelo de regresión lineal.
+  Creamos los parámetros como tensores de PyTorch con el argumento
+  \texttt{requires\_grad=True}, que indica a PyTorch que debe registrar
+  las operaciones que se hagan con ellos para poder calcular después los
+  gradientes.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{w }\OperatorTok{=}\NormalTok{ torch.zeros(}\DecValTok{1}\NormalTok{, requires\_grad}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+\NormalTok{b }\OperatorTok{=}\NormalTok{ torch.zeros(}\DecValTok{1}\NormalTok{, requires\_grad}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+
+\KeywordTok{def}\NormalTok{ perceptron(x):}
+    \ControlFlowTok{return}\NormalTok{ w }\OperatorTok{*}\NormalTok{ x }\OperatorTok{+}\NormalTok{ b   }\CommentTok{\# función de activación identidad}
+
+\NormalTok{x\_recta }\OperatorTok{=}\NormalTok{ torch.linspace(area.}\BuiltInTok{min}\NormalTok{(), area.}\BuiltInTok{max}\NormalTok{(), }\DecValTok{100}\NormalTok{)}
+\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.5}\NormalTok{)}
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{    plt.plot(x\_recta, perceptron(x\_recta), color}\OperatorTok{=}\StringTok{"tab:red"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-6-output-1.pdf}}
+
+  \end{tcolorbox}
+\item
+  Aplicar el modelo a los datos y calcular el error cuadrático medio del
+  modelo.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ ecm(y\_pred, y):}
+    \ControlFlowTok{return}\NormalTok{ torch.mean((y\_pred }\OperatorTok{{-}}\NormalTok{ y) }\OperatorTok{**} \DecValTok{2}\NormalTok{)}
+
+\NormalTok{perdida }\OperatorTok{=}\NormalTok{ ecm(perceptron(area), precio)}
+\NormalTok{perdida}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+tensor(26213830., grad_fn=<MeanBackward0>)
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  ¿En qué dirección deben modificarse los parámetros del modelo para
+  reducir el error cuadrático medio? Actualizar los parámetros del
+  modelo en esa dirección utilizando una tasa de aprendizaje
+  \(\eta = 10^{-9}\). Comprobar que el error cuadrático medio ha
+  disminuido con los nuevos parámetros.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Ayuda}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Los parámetros deben modificarse en la dirección en la que más
+  rápidamente decrezca el error cuadrático medio. Esta dirección es la
+  opuesta al gradiente del error cuadrático medio respecto a los
+  parámetros \[
+  \nabla E(w, b) = \left( \frac{\partial E}{\partial w}, \frac{\partial E}{\partial b} \right). 
+  \] En PyTorch, el gradiente se calcula con el método
+  \texttt{backward()} de la pérdida.
+
+  \end{tcolorbox}
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{perdida.backward()}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Gradiente: dE/dw = }\SpecialCharTok{\{}\NormalTok{w}\SpecialCharTok{.}\NormalTok{grad}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4e\}}\SpecialStringTok{, dE/db = }\SpecialCharTok{\{}\NormalTok{b}\SpecialCharTok{.}\NormalTok{grad}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Gradiente: dE/dw = -5.3446e+07, dE/db = -9.5335e+03
+\end{verbatim}
+
+  Ambas derivadas son negativas, así que hay que aumentar los dos
+  parámetros.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{eta }\OperatorTok{=} \FloatTok{1e{-}9}
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{    w }\OperatorTok{{-}=}\NormalTok{ eta }\OperatorTok{*}\NormalTok{ w.grad}
+\NormalTok{    b }\OperatorTok{{-}=}\NormalTok{ eta }\OperatorTok{*}\NormalTok{ b.grad}
+\NormalTok{    w.grad.zero\_()}
+\NormalTok{    b.grad.zero\_()}
+    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"w = }\SpecialCharTok{\{}\NormalTok{w}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.6f\}}\SpecialStringTok{, b = }\SpecialCharTok{\{}\NormalTok{b}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.2e\}}\SpecialStringTok{"}\NormalTok{)}
+    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Nuevo error cuadrático medio: }\SpecialCharTok{\{}\NormalTok{ecm(perceptron(area), precio)}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+w = 0.053446, b = 9.53e-06
+Nuevo error cuadrático medio: 2.3447e+07
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Definir una función para entrenar el perceptrón modificando los pesos
+  en la dirección opuesta al gradiente del error cuadrático medio.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ entrenar\_perceptron(x, y, eta, iteraciones):}
+\NormalTok{    costes }\OperatorTok{=}\NormalTok{ []}
+    \ControlFlowTok{for}\NormalTok{ \_ }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(iteraciones):}
+\NormalTok{        perdida }\OperatorTok{=}\NormalTok{ ecm(perceptron(x), y)}
+\NormalTok{        perdida.backward()}
+        \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+            \ControlFlowTok{for}\NormalTok{ parametro }\KeywordTok{in}\NormalTok{ (w, b):}
+\NormalTok{                parametro }\OperatorTok{{-}=}\NormalTok{ eta }\OperatorTok{*}\NormalTok{ parametro.grad}
+\NormalTok{                parametro.grad.zero\_()}
+\NormalTok{        costes.append(ecm(perceptron(x), y).item())}
+    \ControlFlowTok{return}\NormalTok{ costes}
+\end{Highlighting}
+\end{Shaded}
+
+  \end{tcolorbox}
+\item
+  Usar la función anterior para entrenar el perceptrón y repetir el
+  proceso durante 9 iteraciones más. Dibujar los modelos actualizados en
+  el diagrama de dispersión.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.3}\NormalTok{, color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{)}
+\NormalTok{colores }\OperatorTok{=}\NormalTok{ plt.cm.viridis(np.linspace(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{9}\NormalTok{))}
+\ControlFlowTok{for}\NormalTok{ i }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{9}\NormalTok{):}
+\NormalTok{    coste }\OperatorTok{=}\NormalTok{ entrenar\_perceptron(area, precio, eta}\OperatorTok{=}\FloatTok{1e{-}9}\NormalTok{, iteraciones}\OperatorTok{=}\DecValTok{1}\NormalTok{)}
+    \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{        plt.plot(x\_recta, perceptron(x\_recta), color}\OperatorTok{=}\NormalTok{colores[i], label}\OperatorTok{=}\SpecialStringTok{f"Iteración }\SpecialCharTok{\{}\NormalTok{i }\OperatorTok{+} \DecValTok{2}\SpecialCharTok{\}}\SpecialStringTok{: ECM = }\SpecialCharTok{\{}\NormalTok{coste[}\DecValTok{0}\NormalTok{]}\SpecialCharTok{:.3e\}}\SpecialStringTok{"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
+\NormalTok{plt.legend(fontsize}\OperatorTok{=}\DecValTok{7}\NormalTok{)}
+\NormalTok{plt.show()}
+\NormalTok{w\_perceptron, b\_perceptron }\OperatorTok{=}\NormalTok{ w.item(), b.item()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-11-output-1.pdf}}
+
+  \end{tcolorbox}
+\item
+  Definir de nuevo el perceptrón como una red neuronal de una sola capa
+  con una entrada y una salida y mostrar los parámetros iniciales del
+  modelo.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  \section{PyTorch}
+
+  La capa
+  \href{https://pytorch.org/docs/stable/generated/torch.nn.Linear.html}{\texttt{nn.Linear(1,\ 1)}}
+  es un perceptrón con una entrada, una salida y activación identidad.
+  PyTorch inicializa los pesos y el sesgo aleatoriamente.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{modelo\_lineal }\OperatorTok{=}\NormalTok{ nn.Linear(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)}
+\BuiltInTok{list}\NormalTok{(modelo\_lineal.named\_parameters())}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[('weight',
+  Parameter containing:
+  tensor([[-0.4078]], requires_grad=True)),
+ ('bias',
+  Parameter containing:
+  tensor([0.0331], requires_grad=True))]
+\end{verbatim}
+
+  \section{Keras 3}
+
+  En Keras se usa una capa
+  \href{https://keras.io/api/layers/core_layers/dense/}{\texttt{Dense}}
+  con una neurona. Keras inicializa los pesos aleatoriamente y el sesgo
+  a cero.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{modelo\_lineal\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{1}\NormalTok{,)), keras.layers.Dense(}\DecValTok{1}\NormalTok{)])}
+\NormalTok{modelo\_lineal\_keras.get\_weights()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[array([[-1.5202075]], dtype=float32), array([0.], dtype=float32)]
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Calcular las predicciones de los precios de las viviendas con el
+  modelo inicial.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Las redes reciben una matriz con un caso por fila, así que hay que
+  convertir el vector de áreas en una matriz de una sola columna.
+
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{X\_area }\OperatorTok{=}\NormalTok{ area.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)}
+\NormalTok{Y\_precio }\OperatorTok{=}\NormalTok{ precio.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)}
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+    \BuiltInTok{print}\NormalTok{(modelo\_lineal(X\_area)[:}\DecValTok{5}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+tensor([[-3025.6655],
+        [-3653.6409],
+        [-4061.4170],
+        [-3058.2876],
+        [-3025.6655]])
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{X\_area\_np, Y\_precio\_np }\OperatorTok{=}\NormalTok{ X\_area.numpy(), Y\_precio.numpy()}
+\NormalTok{modelo\_lineal\_keras.predict(X\_area\_np, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)[:}\DecValTok{5}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+array([[-11279.939],
+       [-13621.06 ],
+       [-15141.267],
+       [-11401.557],
+       [-11279.939]], dtype=float32)
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Definir una función de coste que calcule el error cuadrático medio
+  entre la salida del modelo y la salida real. Calcular el coste del
+  modelo inicial.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  \section{PyTorch}
+
+  La función
+  \href{https://pytorch.org/docs/stable/generated/torch.nn.MSELoss.html}{\texttt{nn.MSELoss}}
+  calcula el error cuadrático medio.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{coste\_ecm }\OperatorTok{=}\NormalTok{ nn.MSELoss()}
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+    \BuiltInTok{print}\NormalTok{(coste\_ecm(modelo\_lineal(X\_area), Y\_precio))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+tensor(53200108.)
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{coste\_ecm\_keras }\OperatorTok{=}\NormalTok{ keras.losses.MeanSquaredError()}
+\NormalTok{coste\_ecm\_keras(Y\_precio\_np, modelo\_lineal\_keras.predict(X\_area\_np, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+tensor(1.7963e+08)
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Definir una función para entrenar el modelo y usarla para entrenar el
+  modelo hasta que la reducción en el error cuadrático medio sea menor
+  del \(0.01\)\%. ¿Cuántas iteraciones hacen falta? ¿Cuál es el coste
+  del último modelo? Dibujar el coste en cada iteración.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  \section{PyTorch}
+
+  Usamos el optimizador
+  \href{https://pytorch.org/docs/stable/generated/torch.optim.SGD.html}{\texttt{SGD}}
+  con todo el conjunto de datos en cada iteración (descenso del
+  gradiente por lotes completos).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ entrenar\_hasta\_convergencia(modelo, X, Y, optimizador, tolerancia, max\_iter}\OperatorTok{=}\DecValTok{100000}\NormalTok{):}
+\NormalTok{    costes }\OperatorTok{=}\NormalTok{ []}
+    \ControlFlowTok{for}\NormalTok{ \_ }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(max\_iter):}
+\NormalTok{        optimizador.zero\_grad()}
+\NormalTok{        perdida }\OperatorTok{=}\NormalTok{ coste\_ecm(modelo(X), Y)}
+\NormalTok{        perdida.backward()}
+\NormalTok{        optimizador.step()}
+\NormalTok{        costes.append(perdida.item())}
+        \ControlFlowTok{if} \BuiltInTok{len}\NormalTok{(costes) }\OperatorTok{\textgreater{}} \DecValTok{1} \KeywordTok{and}\NormalTok{ (costes[}\OperatorTok{{-}}\DecValTok{2}\NormalTok{] }\OperatorTok{{-}}\NormalTok{ costes[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]) }\OperatorTok{/}\NormalTok{ costes[}\OperatorTok{{-}}\DecValTok{2}\NormalTok{] }\OperatorTok{\textless{}}\NormalTok{ tolerancia:}
+            \ControlFlowTok{break}
+    \ControlFlowTok{return}\NormalTok{ costes}
+
+\NormalTok{costes }\OperatorTok{=}\NormalTok{ entrenar\_hasta\_convergencia(modelo\_lineal, X\_area, Y\_precio, }
+\NormalTok{                                     torch.optim.SGD(modelo\_lineal.parameters(), lr}\OperatorTok{=}\FloatTok{1e{-}9}\NormalTok{), tolerancia}\OperatorTok{=}\FloatTok{1e{-}4}\NormalTok{)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Iteraciones: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes)}\SpecialCharTok{\}}\SpecialStringTok{, coste final: }\SpecialCharTok{\{}\NormalTok{costes[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\NormalTok{plt.plot(costes)}
+\NormalTok{plt.xlabel(}\StringTok{"Iteración"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Iteraciones: 78, coste final: 3.3492e+06
+\end{verbatim}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-18-output-2.pdf}}
+
+  \section{Keras 3}
+
+  El método \texttt{fit} no tiene un criterio de parada por reducción
+  relativa del coste, así que entrenamos el mismo número de iteraciones
+  (épocas con un único lote que contiene todos los casos).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modelo\_lineal\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.SGD(learning\_rate}\OperatorTok{=}\FloatTok{1e{-}9}\NormalTok{), loss}\OperatorTok{=}\StringTok{"mse"}\NormalTok{)}
+\NormalTok{historial }\OperatorTok{=}\NormalTok{ modelo\_lineal\_keras.fit(X\_area\_np, Y\_precio\_np, epochs}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(costes), batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(X\_area\_np), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\NormalTok{plt.plot(historial.history[}\StringTok{"loss"}\NormalTok{])}
+\NormalTok{plt.xlabel(}\StringTok{"Época"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Coste final: 3.3553e+06
+\end{verbatim}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-19-output-2.pdf}}
+
+  \end{tcolorbox}
+\item
+  Mostrar el modelo final en el diagrama de dispersión y compararlo con
+  el último modelo obtenido con el perceptrón.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.3}\NormalTok{, color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{)}
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{    plt.plot(x\_recta, w\_perceptron }\OperatorTok{*}\NormalTok{ x\_recta }\OperatorTok{+}\NormalTok{ b\_perceptron, label}\OperatorTok{=}\StringTok{"Perceptrón (10 iteraciones)"}\NormalTok{)}
+\NormalTok{    plt.plot(x\_recta, modelo\_lineal(x\_recta.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)).squeeze(), label}\OperatorTok{=}\StringTok{"nn.Linear"}\NormalTok{)}
+\NormalTok{plt.plot(x\_recta, modelo\_lineal\_keras.predict(x\_recta.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{).numpy(), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), linestyle}\OperatorTok{=}\StringTok{"{-}{-}"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Keras"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
+\NormalTok{plt.legend()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-20-output-1.pdf}}
+
+  Los tres modelos son prácticamente iguales. Con una tasa de
+  aprendizaje tan pequeña y sin normalizar el área, solo se ajusta bien
+  la pendiente; el término independiente apenas cambia respecto a su
+  valor inicial.
+
+  \end{tcolorbox}
+\item
+  Crear una red neuronal para predecir el precio de las viviendas usando
+  todas las características de las viviendas y mostrar los pesos y el
+  término independiente del modelo.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Ahora el modelo tiene que tener tantas entradas como características
+  tenga el conjunto de datos, en este caso 12 características de entrada
+  y una salida para el precio.
+
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{modelo\_multiple }\OperatorTok{=}\NormalTok{ nn.Linear(}\DecValTok{12}\NormalTok{, }\DecValTok{1}\NormalTok{)}
+\NormalTok{modelo\_multiple.weight, modelo\_multiple.bias}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(Parameter containing:
+ tensor([[-0.1177,  0.0096, -0.1434,  0.1089, -0.2460,  0.2116, -0.2098, -0.2295,
+          -0.1824,  0.1307, -0.1067,  0.1080]], requires_grad=True),
+ Parameter containing:
+ tensor([-0.2450], requires_grad=True))
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{modelo\_multiple\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{12}\NormalTok{,)), keras.layers.Dense(}\DecValTok{1}\NormalTok{)])}
+\NormalTok{modelo\_multiple\_keras.get\_weights()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[array([[-0.59627444],
+        [-0.02331984],
+        [-0.18924874],
+        [-0.5050279 ],
+        [-0.51592064],
+        [ 0.5478287 ],
+        [-0.52946424],
+        [-0.16907728],
+        [-0.08125645],
+        [ 0.4431455 ],
+        [ 0.49291003],
+        [ 0.44840765]], dtype=float32),
+ array([0.], dtype=float32)]
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Extraer las características de entrada del conjunto de datos y
+  convertir las que sean cualitativas en cuantitativas.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Las variables binarias (\texttt{si}/\texttt{no}) se codifican como 1/0
+  y la variable \texttt{amueblado}, que es ordinal, con los valores 0, 1
+  y 2.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{caracteristicas }\OperatorTok{=}\NormalTok{ df.drop(columns}\OperatorTok{=}\StringTok{"precio"}\NormalTok{).copy()}
+\NormalTok{binarias }\OperatorTok{=}\NormalTok{ [}\StringTok{"calleprincipal"}\NormalTok{, }\StringTok{"huespedes"}\NormalTok{, }\StringTok{"sotano"}\NormalTok{, }\StringTok{"calentador"}\NormalTok{, }\StringTok{"climatizacion"}\NormalTok{, }\StringTok{"centrico"}\NormalTok{]}
+\NormalTok{caracteristicas[binarias] }\OperatorTok{=}\NormalTok{ (caracteristicas[binarias] }\OperatorTok{==} \StringTok{"si"}\NormalTok{).astype(}\BuiltInTok{float}\NormalTok{)}
+\NormalTok{caracteristicas[}\StringTok{"amueblado"}\NormalTok{] }\OperatorTok{=}\NormalTok{ caracteristicas[}\StringTok{"amueblado"}\NormalTok{].}\BuiltInTok{map}\NormalTok{(\{}\StringTok{"no amueblado"}\NormalTok{: }\DecValTok{0}\NormalTok{, }\StringTok{"semi{-}amueblado"}\NormalTok{: }\DecValTok{1}\NormalTok{, }\StringTok{"amueblado"}\NormalTok{: }\DecValTok{2}\NormalTok{\})}
+\NormalTok{caracteristicas.head()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+   area  dormitorios  baños  habitaciones  calleprincipal  huespedes  \
+0  7420            4      2             3             1.0        0.0   
+1  8960            4      4             4             1.0        0.0   
+2  9960            3      2             2             1.0        0.0   
+3  7500            4      2             2             1.0        0.0   
+4  7420            4      1             2             1.0        1.0   
+
+   sotano  calentador  climatizacion  garaje  centrico  amueblado  
+0     0.0         0.0            1.0       2       1.0          2  
+1     0.0         0.0            1.0       3       0.0          2  
+2     1.0         0.0            0.0       2       1.0          1  
+3     1.0         0.0            1.0       3       1.0          2  
+4     1.0         0.0            1.0       2       0.0          2  
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Convertir el data frame a una matriz y normalizar los datos.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Cuando se trabaja con variables de entrada de diferentes escalas, es
+  recomendable normalizarlas para que todas tengan la misma importancia
+  en el modelo y para que el descenso del gradiente converja más rápido.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{X\_viv }\OperatorTok{=}\NormalTok{ torch.tensor(caracteristicas.to\_numpy(dtype}\OperatorTok{=}\BuiltInTok{float}\NormalTok{), dtype}\OperatorTok{=}\NormalTok{torch.float32)}
+\NormalTok{X\_viv }\OperatorTok{=}\NormalTok{ (X\_viv }\OperatorTok{{-}}\NormalTok{ X\_viv.mean(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{)) }\OperatorTok{/}\NormalTok{ X\_viv.std(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{X\_viv.mean(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{), X\_viv.std(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(tensor([-1.0937e-07, -1.5924e-07, -6.2995e-08,  3.6747e-08,  6.9994e-09,
+          5.5996e-08, -5.7745e-08, -1.7499e-09, -2.4498e-08, -1.9248e-08,
+          4.1997e-08,  2.9748e-08]),
+ tensor([1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
+         1.0000, 1.0000, 1.0000]))
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Entrenar el modelo hasta que la reducción en el error cuadrático medio
+  sea menor de \(10^{-4}\). ¿Cuántas iteraciones hacen falta? ¿Cuál es
+  el coste del último modelo? Dibujar el coste en cada iteración. ¿Es
+  mejor modelo que el percetrón?
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Como ahora las variables están normalizadas, podemos usar una tasa de
+  aprendizaje mucho mayor.
+
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{costes\_multiple }\OperatorTok{=}\NormalTok{ entrenar\_hasta\_convergencia(modelo\_multiple, X\_viv, Y\_precio,}
+\NormalTok{                                              torch.optim.SGD(modelo\_multiple.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), tolerancia}\OperatorTok{=}\FloatTok{1e{-}4}\NormalTok{)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Iteraciones: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes\_multiple)}\SpecialCharTok{\}}\SpecialStringTok{, coste final: }\SpecialCharTok{\{}\NormalTok{costes\_multiple[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final del perceptrón con una entrada: }\SpecialCharTok{\{}\NormalTok{costes[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\NormalTok{plt.plot(costes\_multiple)}
+\NormalTok{plt.xlabel(}\StringTok{"Iteración"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
+\NormalTok{plt.yscale(}\StringTok{"log"}\NormalTok{)}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Iteraciones: 228, coste final: 1.1202e+06
+Coste final del perceptrón con una entrada: 3.3492e+06
+\end{verbatim}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-25-output-2.pdf}}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modelo\_multiple\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.SGD(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), loss}\OperatorTok{=}\StringTok{"mse"}\NormalTok{)}
+\NormalTok{historial }\OperatorTok{=}\NormalTok{ modelo\_multiple\_keras.fit(X\_viv.numpy(), Y\_precio\_np, epochs}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(costes\_multiple), }
+\NormalTok{                                      batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(Y\_precio\_np), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Coste final: 1.1202e+06
+\end{verbatim}
+
+  El error cuadrático medio es mucho menor que el del perceptrón con una
+  sola entrada: las demás características aportan bastante información
+  sobre el precio, y además al normalizar las variables el término
+  independiente sí ha podido ajustarse.
+
+  \end{tcolorbox}
+\end{enumerate}
+
+\end{exercise}
+
+\begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-pinguinos}{}\label{exr-redes-neuronales-pinguinos}
+
+El conjunto de datos \href{datos/pingüinos.csv}{pingüinos.csv} contiene
+un conjunto de datos sobre tres especies de pingüinos con las siguientes
+variables:
+
+\begin{itemize}
+\tightlist
+\item
+  Especie: Especie de pingüino (Adelie, Chinstrap o Gentoo).
+\item
+  Isla: Isla del archipiélago Palmer donde se realizó la observación.
+\item
+  Longitud\_pico: Longitud del pico (mm).
+\item
+  Profundidad\_pico: Profundidad del pico (mm)
+\item
+  Longitud\_ala: Longitud de la aleta en (mm).
+\item
+  Peso: Masa corporal (g).
+\item
+  Sexo: Sexo (macho, hembra)
+\end{itemize}
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi}.}
+\item
+  Cargar los datos del archivo
+  \href{datos/pingüinos.csv}{\texttt{pingüinos.csv}} en un data frame.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"datos/pingüinos.csv"}\NormalTok{)}
+\NormalTok{df.head()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+  Especie       Isla  Longitud_pico  Profundidad_pico  Longitud_ala  \
+0  Adelie  Torgersen           39.1              18.7         181.0   
+1  Adelie  Torgersen           39.5              17.4         186.0   
+2  Adelie  Torgersen           40.3              18.0         195.0   
+3  Adelie  Torgersen            NaN               NaN           NaN   
+4  Adelie  Torgersen           36.7              19.3         193.0   
+
+     Peso    Sexo  
+0  3750.0   macho  
+1  3800.0  hembra  
+2  3250.0  hembra  
+3     NaN     NaN  
+4  3450.0  hembra  
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Seleccionar las columnas \texttt{Longitud\_pico},
+  \texttt{Profundidad\_pico}, \texttt{Longitud\_ala} y \texttt{Especie}
+  del data frame.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{entradas }\OperatorTok{=}\NormalTok{ [}\StringTok{"Longitud\_pico"}\NormalTok{, }\StringTok{"Profundidad\_pico"}\NormalTok{, }\StringTok{"Longitud\_ala"}\NormalTok{]}
+\NormalTok{df }\OperatorTok{=}\NormalTok{ df[entradas }\OperatorTok{+}\NormalTok{ [}\StringTok{"Especie"}\NormalTok{]]}
+\end{Highlighting}
+\end{Shaded}
+
+  \end{tcolorbox}
+\item
+  Hacer un análisis de los datos perdidos en el data frame.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df.isna().}\BuiltInTok{sum}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Longitud_pico       2
+Profundidad_pico    2
+Longitud_ala        2
+Especie             0
+dtype: int64
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Eliminar del data frame los casos con valores perdidos.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df }\OperatorTok{=}\NormalTok{ df.dropna().reset\_index(drop}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+\NormalTok{df.shape}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(342, 4)
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Mostrar los tipos de datos de cada columna del data frame.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df.dtypes}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Longitud_pico       float64
+Profundidad_pico    float64
+Longitud_ala        float64
+Especie              object
+dtype: object
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Convertir las columnas \texttt{Longitud\_pico},
+  \texttt{Profundidad\_pico}, \texttt{Longitud\_ala} a números reales de
+  32 bits y la columna \texttt{Especie} a una variable categórica.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Las redes neuronales trabajan con números reales de 32 bits, y para la
+  variable objetivo necesitamos el índice de cada clase.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{df[entradas] }\OperatorTok{=}\NormalTok{ df[entradas].astype(}\StringTok{"float32"}\NormalTok{)}
+\NormalTok{df[}\StringTok{"Especie"}\NormalTok{] }\OperatorTok{=}\NormalTok{ df[}\StringTok{"Especie"}\NormalTok{].astype(}\StringTok{"category"}\NormalTok{)}
+\NormalTok{especies }\OperatorTok{=} \BuiltInTok{list}\NormalTok{(df[}\StringTok{"Especie"}\NormalTok{].cat.categories)}
+\NormalTok{df.dtypes}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Longitud_pico        float32
+Profundidad_pico     float32
+Longitud_ala         float32
+Especie             category
+dtype: object
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Dividir el data frame en dos partes, una con las variables de entrada
+  y otra con la variable de salida (\texttt{Especie}).
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{X\_p }\OperatorTok{=}\NormalTok{ df[entradas].to\_numpy()}
+\NormalTok{y\_p }\OperatorTok{=}\NormalTok{ df[}\StringTok{"Especie"}\NormalTok{].cat.codes.to\_numpy().astype(}\StringTok{"int64"}\NormalTok{)}
+\NormalTok{X\_p[:}\DecValTok{3}\NormalTok{], y\_p[:}\DecValTok{3}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(array([[ 39.1,  18.7, 181. ],
+        [ 39.5,  17.4, 186. ],
+        [ 40.3,  18. , 195. ]], dtype=float32),
+ array([0, 0, 0]))
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Crear un modelo de red neuronal con la siguiente estructura.
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Capa de entrada con 3 neuronas (una por cada variable de entrada).
+  \item
+    Una capa oculta con 6 neuronas y función de activación
+    \texttt{relu}.
+  \item
+    Capa de salida con 3 neuronas (una por cada especie de pingüino) y
+    función de activación \texttt{softmax}.
+  \end{itemize}
+
+  Usar el algoritmo de aprendizaje \texttt{Adam} (Adaptative Moment
+  Estimation) con una tasa de aprendizaje de \(0.01\) y lotes de 10
+  casos. No entrenar todavía el modelo (0 épocas), para trabajar con los
+  pesos aleatorios iniciales.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  \section{PyTorch}
+
+  En PyTorch la capa de salida no lleva la función softmax, porque la
+  función de pérdida \texttt{nn.CrossEntropyLoss} la aplica internamente
+  sobre los logits. Para obtener las probabilidades aplicaremos
+  \texttt{torch.softmax} al predecir.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{red\_p }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
+\NormalTok{optimizador\_p }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red\_p.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{)}
+\NormalTok{red\_p}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Sequential(
+  (0): Linear(in_features=3, out_features=6, bias=True)
+  (1): ReLU()
+  (2): Linear(in_features=6, out_features=3, bias=True)
+)
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{red\_p\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
+\NormalTok{    keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{3}\NormalTok{,)),}
+\NormalTok{    keras.layers.Dense(}\DecValTok{6}\NormalTok{, activation}\OperatorTok{=}\StringTok{"relu"}\NormalTok{),}
+\NormalTok{    keras.layers.Dense(}\DecValTok{3}\NormalTok{, activation}\OperatorTok{=}\StringTok{"softmax"}\NormalTok{)])}
+\NormalTok{red\_p\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
+\NormalTok{                    loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
+\NormalTok{red\_p\_keras.summary()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Model: "sequential_2"
+\end{verbatim}
+
+\begin{verbatim}
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ dense_2 (Dense)                 │ (None, 6)              │            24 │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_3 (Dense)                 │ (None, 3)              │            21 │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+\end{verbatim}
+
+\begin{verbatim}
+ Total params: 45 (180.00 B)
+\end{verbatim}
+
+\begin{verbatim}
+ Trainable params: 45 (180.00 B)
+\end{verbatim}
+
+\begin{verbatim}
+ Non-trainable params: 0 (0.00 B)
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Dividir el conjunto de datos en un conjunto de entrenamiento con el
+  70\% de los ejemplos y otro de prueba con el 30\% restante.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{Xp\_ent, Xp\_test, yp\_ent, yp\_test }\OperatorTok{=}\NormalTok{ train\_test\_split(X\_p, y\_p, test\_size}\OperatorTok{=}\FloatTok{0.3}\NormalTok{, stratify}\OperatorTok{=}\NormalTok{y\_p, random\_state}\OperatorTok{=}\DecValTok{123}\NormalTok{)}
+\BuiltInTok{len}\NormalTok{(Xp\_ent), }\BuiltInTok{len}\NormalTok{(Xp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(239, 103)
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Entrenar el modelo con el conjunto de ejemplos de entrenamiento y
+  predecir la especie de los pingüinos del conjunto de prueba. Calcular
+  la matriz de confusión y la precisión del modelo y la entropía
+  cruzada.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Como el modelo tiene 0 épocas de entrenamiento, las predicciones se
+  hacen con los pesos aleatorios iniciales.
+
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ evaluar\_pinguinos(proba, y):}
+\NormalTok{    pred }\OperatorTok{=}\NormalTok{ proba.argmax(axis}\OperatorTok{=}\DecValTok{1}\NormalTok{)}
+    \BuiltInTok{print}\NormalTok{(pd.crosstab(np.array(especies)[y], np.array(especies)[pred], rownames}\OperatorTok{=}\NormalTok{[}\StringTok{"Real"}\NormalTok{], colnames}\OperatorTok{=}\NormalTok{[}\StringTok{"Predicción"}\NormalTok{]))}
+    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Exactitud: }\SpecialCharTok{\{}\NormalTok{metrics}\SpecialCharTok{.}\NormalTok{accuracy\_score(y, pred)}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
+    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Entropía cruzada: }\SpecialCharTok{\{}\NormalTok{metrics}\SpecialCharTok{.}\NormalTok{log\_loss(y, proba, labels}\OperatorTok{=}\BuiltInTok{range}\NormalTok{(}\DecValTok{3}\NormalTok{))}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
+
+\KeywordTok{def}\NormalTok{ proba\_pinguinos(red, X):}
+    \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+        \ControlFlowTok{return}\NormalTok{ torch.softmax(red(torch.tensor(X)), dim}\OperatorTok{=}\DecValTok{1}\NormalTok{).numpy()}
+
+\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Xp\_test), yp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Predicción  Chinstrap
+Real                 
+Adelie             45
+Chinstrap          21
+Gentoo             37
+Exactitud: 0.2039
+Entropía cruzada: 12.6920
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Xp\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), yp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Predicción  Gentoo
+Real              
+Adelie          45
+Chinstrap       21
+Gentoo          37
+Exactitud: 0.3592
+Entropía cruzada: 10.2155
+\end{verbatim}
+
+  Con los pesos aleatorios el modelo asigna prácticamente todos los
+  pingüinos a la misma especie.
+
+  \end{tcolorbox}
+\item
+  Entrenar el modelo durante 100 épocas y evaluar de nuevo la precisión
+  del modelo y la entropía cruzada. ¿Ha mejorado el modelo?
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  \section{PyTorch}
+
+  Definimos una función que entrena una red de PyTorch durante un número
+  de épocas. En cada época se barajan los ejemplos y se recorren por
+  lotes; para cada lote se calcula la pérdida, se retropropaga el
+  gradiente y el optimizador actualiza los pesos. Al final de cada época
+  se guarda la pérdida en todo el conjunto, para poder dibujar después
+  la evolución del entrenamiento. Los métodos \texttt{train()} y
+  \texttt{eval()} ponen la red en modo entrenamiento o evaluación, lo
+  que importa en capas que se comportan distinto en cada modo, como el
+  \emph{dropout}. La función aplica \texttt{squeeze(1)} a la salida de
+  la red para que sirva también con redes de una sola neurona de salida
+  (clasificación binaria), cuya salida tiene dimensiones (ejemplos, 1);
+  con varias salidas, como aquí, no hace nada.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ entrenar\_modulo(modelo, X, y, epocas, funcion\_perdida, optimizador, tam\_lote}\OperatorTok{=}\DecValTok{32}\NormalTok{):}
+\NormalTok{    historial }\OperatorTok{=}\NormalTok{ []}
+    \ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(epocas):}
+\NormalTok{        modelo.train()}
+\NormalTok{        permutacion }\OperatorTok{=}\NormalTok{ torch.randperm(}\BuiltInTok{len}\NormalTok{(X))}
+        \ControlFlowTok{for}\NormalTok{ inicio }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{0}\NormalTok{, }\BuiltInTok{len}\NormalTok{(X), tam\_lote):}
+\NormalTok{            lote }\OperatorTok{=}\NormalTok{ permutacion[inicio:inicio }\OperatorTok{+}\NormalTok{ tam\_lote]}
+\NormalTok{            optimizador.zero\_grad()                                }\CommentTok{\# pone los gradientes a cero}
+\NormalTok{            perdida }\OperatorTok{=}\NormalTok{ funcion\_perdida(modelo(X[lote]).squeeze(}\DecValTok{1}\NormalTok{), y[lote])}
+\NormalTok{            perdida.backward()                                     }\CommentTok{\# retropropagación}
+\NormalTok{            optimizador.step()                                     }\CommentTok{\# actualización de los pesos}
+\NormalTok{        modelo.}\BuiltInTok{eval}\NormalTok{()}
+        \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{            historial.append(funcion\_perdida(modelo(X).squeeze(}\DecValTok{1}\NormalTok{), y).item())}
+    \ControlFlowTok{return}\NormalTok{ historial}
+
+\NormalTok{perdidas\_p }\OperatorTok{=}\NormalTok{ entrenar\_modulo(red\_p, torch.tensor(Xp\_ent), torch.tensor(yp\_ent), epocas}\OperatorTok{=}\DecValTok{100}\NormalTok{,}
+\NormalTok{                             funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(), optimizador}\OperatorTok{=}\NormalTok{optimizador\_p, tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Xp\_test), yp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Predicción  Adelie  Chinstrap  Gentoo
+Real                                 
+Adelie          45          0       0
+Chinstrap        0         21       0
+Gentoo           0          0      37
+Exactitud: 1.0000
+Entropía cruzada: 0.0217
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{red\_p\_keras.fit(Xp\_ent, yp\_ent, epochs}\OperatorTok{=}\DecValTok{100}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Xp\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), yp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Predicción  Gentoo
+Real              
+Adelie          45
+Chinstrap       21
+Gentoo          37
+Exactitud: 0.3592
+Entropía cruzada: 10.2155
+\end{verbatim}
+
+  El resultado depende mucho de la inicialización aleatoria de los
+  pesos. En este caso, la red de PyTorch acaba clasificando bien el
+  conjunto de test, mientras que la de Keras se queda atascada
+  prediciendo siempre la misma especie. El problema es que las variables
+  de entrada no están normalizadas y tienen valores grandes (la longitud
+  del ala ronda los 200 mm), de modo que las sumas ponderadas de la capa
+  oculta son muy grandes, el entrenamiento es inestable y algunas
+  neuronas ReLU pueden quedar ``muertas'' (siempre con salida 0 y
+  gradiente 0).
+
+  \end{tcolorbox}
+\item
+  Estandarizar las variables de entrada y volver a entrenar el modelo
+  una sola época. Evaluar la precisión del modelo y la entropía cruzada.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Estandarizamos con las medias y desviaciones típicas del conjunto de
+  entrenamiento y entrenamos una red nueva desde los pesos iniciales.
+
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{media\_p, desv\_p }\OperatorTok{=}\NormalTok{ Xp\_ent.mean(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{), Xp\_ent.std(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{Zp\_ent, Zp\_test }\OperatorTok{=}\NormalTok{ (Xp\_ent }\OperatorTok{{-}}\NormalTok{ media\_p) }\OperatorTok{/}\NormalTok{ desv\_p, (Xp\_test }\OperatorTok{{-}}\NormalTok{ media\_p) }\OperatorTok{/}\NormalTok{ desv\_p}
+\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{red\_p }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
+\NormalTok{entrenar\_modulo(red\_p, torch.tensor(Zp\_ent), torch.tensor(yp\_ent), epocas}\OperatorTok{=}\DecValTok{1}\NormalTok{, funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(),}
+\NormalTok{                optimizador}\OperatorTok{=}\NormalTok{torch.optim.Adam(red\_p.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Zp\_test), yp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Predicción  Adelie  Chinstrap  Gentoo
+Real                                 
+Adelie          45          0       0
+Chinstrap        5         11       5
+Gentoo           0          0      37
+Exactitud: 0.9029
+Entropía cruzada: 0.7357
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
+\NormalTok{red\_p\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
+\NormalTok{    keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{3}\NormalTok{,)),}
+\NormalTok{    keras.layers.Dense(}\DecValTok{6}\NormalTok{, activation}\OperatorTok{=}\StringTok{"relu"}\NormalTok{),}
+\NormalTok{    keras.layers.Dense(}\DecValTok{3}\NormalTok{, activation}\OperatorTok{=}\StringTok{"softmax"}\NormalTok{)])}
+\NormalTok{red\_p\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
+\NormalTok{                    loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
+\NormalTok{red\_p\_keras.fit(Zp\_ent, yp\_ent, epochs}\OperatorTok{=}\DecValTok{1}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Zp\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), yp\_test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Predicción  Adelie  Gentoo
+Real                      
+Adelie          45       0
+Chinstrap       11      10
+Gentoo           0      37
+Exactitud: 0.7961
+Entropía cruzada: 0.5100
+\end{verbatim}
+
+  Con las variables estandarizadas, una sola época ya basta para obtener
+  un modelo razonable con las dos librerías, y con unas pocas épocas más
+  ambos clasifican casi perfectamente. La normalización hace que el
+  entrenamiento sea mucho más rápido y mucho menos dependiente de la
+  inicialización de los pesos.
+
+  \end{tcolorbox}
+\end{enumerate}
+
+\end{exercise}
 
 \begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-cancer}{}\label{exr-redes-neuronales-cancer}
 
@@ -9236,7 +10433,7 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-6-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-46-output-1.pdf}}
 
   \end{tcolorbox}
 \item
@@ -9430,27 +10627,13 @@ Name: count, dtype: int64
   internamente la matriz de pesos y el vector de sesgos, y el
   optimizador \texttt{torch.optim.SGD} realiza la actualización
   \(w \leftarrow w - \eta\,\nabla_w L\) con el método \texttt{step()}.
+  Para entrenar la red reutilizamos la función \texttt{entrenar\_modulo}
+  del Ejercicio~\ref{exr-redes-neuronales-pinguinos}.
 
 \begin{Shaded}
 \begin{Highlighting}[]
 \KeywordTok{def}\NormalTok{ crear\_red(n\_entradas, n\_ocultas, n\_salidas}\OperatorTok{=}\DecValTok{1}\NormalTok{):}
     \ControlFlowTok{return}\NormalTok{ nn.Sequential(nn.Linear(n\_entradas, n\_ocultas), nn.ReLU(), nn.Linear(n\_ocultas, n\_salidas))}
-
-\KeywordTok{def}\NormalTok{ entrenar\_modulo(modelo, X, y, epocas, funcion\_perdida, optimizador, tam\_lote}\OperatorTok{=}\DecValTok{32}\NormalTok{):}
-\NormalTok{    historial }\OperatorTok{=}\NormalTok{ []}
-    \ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(epocas):}
-\NormalTok{        modelo.train()}
-\NormalTok{        permutacion }\OperatorTok{=}\NormalTok{ torch.randperm(}\BuiltInTok{len}\NormalTok{(X))}
-        \ControlFlowTok{for}\NormalTok{ inicio }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{0}\NormalTok{, }\BuiltInTok{len}\NormalTok{(X), tam\_lote):}
-\NormalTok{            lote }\OperatorTok{=}\NormalTok{ permutacion[inicio:inicio }\OperatorTok{+}\NormalTok{ tam\_lote]}
-\NormalTok{            optimizador.zero\_grad()                                }\CommentTok{\# pone los gradientes a cero}
-\NormalTok{            perdida }\OperatorTok{=}\NormalTok{ funcion\_perdida(modelo(X[lote]).squeeze(}\DecValTok{1}\NormalTok{), y[lote])}
-\NormalTok{            perdida.backward()                                     }\CommentTok{\# retropropagación}
-\NormalTok{            optimizador.step()                                     }\CommentTok{\# actualización de los pesos}
-\NormalTok{        modelo.}\BuiltInTok{eval}\NormalTok{()}
-        \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-\NormalTok{            historial.append(funcion\_perdida(modelo(X).squeeze(}\DecValTok{1}\NormalTok{), y).item())}
-    \ControlFlowTok{return}\NormalTok{ historial}
 
 \NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
 \NormalTok{modelo }\OperatorTok{=}\NormalTok{ crear\_red(n\_entradas, }\DecValTok{10}\NormalTok{)}
@@ -9507,16 +10690,16 @@ Sequential(
 \end{Shaded}
 
 \begin{verbatim}
-Model: "sequential"
+Model: "sequential_4"
 \end{verbatim}
 
 \begin{verbatim}
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
 ┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
 ┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ dense (Dense)                   │ (None, 10)             │           110 │
+│ dense_6 (Dense)                 │ (None, 10)             │           110 │
 ├─────────────────────────────────┼────────────────────────┼───────────────┤
-│ dense_1 (Dense)                 │ (None, 1)              │            11 │
+│ dense_7 (Dense)                 │ (None, 1)              │            11 │
 └─────────────────────────────────┴────────────────────────┴───────────────┘
 \end{verbatim}
 
@@ -9555,10 +10738,10 @@ Model: "sequential"
 \end{Shaded}
 
 \begin{verbatim}
-[('sequential/dense/kernel', (10, 10)),
- ('sequential/dense/bias', (10,)),
- ('sequential/dense_1/kernel', (10, 1)),
- ('sequential/dense_1/bias', (1,))]
+[('sequential_4/dense_6/kernel', (10, 10)),
+ ('sequential_4/dense_6/bias', (10,)),
+ ('sequential_4/dense_7/kernel', (10, 1)),
+ ('sequential_4/dense_7/bias', (1,))]
 \end{verbatim}
 
   Para comprobar que entendemos lo que hace \texttt{backward()},
@@ -9695,7 +10878,7 @@ AUC: 0.9792
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-17-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-57-output-1.pdf}}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -9731,7 +10914,7 @@ AUC: 0.9802
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-19-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-59-output-1.pdf}}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -9767,7 +10950,7 @@ AUC: 0.9825
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-21-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-61-output-1.pdf}}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -10093,7 +11276,7 @@ Name: count, dtype: int64
 \end{verbatim}
 
   Para entrenar las redes usamos la función \texttt{entrenar\_modulo}
-  del ejercicio anterior, con el optimizador
+  del Ejercicio~\ref{exr-redes-neuronales-pinguinos}, con el optimizador
   \href{https://pytorch.org/docs/stable/generated/torch.optim.Adam.html}{\texttt{Adam}},
   que adapta la tasa de aprendizaje de cada peso y suele converger más
   rápido que el descenso del gradiente simple.
@@ -10142,11 +11325,10 @@ Neuronas
 25        0.589750  0.024215  0.773586  0.016402
 \end{verbatim}
 
-  Observa que la función \texttt{entrenar\_modulo} aplicaba
-  \texttt{squeeze(1)} a la salida de la red, pensando en el caso binario
-  con una sola neurona de salida. Con \(C>1\) salidas
-  \texttt{squeeze(1)} no hace nada, así que la función sirve igualmente
-  para el caso multiclase.
+  Recuerda que la función \texttt{entrenar\_modulo} aplica
+  \texttt{squeeze(1)} a la salida de la red, que con \(C>1\) salidas no
+  hace nada, así que la función sirve igualmente para el caso
+  multiclase.
 
   \section{Keras 3}
 
@@ -10259,7 +11441,7 @@ AUC: 0.7847
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-35-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-75-output-1.pdf}}
 
   \section{Keras 3}
 
@@ -10284,1150 +11466,13 @@ AUC: 0.7939
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-37-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-77-output-1.pdf}}
 
   La red acierta alrededor del 62\% de las calidades. Casi todos los
   errores se producen entre clases contiguas (por ejemplo, Regular y
   Bueno), y las clases poco frecuentes se predicen poco o nada
   (Excelente nunca), ya que la red tiende a favorecer las clases
   mayoritarias.
-
-  \end{tcolorbox}
-\end{enumerate}
-
-\end{exercise}
-
-\begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-viviendas}{}\label{exr-redes-neuronales-viviendas}
-
-El conjunto de datos \href{datos/viviendas.csv}{\texttt{viviendas.csv}}
-contiene información sobre el precio de venta de viviendas en una
-ciudad.
-
-\begin{enumerate}
-\def\labelenumi{\alph{enumi}.}
-\item
-  Cargar los datos del archivo
-  \href{datos/viviendas.csv}{\texttt{viviendas.csv}} en un data frame.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{df }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"datos/viviendas.csv"}\NormalTok{)}
-\NormalTok{df.head()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-     precio  area  dormitorios  baños  habitaciones calleprincipal  \
-0  13300000  7420            4      2             3             si   
-1  12250000  8960            4      4             4             si   
-2  12250000  9960            3      2             2             si   
-3  12215000  7500            4      2             2             si   
-4  11410000  7420            4      1             2             si   
-
-  huespedes sotano calentador climatizacion  garaje centrico  \
-0        no     no         no            si       2       si   
-1        no     no         no            si       3       no   
-2        no     si         no            no       2       si   
-3        no     si         no            si       3       si   
-4        si     si         no            si       2       no   
-
-        amueblado  
-0       amueblado  
-1       amueblado  
-2  semi-amueblado  
-3       amueblado  
-4       amueblado  
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Extraer las columnas \texttt{area} y \texttt{precio} del data frame y
-  convertirlas a tensores de tipo \texttt{float32}. Pasar el precio a
-  miles de euros.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{area }\OperatorTok{=}\NormalTok{ torch.tensor(df[}\StringTok{"area"}\NormalTok{].to\_numpy(), dtype}\OperatorTok{=}\NormalTok{torch.float32)}
-\NormalTok{precio }\OperatorTok{=}\NormalTok{ torch.tensor(df[}\StringTok{"precio"}\NormalTok{].to\_numpy() }\OperatorTok{/} \DecValTok{1000}\NormalTok{, dtype}\OperatorTok{=}\NormalTok{torch.float32)}
-\NormalTok{area[:}\DecValTok{5}\NormalTok{], precio[:}\DecValTok{5}\NormalTok{]}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-(tensor([7420., 8960., 9960., 7500., 7420.]),
- tensor([13300., 12250., 12250., 12215., 11410.]))
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Dibujar un diagrama de dispersión entre el precio y el area de las
-  viviendas.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.5}\NormalTok{)}
-\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
-\NormalTok{plt.show()}
-\end{Highlighting}
-\end{Shaded}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-40-output-1.pdf}}
-
-  \end{tcolorbox}
-\item
-  Construir un modelo lineal simple usando un perceptrón como el de la
-  figura, tomando como función de activación la función identidad.
-
-  \begin{figure}[H]
-
-  {\centering \includegraphics[width=0.5\linewidth,height=\textheight,keepaspectratio]{img/redes-neuronales/perceptron1.png}
-
-  }
-
-  \caption{Perceptrón de una sola entrada.}
-
-  \end{figure}%
-
-  Inicializar los parámetros del modelo a 0 y dibujarlo en el diagrama
-  de dispersión.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Con la función identidad como activación, el perceptrón calcula
-  \(\hat y = wx + b\), es decir, es un modelo de regresión lineal.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{w }\OperatorTok{=}\NormalTok{ torch.zeros(}\DecValTok{1}\NormalTok{, requires\_grad}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
-\NormalTok{b }\OperatorTok{=}\NormalTok{ torch.zeros(}\DecValTok{1}\NormalTok{, requires\_grad}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
-
-\KeywordTok{def}\NormalTok{ perceptron(x):}
-    \ControlFlowTok{return}\NormalTok{ w }\OperatorTok{*}\NormalTok{ x }\OperatorTok{+}\NormalTok{ b   }\CommentTok{\# función de activación identidad}
-
-\NormalTok{x\_recta }\OperatorTok{=}\NormalTok{ torch.linspace(area.}\BuiltInTok{min}\NormalTok{(), area.}\BuiltInTok{max}\NormalTok{(), }\DecValTok{100}\NormalTok{)}
-\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.5}\NormalTok{)}
-\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-\NormalTok{    plt.plot(x\_recta, perceptron(x\_recta), color}\OperatorTok{=}\StringTok{"tab:red"}\NormalTok{)}
-\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
-\NormalTok{plt.show()}
-\end{Highlighting}
-\end{Shaded}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-41-output-1.pdf}}
-
-  \end{tcolorbox}
-\item
-  Aplicar el modelo a los datos y calcular el error cuadrático medio del
-  modelo.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\KeywordTok{def}\NormalTok{ ecm(y\_pred, y):}
-    \ControlFlowTok{return}\NormalTok{ torch.mean((y\_pred }\OperatorTok{{-}}\NormalTok{ y) }\OperatorTok{**} \DecValTok{2}\NormalTok{)}
-
-\NormalTok{perdida }\OperatorTok{=}\NormalTok{ ecm(perceptron(area), precio)}
-\NormalTok{perdida}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-tensor(26213830., grad_fn=<MeanBackward0>)
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  ¿En qué dirección deben modificarse los parámetros del modelo para
-  reducir el error cuadrático medio? Actualizar los parámetros del
-  modelo en esa dirección utilizando una tasa de aprendizaje
-  \(\eta = 10^{-9}\). Comprobar que el error cuadrático medio ha
-  disminuido con los nuevos parámetros.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-note-color!10!white, colframe=quarto-callout-note-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Ayuda}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Los parámetros deben modificarse en la dirección en la que más
-  rápidamente decrezca el error cuadrático medio. Esta dirección es la
-  opuesta al gradiente del error cuadrático medio respecto a los
-  parámetros \[
-  \nabla E(w, b) = \left( \frac{\partial E}{\partial w}, \frac{\partial E}{\partial b} \right). 
-  \] En PyTorch, el gradiente se calcula con el método
-  \texttt{backward()} de la pérdida.
-
-  \end{tcolorbox}
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{perdida.backward()}
-\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Gradiente: dE/dw = }\SpecialCharTok{\{}\NormalTok{w}\SpecialCharTok{.}\NormalTok{grad}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4e\}}\SpecialStringTok{, dE/db = }\SpecialCharTok{\{}\NormalTok{b}\SpecialCharTok{.}\NormalTok{grad}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Gradiente: dE/dw = -5.3446e+07, dE/db = -9.5335e+03
-\end{verbatim}
-
-  Ambas derivadas son negativas, así que hay que aumentar los dos
-  parámetros.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{eta }\OperatorTok{=} \FloatTok{1e{-}9}
-\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-\NormalTok{    w }\OperatorTok{{-}=}\NormalTok{ eta }\OperatorTok{*}\NormalTok{ w.grad}
-\NormalTok{    b }\OperatorTok{{-}=}\NormalTok{ eta }\OperatorTok{*}\NormalTok{ b.grad}
-\NormalTok{    w.grad.zero\_()}
-\NormalTok{    b.grad.zero\_()}
-    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"w = }\SpecialCharTok{\{}\NormalTok{w}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.6f\}}\SpecialStringTok{, b = }\SpecialCharTok{\{}\NormalTok{b}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.2e\}}\SpecialStringTok{"}\NormalTok{)}
-    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Nuevo error cuadrático medio: }\SpecialCharTok{\{}\NormalTok{ecm(perceptron(area), precio)}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-w = 0.053446, b = 9.53e-06
-Nuevo error cuadrático medio: 2.3447e+07
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Definir una función para entrenar el perceptrón modificando los pesos
-  en la dirección opuesta al gradiente del error cuadrático medio.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\KeywordTok{def}\NormalTok{ entrenar\_perceptron(x, y, eta, iteraciones):}
-\NormalTok{    costes }\OperatorTok{=}\NormalTok{ []}
-    \ControlFlowTok{for}\NormalTok{ \_ }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(iteraciones):}
-\NormalTok{        perdida }\OperatorTok{=}\NormalTok{ ecm(perceptron(x), y)}
-\NormalTok{        perdida.backward()}
-        \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-            \ControlFlowTok{for}\NormalTok{ parametro }\KeywordTok{in}\NormalTok{ (w, b):}
-\NormalTok{                parametro }\OperatorTok{{-}=}\NormalTok{ eta }\OperatorTok{*}\NormalTok{ parametro.grad}
-\NormalTok{                parametro.grad.zero\_()}
-\NormalTok{        costes.append(ecm(perceptron(x), y).item())}
-    \ControlFlowTok{return}\NormalTok{ costes}
-\end{Highlighting}
-\end{Shaded}
-
-  \end{tcolorbox}
-\item
-  Usar la función anterior para entrenar el perceptrón y repetir el
-  proceso durante 9 iteraciones más. Dibujar los modelos actualizados en
-  el diagrama de dispersión.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.3}\NormalTok{, color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{)}
-\NormalTok{colores }\OperatorTok{=}\NormalTok{ plt.cm.viridis(np.linspace(}\DecValTok{0}\NormalTok{, }\DecValTok{1}\NormalTok{, }\DecValTok{9}\NormalTok{))}
-\ControlFlowTok{for}\NormalTok{ i }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{9}\NormalTok{):}
-\NormalTok{    coste }\OperatorTok{=}\NormalTok{ entrenar\_perceptron(area, precio, eta}\OperatorTok{=}\FloatTok{1e{-}9}\NormalTok{, iteraciones}\OperatorTok{=}\DecValTok{1}\NormalTok{)}
-    \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-\NormalTok{        plt.plot(x\_recta, perceptron(x\_recta), color}\OperatorTok{=}\NormalTok{colores[i], label}\OperatorTok{=}\SpecialStringTok{f"Iteración }\SpecialCharTok{\{}\NormalTok{i }\OperatorTok{+} \DecValTok{2}\SpecialCharTok{\}}\SpecialStringTok{: ECM = }\SpecialCharTok{\{}\NormalTok{coste[}\DecValTok{0}\NormalTok{]}\SpecialCharTok{:.3e\}}\SpecialStringTok{"}\NormalTok{)}
-\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
-\NormalTok{plt.legend(fontsize}\OperatorTok{=}\DecValTok{7}\NormalTok{)}
-\NormalTok{plt.show()}
-\NormalTok{w\_perceptron, b\_perceptron }\OperatorTok{=}\NormalTok{ w.item(), b.item()}
-\end{Highlighting}
-\end{Shaded}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-46-output-1.pdf}}
-
-  \end{tcolorbox}
-\item
-  Definir de nuevo el perceptrón como una red neuronal de una sola capa
-  con una entrada y una salida y mostrar los parámetros iniciales del
-  modelo.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  \section{PyTorch}
-
-  La capa
-  \href{https://pytorch.org/docs/stable/generated/torch.nn.Linear.html}{\texttt{nn.Linear(1,\ 1)}}
-  es un perceptrón con una entrada, una salida y activación identidad.
-  PyTorch inicializa los pesos y el sesgo aleatoriamente.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{modelo\_lineal }\OperatorTok{=}\NormalTok{ nn.Linear(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)}
-\BuiltInTok{list}\NormalTok{(modelo\_lineal.named\_parameters())}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-[('weight',
-  Parameter containing:
-  tensor([[-0.4078]], requires_grad=True)),
- ('bias',
-  Parameter containing:
-  tensor([0.0331], requires_grad=True))]
-\end{verbatim}
-
-  \section{Keras 3}
-
-  En Keras se usa una capa
-  \href{https://keras.io/api/layers/core_layers/dense/}{\texttt{Dense}}
-  con una neurona. Keras inicializa los pesos aleatoriamente y el sesgo
-  a cero.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{modelo\_lineal\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{1}\NormalTok{,)), keras.layers.Dense(}\DecValTok{1}\NormalTok{)])}
-\NormalTok{modelo\_lineal\_keras.get\_weights()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-[array([[-1.5202075]], dtype=float32), array([0.], dtype=float32)]
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Calcular las predicciones de los precios de las viviendas con el
-  modelo inicial.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Las redes reciben una matriz con un caso por fila, así que hay que
-  convertir el vector de áreas en una matriz de una sola columna.
-
-  \section{PyTorch}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{X\_area }\OperatorTok{=}\NormalTok{ area.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)}
-\NormalTok{Y\_precio }\OperatorTok{=}\NormalTok{ precio.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)}
-\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-    \BuiltInTok{print}\NormalTok{(modelo\_lineal(X\_area)[:}\DecValTok{5}\NormalTok{])}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-tensor([[-3025.6655],
-        [-3653.6409],
-        [-4061.4170],
-        [-3058.2876],
-        [-3025.6655]])
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{X\_area\_np, Y\_precio\_np }\OperatorTok{=}\NormalTok{ X\_area.numpy(), Y\_precio.numpy()}
-\NormalTok{modelo\_lineal\_keras.predict(X\_area\_np, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)[:}\DecValTok{5}\NormalTok{]}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-array([[-11279.939],
-       [-13621.06 ],
-       [-15141.267],
-       [-11401.557],
-       [-11279.939]], dtype=float32)
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Definir una función de coste que calcule el error cuadrático medio
-  entre la salida del modelo y la salida real. Calcular el coste del
-  modelo inicial.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  \section{PyTorch}
-
-  La función
-  \href{https://pytorch.org/docs/stable/generated/torch.nn.MSELoss.html}{\texttt{nn.MSELoss}}
-  calcula el error cuadrático medio.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{coste\_ecm }\OperatorTok{=}\NormalTok{ nn.MSELoss()}
-\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-    \BuiltInTok{print}\NormalTok{(coste\_ecm(modelo\_lineal(X\_area), Y\_precio))}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-tensor(53200108.)
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{coste\_ecm\_keras }\OperatorTok{=}\NormalTok{ keras.losses.MeanSquaredError()}
-\NormalTok{coste\_ecm\_keras(Y\_precio\_np, modelo\_lineal\_keras.predict(X\_area\_np, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{))}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-tensor(1.7963e+08)
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Definir una función para entrenar el modelo y usarla para entrenar el
-  modelo hasta que la reducción en el error cuadrático medio sea menor
-  del \(0.01\)\%. ¿Cuántas iteraciones hacen falta? ¿Cuál es el coste
-  del último modelo? Dibujar el coste en cada iteración.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  \section{PyTorch}
-
-  Usamos el optimizador
-  \href{https://pytorch.org/docs/stable/generated/torch.optim.SGD.html}{\texttt{SGD}}
-  con todo el conjunto de datos en cada iteración (descenso del
-  gradiente por lotes completos).
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\KeywordTok{def}\NormalTok{ entrenar\_hasta\_convergencia(modelo, X, Y, optimizador, tolerancia, max\_iter}\OperatorTok{=}\DecValTok{100000}\NormalTok{):}
-\NormalTok{    costes }\OperatorTok{=}\NormalTok{ []}
-    \ControlFlowTok{for}\NormalTok{ \_ }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(max\_iter):}
-\NormalTok{        optimizador.zero\_grad()}
-\NormalTok{        perdida }\OperatorTok{=}\NormalTok{ coste\_ecm(modelo(X), Y)}
-\NormalTok{        perdida.backward()}
-\NormalTok{        optimizador.step()}
-\NormalTok{        costes.append(perdida.item())}
-        \ControlFlowTok{if} \BuiltInTok{len}\NormalTok{(costes) }\OperatorTok{\textgreater{}} \DecValTok{1} \KeywordTok{and}\NormalTok{ (costes[}\OperatorTok{{-}}\DecValTok{2}\NormalTok{] }\OperatorTok{{-}}\NormalTok{ costes[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]) }\OperatorTok{/}\NormalTok{ costes[}\OperatorTok{{-}}\DecValTok{2}\NormalTok{] }\OperatorTok{\textless{}}\NormalTok{ tolerancia:}
-            \ControlFlowTok{break}
-    \ControlFlowTok{return}\NormalTok{ costes}
-
-\NormalTok{costes }\OperatorTok{=}\NormalTok{ entrenar\_hasta\_convergencia(modelo\_lineal, X\_area, Y\_precio, }
-\NormalTok{                                     torch.optim.SGD(modelo\_lineal.parameters(), lr}\OperatorTok{=}\FloatTok{1e{-}9}\NormalTok{), tolerancia}\OperatorTok{=}\FloatTok{1e{-}4}\NormalTok{)}
-\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Iteraciones: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes)}\SpecialCharTok{\}}\SpecialStringTok{, coste final: }\SpecialCharTok{\{}\NormalTok{costes[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\NormalTok{plt.plot(costes)}
-\NormalTok{plt.xlabel(}\StringTok{"Iteración"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
-\NormalTok{plt.show()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Iteraciones: 78, coste final: 3.3492e+06
-\end{verbatim}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-53-output-2.pdf}}
-
-  \section{Keras 3}
-
-  El método \texttt{fit} no tiene un criterio de parada por reducción
-  relativa del coste, así que entrenamos el mismo número de iteraciones
-  (épocas con un único lote que contiene todos los casos).
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{modelo\_lineal\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.SGD(learning\_rate}\OperatorTok{=}\FloatTok{1e{-}9}\NormalTok{), loss}\OperatorTok{=}\StringTok{"mse"}\NormalTok{)}
-\NormalTok{historial }\OperatorTok{=}\NormalTok{ modelo\_lineal\_keras.fit(X\_area\_np, Y\_precio\_np, epochs}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(costes), batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(X\_area\_np), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\NormalTok{plt.plot(historial.history[}\StringTok{"loss"}\NormalTok{])}
-\NormalTok{plt.xlabel(}\StringTok{"Época"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
-\NormalTok{plt.show()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Coste final: 3.3553e+06
-\end{verbatim}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-54-output-2.pdf}}
-
-  \end{tcolorbox}
-\item
-  Mostrar el modelo final en el diagrama de dispersión y compararlo con
-  el último modelo obtenido con el perceptrón.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{plt.scatter(area, precio, alpha}\OperatorTok{=}\FloatTok{0.3}\NormalTok{, color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{)}
-\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-\NormalTok{    plt.plot(x\_recta, w\_perceptron }\OperatorTok{*}\NormalTok{ x\_recta }\OperatorTok{+}\NormalTok{ b\_perceptron, label}\OperatorTok{=}\StringTok{"Perceptrón (10 iteraciones)"}\NormalTok{)}
-\NormalTok{    plt.plot(x\_recta, modelo\_lineal(x\_recta.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{)).squeeze(), label}\OperatorTok{=}\StringTok{"nn.Linear"}\NormalTok{)}
-\NormalTok{plt.plot(x\_recta, modelo\_lineal\_keras.predict(x\_recta.reshape(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{).numpy(), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), linestyle}\OperatorTok{=}\StringTok{"{-}{-}"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Keras"}\NormalTok{)}
-\NormalTok{plt.xlabel(}\StringTok{"Área"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Precio (miles de €)"}\NormalTok{)}
-\NormalTok{plt.legend()}
-\NormalTok{plt.show()}
-\end{Highlighting}
-\end{Shaded}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-55-output-1.pdf}}
-
-  Los tres modelos son prácticamente iguales. Con una tasa de
-  aprendizaje tan pequeña y sin normalizar el área, solo se ajusta bien
-  la pendiente; el término independiente apenas cambia respecto a su
-  valor inicial.
-
-  \end{tcolorbox}
-\item
-  Crear una red neuronal para predecir el precio de las viviendas usando
-  todas las características de las viviendas y mostrar los pesos y el
-  término independiente del modelo.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Ahora el modelo tiene que tener tantas entradas como características
-  tenga el conjunto de datos, en este caso 12 características de entrada
-  y una salida para el precio.
-
-  \section{PyTorch}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{modelo\_multiple }\OperatorTok{=}\NormalTok{ nn.Linear(}\DecValTok{12}\NormalTok{, }\DecValTok{1}\NormalTok{)}
-\NormalTok{modelo\_multiple.weight, modelo\_multiple.bias}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-(Parameter containing:
- tensor([[-0.1177,  0.0096, -0.1434,  0.1089, -0.2460,  0.2116, -0.2098, -0.2295,
-          -0.1824,  0.1307, -0.1067,  0.1080]], requires_grad=True),
- Parameter containing:
- tensor([-0.2450], requires_grad=True))
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{modelo\_multiple\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{12}\NormalTok{,)), keras.layers.Dense(}\DecValTok{1}\NormalTok{)])}
-\NormalTok{modelo\_multiple\_keras.get\_weights()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-[array([[-0.59627444],
-        [-0.02331984],
-        [-0.18924874],
-        [-0.5050279 ],
-        [-0.51592064],
-        [ 0.5478287 ],
-        [-0.52946424],
-        [-0.16907728],
-        [-0.08125645],
-        [ 0.4431455 ],
-        [ 0.49291003],
-        [ 0.44840765]], dtype=float32),
- array([0.], dtype=float32)]
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Extraer las características de entrada del conjunto de datos y
-  convertir las que sean cualitativas en cuantitativas.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Las variables binarias (\texttt{si}/\texttt{no}) se codifican como 1/0
-  y la variable \texttt{amueblado}, que es ordinal, con los valores 0, 1
-  y 2.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{caracteristicas }\OperatorTok{=}\NormalTok{ df.drop(columns}\OperatorTok{=}\StringTok{"precio"}\NormalTok{).copy()}
-\NormalTok{binarias }\OperatorTok{=}\NormalTok{ [}\StringTok{"calleprincipal"}\NormalTok{, }\StringTok{"huespedes"}\NormalTok{, }\StringTok{"sotano"}\NormalTok{, }\StringTok{"calentador"}\NormalTok{, }\StringTok{"climatizacion"}\NormalTok{, }\StringTok{"centrico"}\NormalTok{]}
-\NormalTok{caracteristicas[binarias] }\OperatorTok{=}\NormalTok{ (caracteristicas[binarias] }\OperatorTok{==} \StringTok{"si"}\NormalTok{).astype(}\BuiltInTok{float}\NormalTok{)}
-\NormalTok{caracteristicas[}\StringTok{"amueblado"}\NormalTok{] }\OperatorTok{=}\NormalTok{ caracteristicas[}\StringTok{"amueblado"}\NormalTok{].}\BuiltInTok{map}\NormalTok{(\{}\StringTok{"no amueblado"}\NormalTok{: }\DecValTok{0}\NormalTok{, }\StringTok{"semi{-}amueblado"}\NormalTok{: }\DecValTok{1}\NormalTok{, }\StringTok{"amueblado"}\NormalTok{: }\DecValTok{2}\NormalTok{\})}
-\NormalTok{caracteristicas.head()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-   area  dormitorios  baños  habitaciones  calleprincipal  huespedes  \
-0  7420            4      2             3             1.0        0.0   
-1  8960            4      4             4             1.0        0.0   
-2  9960            3      2             2             1.0        0.0   
-3  7500            4      2             2             1.0        0.0   
-4  7420            4      1             2             1.0        1.0   
-
-   sotano  calentador  climatizacion  garaje  centrico  amueblado  
-0     0.0         0.0            1.0       2       1.0          2  
-1     0.0         0.0            1.0       3       0.0          2  
-2     1.0         0.0            0.0       2       1.0          1  
-3     1.0         0.0            1.0       3       1.0          2  
-4     1.0         0.0            1.0       2       0.0          2  
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Convertir el data frame a una matriz y normalizar los datos.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Cuando se trabaja con variables de entrada de diferentes escalas, es
-  recomendable normalizarlas para que todas tengan la misma importancia
-  en el modelo y para que el descenso del gradiente converja más rápido.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{X\_viv }\OperatorTok{=}\NormalTok{ torch.tensor(caracteristicas.to\_numpy(dtype}\OperatorTok{=}\BuiltInTok{float}\NormalTok{), dtype}\OperatorTok{=}\NormalTok{torch.float32)}
-\NormalTok{X\_viv }\OperatorTok{=}\NormalTok{ (X\_viv }\OperatorTok{{-}}\NormalTok{ X\_viv.mean(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{)) }\OperatorTok{/}\NormalTok{ X\_viv.std(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{X\_viv.mean(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{), X\_viv.std(dim}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-(tensor([-1.0937e-07, -1.5924e-07, -6.2995e-08,  3.6747e-08,  6.9994e-09,
-          5.5996e-08, -5.7745e-08, -1.7499e-09, -2.4498e-08, -1.9248e-08,
-          4.1997e-08,  2.9748e-08]),
- tensor([1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000, 1.0000,
-         1.0000, 1.0000, 1.0000]))
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Entrenar el modelo hasta que la reducción en el error cuadrático medio
-  sea menor de \(10^{-4}\). ¿Cuántas iteraciones hacen falta? ¿Cuál es
-  el coste del último modelo? Dibujar el coste en cada iteración. ¿Es
-  mejor modelo que el percetrón?
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Como ahora las variables están normalizadas, podemos usar una tasa de
-  aprendizaje mucho mayor.
-
-  \section{PyTorch}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{costes\_multiple }\OperatorTok{=}\NormalTok{ entrenar\_hasta\_convergencia(modelo\_multiple, X\_viv, Y\_precio,}
-\NormalTok{                                              torch.optim.SGD(modelo\_multiple.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), tolerancia}\OperatorTok{=}\FloatTok{1e{-}4}\NormalTok{)}
-\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Iteraciones: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes\_multiple)}\SpecialCharTok{\}}\SpecialStringTok{, coste final: }\SpecialCharTok{\{}\NormalTok{costes\_multiple[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final del perceptrón con una entrada: }\SpecialCharTok{\{}\NormalTok{costes[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\NormalTok{plt.plot(costes\_multiple)}
-\NormalTok{plt.xlabel(}\StringTok{"Iteración"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
-\NormalTok{plt.yscale(}\StringTok{"log"}\NormalTok{)}
-\NormalTok{plt.show()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Iteraciones: 228, coste final: 1.1202e+06
-Coste final del perceptrón con una entrada: 3.3492e+06
-\end{verbatim}
-
-  \pandocbounded{\includegraphics[keepaspectratio]{07-redes-neuronales_files/figure-pdf/cell-60-output-2.pdf}}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{modelo\_multiple\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.SGD(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), loss}\OperatorTok{=}\StringTok{"mse"}\NormalTok{)}
-\NormalTok{historial }\OperatorTok{=}\NormalTok{ modelo\_multiple\_keras.fit(X\_viv.numpy(), Y\_precio\_np, epochs}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(costes\_multiple), }
-\NormalTok{                                      batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(Y\_precio\_np), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4e\}}\SpecialStringTok{"}\NormalTok{)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Coste final: 1.1202e+06
-\end{verbatim}
-
-  El error cuadrático medio es mucho menor que el del perceptrón con una
-  sola entrada: las demás características aportan bastante información
-  sobre el precio, y además al normalizar las variables el término
-  independiente sí ha podido ajustarse.
-
-  \end{tcolorbox}
-\end{enumerate}
-
-\end{exercise}
-
-\begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-pinguinos}{}\label{exr-redes-neuronales-pinguinos}
-
-El conjunto de datos \href{datos/pingüinos.csv}{pingüinos.csv} contiene
-un conjunto de datos sobre tres especies de pingüinos con las siguientes
-variables:
-
-\begin{itemize}
-\tightlist
-\item
-  Especie: Especie de pingüino (Adelie, Chinstrap o Gentoo).
-\item
-  Isla: Isla del archipiélago Palmer donde se realizó la observación.
-\item
-  Longitud\_pico: Longitud del pico (mm).
-\item
-  Profundidad\_pico: Profundidad del pico (mm)
-\item
-  Longitud\_ala: Longitud de la aleta en (mm).
-\item
-  Peso: Masa corporal (g).
-\item
-  Sexo: Sexo (macho, hembra)
-\end{itemize}
-
-\begin{enumerate}
-\def\labelenumi{\alph{enumi}.}
-\item
-  Cargar los datos del archivo
-  \href{datos/pingüinos.csv}{\texttt{pingüinos.csv}} en un data frame.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{df }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"datos/pingüinos.csv"}\NormalTok{)}
-\NormalTok{df.head()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-  Especie       Isla  Longitud_pico  Profundidad_pico  Longitud_ala  \
-0  Adelie  Torgersen           39.1              18.7         181.0   
-1  Adelie  Torgersen           39.5              17.4         186.0   
-2  Adelie  Torgersen           40.3              18.0         195.0   
-3  Adelie  Torgersen            NaN               NaN           NaN   
-4  Adelie  Torgersen           36.7              19.3         193.0   
-
-     Peso    Sexo  
-0  3750.0   macho  
-1  3800.0  hembra  
-2  3250.0  hembra  
-3     NaN     NaN  
-4  3450.0  hembra  
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Seleccionar las columnas \texttt{Longitud\_pico},
-  \texttt{Profundidad\_pico}, \texttt{Longitud\_ala} y \texttt{Especie}
-  del data frame.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{entradas }\OperatorTok{=}\NormalTok{ [}\StringTok{"Longitud\_pico"}\NormalTok{, }\StringTok{"Profundidad\_pico"}\NormalTok{, }\StringTok{"Longitud\_ala"}\NormalTok{]}
-\NormalTok{df }\OperatorTok{=}\NormalTok{ df[entradas }\OperatorTok{+}\NormalTok{ [}\StringTok{"Especie"}\NormalTok{]]}
-\end{Highlighting}
-\end{Shaded}
-
-  \end{tcolorbox}
-\item
-  Hacer un análisis de los datos perdidos en el data frame.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{df.isna().}\BuiltInTok{sum}\NormalTok{()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Longitud_pico       2
-Profundidad_pico    2
-Longitud_ala        2
-Especie             0
-dtype: int64
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Eliminar del data frame los casos con valores perdidos.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{df }\OperatorTok{=}\NormalTok{ df.dropna().reset\_index(drop}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
-\NormalTok{df.shape}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-(342, 4)
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Mostrar los tipos de datos de cada columna del data frame.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{df.dtypes}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Longitud_pico       float64
-Profundidad_pico    float64
-Longitud_ala        float64
-Especie              object
-dtype: object
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Convertir las columnas \texttt{Longitud\_pico},
-  \texttt{Profundidad\_pico}, \texttt{Longitud\_ala} a números reales de
-  32 bits y la columna \texttt{Especie} a una variable categórica.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Las redes neuronales trabajan con números reales de 32 bits, y para la
-  variable objetivo necesitamos el índice de cada clase.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{df[entradas] }\OperatorTok{=}\NormalTok{ df[entradas].astype(}\StringTok{"float32"}\NormalTok{)}
-\NormalTok{df[}\StringTok{"Especie"}\NormalTok{] }\OperatorTok{=}\NormalTok{ df[}\StringTok{"Especie"}\NormalTok{].astype(}\StringTok{"category"}\NormalTok{)}
-\NormalTok{especies }\OperatorTok{=} \BuiltInTok{list}\NormalTok{(df[}\StringTok{"Especie"}\NormalTok{].cat.categories)}
-\NormalTok{df.dtypes}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Longitud_pico        float32
-Profundidad_pico     float32
-Longitud_ala         float32
-Especie             category
-dtype: object
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Dividir el data frame en dos partes, una con las variables de entrada
-  y otra con la variable de salida (\texttt{Especie}).
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{X\_p }\OperatorTok{=}\NormalTok{ df[entradas].to\_numpy()}
-\NormalTok{y\_p }\OperatorTok{=}\NormalTok{ df[}\StringTok{"Especie"}\NormalTok{].cat.codes.to\_numpy().astype(}\StringTok{"int64"}\NormalTok{)}
-\NormalTok{X\_p[:}\DecValTok{3}\NormalTok{], y\_p[:}\DecValTok{3}\NormalTok{]}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-(array([[ 39.1,  18.7, 181. ],
-        [ 39.5,  17.4, 186. ],
-        [ 40.3,  18. , 195. ]], dtype=float32),
- array([0, 0, 0]))
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Crear un modelo de red neuronal con la siguiente estructura.
-
-  \begin{itemize}
-  \tightlist
-  \item
-    Capa de entrada con 3 neuronas (una por cada variable de entrada).
-  \item
-    Una capa oculta con 6 neuronas y función de activación
-    \texttt{relu}.
-  \item
-    Capa de salida con 3 neuronas (una por cada especie de pingüino) y
-    función de activación \texttt{softmax}.
-  \end{itemize}
-
-  Usar el algoritmo de aprendizaje \texttt{Adam} (Adaptative Moment
-  Estimation) con una tasa de aprendizaje de \(0.01\) y lotes de 10
-  casos. No entrenar todavía el modelo (0 épocas), para trabajar con los
-  pesos aleatorios iniciales.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  \section{PyTorch}
-
-  En PyTorch la capa de salida no lleva la función softmax, porque la
-  función de pérdida \texttt{nn.CrossEntropyLoss} la aplica internamente
-  sobre los logits. Para obtener las probabilidades aplicaremos
-  \texttt{torch.softmax} al predecir.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{red\_p }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
-\NormalTok{optimizador\_p }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red\_p.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{)}
-\NormalTok{red\_p}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Sequential(
-  (0): Linear(in_features=3, out_features=6, bias=True)
-  (1): ReLU()
-  (2): Linear(in_features=6, out_features=3, bias=True)
-)
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{red\_p\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
-\NormalTok{    keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{3}\NormalTok{,)),}
-\NormalTok{    keras.layers.Dense(}\DecValTok{6}\NormalTok{, activation}\OperatorTok{=}\StringTok{"relu"}\NormalTok{),}
-\NormalTok{    keras.layers.Dense(}\DecValTok{3}\NormalTok{, activation}\OperatorTok{=}\StringTok{"softmax"}\NormalTok{)])}
-\NormalTok{red\_p\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
-\NormalTok{                    loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
-\NormalTok{red\_p\_keras.summary()}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Model: "sequential_25"
-\end{verbatim}
-
-\begin{verbatim}
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-┃ Layer (type)                    ┃ Output Shape           ┃       Param # ┃
-┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ dense_48 (Dense)                │ (None, 6)              │            24 │
-├─────────────────────────────────┼────────────────────────┼───────────────┤
-│ dense_49 (Dense)                │ (None, 3)              │            21 │
-└─────────────────────────────────┴────────────────────────┴───────────────┘
-\end{verbatim}
-
-\begin{verbatim}
- Total params: 45 (180.00 B)
-\end{verbatim}
-
-\begin{verbatim}
- Trainable params: 45 (180.00 B)
-\end{verbatim}
-
-\begin{verbatim}
- Non-trainable params: 0 (0.00 B)
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Dividir el conjunto de datos en un conjunto de entrenamiento con el
-  70\% de los ejemplos y otro de prueba con el 30\% restante.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{Xp\_ent, Xp\_test, yp\_ent, yp\_test }\OperatorTok{=}\NormalTok{ train\_test\_split(X\_p, y\_p, test\_size}\OperatorTok{=}\FloatTok{0.3}\NormalTok{, stratify}\OperatorTok{=}\NormalTok{y\_p, random\_state}\OperatorTok{=}\DecValTok{123}\NormalTok{)}
-\BuiltInTok{len}\NormalTok{(Xp\_ent), }\BuiltInTok{len}\NormalTok{(Xp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-(239, 103)
-\end{verbatim}
-
-  \end{tcolorbox}
-\item
-  Entrenar el modelo con el conjunto de ejemplos de entrenamiento y
-  predecir la especie de los pingüinos del conjunto de prueba. Calcular
-  la matriz de confusión y la precisión del modelo y la entropía
-  cruzada.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Como el modelo tiene 0 épocas de entrenamiento, las predicciones se
-  hacen con los pesos aleatorios iniciales.
-
-  \section{PyTorch}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\KeywordTok{def}\NormalTok{ evaluar\_pinguinos(proba, y):}
-\NormalTok{    pred }\OperatorTok{=}\NormalTok{ proba.argmax(axis}\OperatorTok{=}\DecValTok{1}\NormalTok{)}
-    \BuiltInTok{print}\NormalTok{(pd.crosstab(np.array(especies)[y], np.array(especies)[pred], rownames}\OperatorTok{=}\NormalTok{[}\StringTok{"Real"}\NormalTok{], colnames}\OperatorTok{=}\NormalTok{[}\StringTok{"Predicción"}\NormalTok{]))}
-    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Exactitud: }\SpecialCharTok{\{}\NormalTok{metrics}\SpecialCharTok{.}\NormalTok{accuracy\_score(y, pred)}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
-    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Entropía cruzada: }\SpecialCharTok{\{}\NormalTok{metrics}\SpecialCharTok{.}\NormalTok{log\_loss(y, proba, labels}\OperatorTok{=}\BuiltInTok{range}\NormalTok{(}\DecValTok{3}\NormalTok{))}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
-
-\KeywordTok{def}\NormalTok{ proba\_pinguinos(red, X):}
-    \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-        \ControlFlowTok{return}\NormalTok{ torch.softmax(red(torch.tensor(X)), dim}\OperatorTok{=}\DecValTok{1}\NormalTok{).numpy()}
-
-\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Xp\_test), yp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Predicción  Chinstrap
-Real                 
-Adelie             45
-Chinstrap          21
-Gentoo             37
-Exactitud: 0.2039
-Entropía cruzada: 12.6920
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Xp\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), yp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Predicción  Gentoo
-Real              
-Adelie          45
-Chinstrap       21
-Gentoo          37
-Exactitud: 0.3592
-Entropía cruzada: 10.2155
-\end{verbatim}
-
-  Con los pesos aleatorios el modelo asigna prácticamente todos los
-  pingüinos a la misma especie.
-
-  \end{tcolorbox}
-\item
-  Entrenar el modelo durante 100 épocas y evaluar de nuevo la precisión
-  del modelo y la entropía cruzada. ¿Ha mejorado el modelo?
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  \section{PyTorch}
-
-  Reutilizamos la función \texttt{entrenar\_modulo} definida en el
-  primer ejercicio.
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{perdidas\_p }\OperatorTok{=}\NormalTok{ entrenar\_modulo(red\_p, torch.tensor(Xp\_ent), torch.tensor(yp\_ent), epocas}\OperatorTok{=}\DecValTok{100}\NormalTok{,}
-\NormalTok{                             funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(), optimizador}\OperatorTok{=}\NormalTok{optimizador\_p, tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Xp\_test), yp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Predicción  Adelie  Chinstrap  Gentoo
-Real                                 
-Adelie          45          0       0
-Chinstrap        0         21       0
-Gentoo           0          0      37
-Exactitud: 1.0000
-Entropía cruzada: 0.0217
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{red\_p\_keras.fit(Xp\_ent, yp\_ent, epochs}\OperatorTok{=}\DecValTok{100}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Xp\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), yp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Predicción  Gentoo
-Real              
-Adelie          45
-Chinstrap       21
-Gentoo          37
-Exactitud: 0.3592
-Entropía cruzada: 10.2155
-\end{verbatim}
-
-  El resultado depende mucho de la inicialización aleatoria de los
-  pesos. En este caso, la red de PyTorch acaba clasificando bien el
-  conjunto de test, mientras que la de Keras se queda atascada
-  prediciendo siempre la misma especie. El problema es que las variables
-  de entrada no están normalizadas y tienen valores grandes (la longitud
-  del ala ronda los 200 mm), de modo que las sumas ponderadas de la capa
-  oculta son muy grandes, el entrenamiento es inestable y algunas
-  neuronas ReLU pueden quedar ``muertas'' (siempre con salida 0 y
-  gradiente 0).
-
-  \end{tcolorbox}
-\item
-  Estandarizar las variables de entrada y volver a entrenar el modelo
-  una sola época. Evaluar la precisión del modelo y la entropía cruzada.
-
-  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
-
-  Estandarizamos con las medias y desviaciones típicas del conjunto de
-  entrenamiento y entrenamos una red nueva desde los pesos iniciales.
-
-  \section{PyTorch}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{media\_p, desv\_p }\OperatorTok{=}\NormalTok{ Xp\_ent.mean(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{), Xp\_ent.std(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{Zp\_ent, Zp\_test }\OperatorTok{=}\NormalTok{ (Xp\_ent }\OperatorTok{{-}}\NormalTok{ media\_p) }\OperatorTok{/}\NormalTok{ desv\_p, (Xp\_test }\OperatorTok{{-}}\NormalTok{ media\_p) }\OperatorTok{/}\NormalTok{ desv\_p}
-\NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{red\_p }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
-\NormalTok{entrenar\_modulo(red\_p, torch.tensor(Zp\_ent), torch.tensor(yp\_ent), epocas}\OperatorTok{=}\DecValTok{1}\NormalTok{, funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(),}
-\NormalTok{                optimizador}\OperatorTok{=}\NormalTok{torch.optim.Adam(red\_p.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Zp\_test), yp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Predicción  Adelie  Chinstrap  Gentoo
-Real                                 
-Adelie          45          0       0
-Chinstrap        5         11       5
-Gentoo           0          0      37
-Exactitud: 0.9029
-Entropía cruzada: 0.7357
-\end{verbatim}
-
-  \section{Keras 3}
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
-\NormalTok{red\_p\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
-\NormalTok{    keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{3}\NormalTok{,)),}
-\NormalTok{    keras.layers.Dense(}\DecValTok{6}\NormalTok{, activation}\OperatorTok{=}\StringTok{"relu"}\NormalTok{),}
-\NormalTok{    keras.layers.Dense(}\DecValTok{3}\NormalTok{, activation}\OperatorTok{=}\StringTok{"softmax"}\NormalTok{)])}
-\NormalTok{red\_p\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
-\NormalTok{                    loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
-\NormalTok{red\_p\_keras.fit(Zp\_ent, yp\_ent, epochs}\OperatorTok{=}\DecValTok{1}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Zp\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), yp\_test)}
-\end{Highlighting}
-\end{Shaded}
-
-\begin{verbatim}
-Predicción  Adelie  Gentoo
-Real                      
-Adelie          45       0
-Chinstrap       11      10
-Gentoo           0      37
-Exactitud: 0.7961
-Entropía cruzada: 0.5100
-\end{verbatim}
-
-  Con las variables estandarizadas, una sola época ya basta para obtener
-  un modelo razonable con las dos librerías, y con unas pocas épocas más
-  ambos clasifican casi perfectamente. La normalización hace que el
-  entrenamiento sea mucho más rápido y mucho menos dependiente de la
-  inicialización de los pesos.
 
   \end{tcolorbox}
 \end{enumerate}
@@ -11542,6 +11587,11 @@ de PyTorch y la capa
 de Keras 3. Por último, usaremos las capas LSTM y GRU, capaces de
 recordar información durante muchos más pasos de la secuencia, para
 predecir la volatilidad del índice bursátil S\&P 500.
+
+Puedes descargar un notebook con los ejercicios de esta práctica y el
+código de las soluciones incompleto, para que completes las partes más
+importantes, en
+\url{https://aprendeconalf.es/aprendizaje-automatico-practicas-python/notebooks/08-redes-neuronales-recurrentes.ipynb}.
 
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-6}
 

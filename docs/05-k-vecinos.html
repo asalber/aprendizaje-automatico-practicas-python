@@ -482,6 +482,8 @@ window.Quarto = {
 <li>En clasificación, se predice la clase más frecuente entre los <span class="math inline">\(K\)</span> vecinos (votación por mayoría). En regresión, se predice la media de la respuesta de los <span class="math inline">\(K\)</span> vecinos.</li>
 </ol>
 <p>Observa que no hay una fase de entrenamiento propiamente dicha: el modelo <em>es</em> el propio conjunto de entrenamiento. Por eso se dice que KNN es un método de aprendizaje <em>perezoso</em>.</p>
+<p><a href="notebooks/05-k-vecinos.ipynb" class="btn btn-primary" download="05-k-vecinos.ipynb"><i class="bi bi-download"></i> Descargar notebook</a></p>
+<p>El notebook contiene los ejercicios con el código de las soluciones incompleto, para que completes las partes más importantes.</p>
 <section id="ejercicios-resueltos" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="ejercicios-resueltos"><span class="header-section-number">5.1</span> Ejercicios Resueltos</h2>
 <p>Para la realización de esta práctica se requieren los siguientes paquetes:</p>
@@ -519,7 +521,7 @@ window.Quarto = {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="f95df44c" class="cell" data-execution_count="2">
+<div id="f95df44c" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/pingüinos.csv"</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="2">
@@ -612,7 +614,7 @@ window.Quarto = {
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="e35b9962" class="cell" data-execution_count="3">
+<div id="e35b9962" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
@@ -740,7 +742,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="f7f4625a" class="cell" data-execution_count="4">
+<div id="f7f4625a" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
 <pre><code>Especie              0
@@ -769,7 +771,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="1dfeee99" class="cell" data-execution_count="5">
+<div id="1dfeee99" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.drop(columns<span class="op">=</span>[<span class="st">"Isla"</span>, <span class="st">"Sexo"</span>, <span class="st">"Peso"</span>]).dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>variables <span class="op">=</span> [<span class="st">"Longitud_pico"</span>, <span class="st">"Profundidad_pico"</span>, <span class="st">"Longitud_ala"</span>]</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>df.shape</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -793,7 +795,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="ca381790" class="cell" data-execution_count="6">
+<div id="ca381790" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">6</span>)).add_subplot(projection<span class="op">=</span><span class="st">"3d"</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> especie, grupo <span class="kw">in</span> df.groupby(<span class="st">"Especie"</span>):</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    ax.scatter(grupo[<span class="st">"Longitud_pico"</span>], grupo[<span class="st">"Profundidad_pico"</span>], grupo[<span class="st">"Longitud_ala"</span>], label<span class="op">=</span>especie)</span>
@@ -828,7 +830,7 @@ dtype: int64</code></pre>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Estratificamos por la especie para que las proporciones de cada especie sean las mismas en ambos conjuntos.</p>
-<div id="4a9641da" class="cell" data-execution_count="7">
+<div id="4a9641da" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>df_entrenamiento, df_test <span class="op">=</span> train_test_split(df, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>df[<span class="st">"Especie"</span>], random_state<span class="op">=</span><span class="dv">123</span>)</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>X_entrenamiento, y_entrenamiento <span class="op">=</span> df_entrenamiento[variables].to_numpy(), df_entrenamiento[<span class="st">"Especie"</span>].to_numpy()</span>
@@ -875,7 +877,7 @@ dtype: int64</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="a8477da9" class="cell" data-execution_count="8">
+<div id="a8477da9" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>medias <span class="op">=</span> X_entrenamiento.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>desviaciones <span class="op">=</span> X_entrenamiento.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>Z_entrenamiento <span class="op">=</span> (X_entrenamiento <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
@@ -892,7 +894,7 @@ dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="debfedc2" class="cell" data-execution_count="9">
+<div id="debfedc2" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>normalizador <span class="op">=</span> StandardScaler().fit(X_entrenamiento)</span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>normalizador.transform(X_entrenamiento)[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -949,7 +951,7 @@ dtype: int64</code></pre>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <p>Calculamos de una vez la matriz de distancias entre todos los casos nuevos y todos los de entrenamiento, ordenamos cada fila con <code>argsort</code> y hacemos la votación. Para calcular las distancias sin bucles usamos la identidad <span class="math inline">\(\|a-b\|^2 = \|a\|^2 + \|b\|^2 - 2a\cdot b\)</span>, que permite obtener todas las distancias con un único producto de matrices.</p>
-<div id="395fbea1" class="cell" data-execution_count="10">
+<div id="395fbea1" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distancias(A, B):</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Matriz de distancias euclídeas entre las filas de A y las filas de B."""</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    cuadrados <span class="op">=</span> (A <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)[:, <span class="va">None</span>] <span class="op">+</span> (B <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)[<span class="va">None</span>, :] <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> A <span class="op">@</span> B.T</span>
@@ -978,7 +980,7 @@ dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div id="2329add8" class="cell" data-execution_count="11">
+<div id="2329add8" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -991,7 +993,7 @@ dtype: int64</code></pre>
        'Adelie', 'Chinstrap', 'Adelie', 'Gentoo'], dtype=object)</code></pre>
 </div>
 </div>
-<div id="52fdd103" class="cell" data-execution_count="12">
+<div id="52fdd103" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Comprobamos que ambas implementaciones dan las mismas predicciones.</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>np.mean(pred <span class="op">==</span> pred_sk)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
@@ -1037,7 +1039,7 @@ dtype: int64</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
-<div id="6d74b47b" class="cell" data-execution_count="13">
+<div id="6d74b47b" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(y_test, pred, rownames<span class="op">=</span>[<span class="st">"Real"</span>], colnames<span class="op">=</span>[<span class="st">"Predicción"</span>]))</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pred <span class="op">==</span> y_test)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -1051,7 +1053,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<div id="44cf65e2" class="cell" data-execution_count="14">
+<div id="44cf65e2" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> metrics</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>metrics.ConfusionMatrixDisplay.from_predictions(y_test, pred_sk)</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
@@ -1113,7 +1115,7 @@ Exactitud: 0.9855</code></pre>
 <div class="tab-content">
 <div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
 <p>En cada pliegue normalizamos con las medias y desviaciones del resto de pliegues, para no filtrar información del pliegue de validación. Como los vecinos más cercanos son los mismos para todos los valores de <span class="math inline">\(K\)</span>, ordenamos las distancias una sola vez por pliegue y evaluamos todos los valores de <span class="math inline">\(K\)</span> a la vez.</p>
-<div id="57f85356" class="cell" data-execution_count="15">
+<div id="57f85356" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_knn(X, y, ks, n_pliegues<span class="op">=</span><span class="dv">5</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    pliegues <span class="op">=</span> np.array_split(rng.permutation(<span class="bu">len</span>(X)), n_pliegues)</span>
@@ -1199,7 +1201,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 </div>
-<div id="967b664e" class="cell" data-execution_count="16">
+<div id="967b664e" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>plt.errorbar(resultados[<span class="st">"K"</span>], resultados[<span class="st">"Exactitud"</span>], yerr<span class="op">=</span>resultados[<span class="st">"Desv. típica"</span>], marker<span class="op">=</span><span class="st">"o"</span>, capsize<span class="op">=</span><span class="dv">3</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Número de vecinos (K)"</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"Exactitud (validación cruzada)"</span>)</span>
@@ -1214,7 +1216,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div id="2ede9bfa" class="cell" data-execution_count="17">
+<div id="2ede9bfa" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, StratifiedKFold</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>busqueda <span class="op">=</span> GridSearchCV(</span>
@@ -1292,7 +1294,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 </div>
-<div id="fe1f3742" class="cell" data-execution_count="18">
+<div id="fe1f3742" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>busqueda.best_params_</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
 <pre><code>{'kneighborsclassifier__n_neighbors': 3}</code></pre>
@@ -1323,7 +1325,7 @@ Exactitud: 0.9855</code></pre>
 <div class="tab-content">
 <div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
 <p>Hay que normalizar el nuevo pingüino con las medias y desviaciones del conjunto de entrenamiento.</p>
-<div id="8b39208f" class="cell" data-execution_count="19">
+<div id="8b39208f" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>nuevo <span class="op">=</span> np.array([[<span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">200</span>]])</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>knn_clasificar(Z_entrenamiento, y_entrenamiento, (nuevo <span class="op">-</span> medias) <span class="op">/</span> desviaciones, k<span class="op">=</span><span class="dv">11</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="19">
@@ -1333,14 +1335,14 @@ Exactitud: 0.9855</code></pre>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
 <p>El objeto <code>GridSearchCV</code> reentrena automáticamente el mejor modelo con todo el conjunto de entrenamiento, y el <em>pipeline</em> se encarga de normalizar el nuevo caso.</p>
-<div id="af09cd99" class="cell" data-execution_count="20">
+<div id="af09cd99" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>busqueda.predict(nuevo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
 <pre><code>array(['Adelie'], dtype=object)</code></pre>
 </div>
 </div>
 <p>También podemos obtener la proporción de vecinos de cada especie, que se interpreta como la probabilidad estimada de cada clase.</p>
-<div id="bdc8ec20" class="cell" data-execution_count="21">
+<div id="bdc8ec20" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(busqueda.predict_proba(nuevo), columns<span class="op">=</span>busqueda.classes_)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="21">
 <div>
@@ -1478,7 +1480,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 <div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="980c875a" class="cell" data-execution_count="22">
+<div id="980c875a" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/vinos.csv"</span>)</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="22">
@@ -1613,7 +1615,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 <div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="7fa20d3d" class="cell" data-execution_count="23">
+<div id="7fa20d3d" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="23">
 <div>
@@ -1839,7 +1841,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 </div>
-<div id="040b7690" class="cell" data-execution_count="24">
+<div id="040b7690" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"tipo"</span>].value_counts()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
 <pre><code>tipo
@@ -1864,7 +1866,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="40dcdafc" class="cell" data-execution_count="25">
+<div id="40dcdafc" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>quimicas <span class="op">=</span> [<span class="st">"acided_fija"</span>, <span class="st">"acided_volatil"</span>, <span class="st">"acido_citrico"</span>, <span class="st">"azucar_residual"</span>, <span class="st">"cloruro_sodico"</span>,</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dioxido_azufre_libre"</span>, <span class="st">"dioxido_azufre_total"</span>, <span class="st">"densidad"</span>, <span class="st">"ph"</span>, <span class="st">"sulfatos"</span>, <span class="st">"alcohol"</span>]</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>df_entrenamiento, df_test <span class="op">=</span> train_test_split(df, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>df[<span class="st">"tipo"</span>], random_state<span class="op">=</span><span class="dv">123</span>)</span>
@@ -1886,7 +1888,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="6193d531" class="cell" data-execution_count="26">
+<div id="6193d531" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>medias, desviaciones <span class="op">=</span> X_entrenamiento.mean(axis<span class="op">=</span><span class="dv">0</span>), X_entrenamiento.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>Z_entrenamiento <span class="op">=</span> (X_entrenamiento <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>Z_test <span class="op">=</span> (X_test <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
@@ -1969,7 +1971,7 @@ Name: count, dtype: int64</code></pre>
 <div class="tab-content">
 <div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
 <p>Reutilizamos la función <code>cv_knn</code> del ejercicio anterior.</p>
-<div id="5c76d9d7" class="cell" data-execution_count="27">
+<div id="5c76d9d7" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>y_entrenamiento, y_test <span class="op">=</span> df_entrenamiento[<span class="st">"tipo"</span>].to_numpy(), df_test[<span class="st">"tipo"</span>].to_numpy()</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>ks <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">16</span>, <span class="dv">2</span>))</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn(X_entrenamiento, y_entrenamiento, ks, n_pliegues<span class="op">=</span><span class="dv">10</span>)</span>
@@ -2044,7 +2046,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div id="0385764e" class="cell" data-execution_count="28">
+<div id="0385764e" class="cell" data-execution_count="29">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>busqueda_tipo <span class="op">=</span> GridSearchCV(</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    make_pipeline(StandardScaler(), KNeighborsClassifier()),</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    param_grid<span class="op">=</span>{<span class="st">"kneighborsclassifier__n_neighbors"</span>: ks},</span>
@@ -2124,7 +2126,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p>La exactitud supera el 99% para cualquier valor de <span class="math inline">\(K\)</span>: el tipo de vino es muy fácil de distinguir a partir de su composición química. Evaluamos el mejor modelo en el conjunto de test.</p>
-<div id="6d76bab6" class="cell" data-execution_count="29">
+<div id="6d76bab6" class="cell" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(busqueda_tipo.best_params_)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud en test: </span><span class="sc">{</span>busqueda_tipo<span class="sc">.</span>score(X_test, y_test)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -2169,7 +2171,7 @@ Exactitud en test: 0.9897</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
-<div id="450c61ca" class="cell" data-execution_count="30">
+<div id="450c61ca" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_knn_regresion(X, y, ks, n_pliegues<span class="op">=</span><span class="dv">10</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    pliegues <span class="op">=</span> np.array_split(rng.permutation(<span class="bu">len</span>(X)), n_pliegues)</span>
@@ -2202,7 +2204,7 @@ Exactitud en test: 0.9897</code></pre>
 </div>
 </div>
 <div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
-<div id="e1d0d4a5" class="cell" data-execution_count="31">
+<div id="e1d0d4a5" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsRegressor</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold</span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2248,7 +2250,7 @@ Exactitud en test: 0.9897</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
-<div id="2831b3e0" class="cell" data-execution_count="32">
+<div id="2831b3e0" class="cell" data-execution_count="33">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> knn_regresion(X_ent, y_ent, X_nuevos, k):</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    vecinos <span class="op">=</span> np.argsort(distancias(X_nuevos, X_ent), axis<span class="op">=</span><span class="dv">1</span>)[:, :k]</span>
 <span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y_ent[vecinos].mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
@@ -2266,7 +2268,7 @@ R2 en test: 0.3029</code></pre>
 </div>
 </div>
 <div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
-<div id="69a4cdb8" class="cell" data-execution_count="33">
+<div id="69a4cdb8" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>pred_sk <span class="op">=</span> busqueda_calidad.predict(X_test)</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mejor K: </span><span class="sc">{</span>busqueda_calidad<span class="sc">.</span>best_params_<span class="sc">}</span><span class="ss">"</span>)</span>
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE en test: </span><span class="sc">{</span>metrics<span class="sc">.</span>root_mean_squared_error(yc_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
