@@ -50,6 +50,7 @@ book:
     - 05-k-vecinos.qmd
     - 06-arboles-decision.qmd
     - 07-redes-neuronales.qmd
+    - 08-redes-neuronales-recurrentes.qmd
 
 #bibliography: references.bib
 

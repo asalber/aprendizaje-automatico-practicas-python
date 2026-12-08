@@ -34,6 +34,71 @@ pd.set_option("display.max_columns", 20)
 pd.set_option("display.width", 120)
 ```
 
+:::{#exr-preprocesamiento-ingresos}
+La siguiente tabla contiene los ingresos y gastos de una empresa durante los primeros meses del año.
+
+| Mes     | Ingresos | Gastos | Impuestos |
+|:--------|---------:|-------:|----------:|
+| Enero   | 45000    | 33400  | 6450      |
+| Febrero | 41500    | 35400  | 6300      |
+| Marzo   | 51200    | 35600  | 7100      |
+| Abril   | 49700    | 36300  | 6850      |
+
+a.  Crear un data frame con los datos de la tabla.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Utilizar la clase [`DataFrame`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html) de `pandas`, pasándole un diccionario cuyas claves son los nombres de las columnas y cuyos valores son listas con los datos de cada columna.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df = pd.DataFrame({
+        "Mes": ["Enero", "Febrero", "Marzo", "Abril"],
+        "Ingresos": [45000, 41500, 51200, 49700],
+        "Gastos": [33400, 35400, 35600, 36300],
+        "Impuestos": [6450, 6300, 7100, 6850]})
+    df
+    ```
+    :::
+
+a.  Crear una nueva columna con los beneficios de cada mes (ingresos - gastos - impuestos).
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    df["Beneficios"] = df["Ingresos"] - df["Gastos"] - df["Impuestos"]
+    df
+    ```
+    :::
+
+a.  Crear una nueva columna con la variable `Balance` con dos posibles categorías: `positivo` si ha habido beneficios y `negativo` si ha habido pérdidas.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con la función [`where`](https://numpy.org/doc/stable/reference/generated/numpy.where.html) de `numpy`, que elige entre dos valores según una condición.
+
+    ```{python}
+    df["Balance"] = np.where(df["Beneficios"] > 0, "positivo", "negativo")
+    df
+    ```
+    :::
+
+a.  Filtrar el conjunto de datos para quedarse con los nombres de los meses y los beneficios de los meses con balance positivo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Con el atributo [`loc`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html) se pueden seleccionar a la vez filas (con una condición) y columnas (con una lista de nombres).
+
+    ```{python}
+    df.loc[df["Balance"] == "positivo", ["Mes", "Beneficios"]]
+    ```
+    :::
+:::
+
 :::{#exr-preprocesamiento-colesterol}
 El fichero [`colesterol.csv`](datos/colesterol.csv) contiene información de una muestra de pacientes donde se han medido la edad, el sexo, el peso, la altura y el nivel de colesterol, además de su nombre.
 
@@ -248,6 +313,36 @@ a.  Imputar los valores perdidos en la columna `colesterol` con la media de los 
     :::
     :::
 
+a.  Crear una nueva columna con las puntuaciones típicas del colesterol, es decir, estandarizando la columna `colesterol`.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    La puntuación típica de un valor $x$ es $z = \frac{x - \bar x}{s}$, donde $\bar x$ es la media y $s$ la desviación típica de la variable. Las puntuaciones típicas tienen media 0 y desviación típica 1.
+
+    También se puede utilizar la clase [`StandardScaler`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html) de `scikit-learn`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## pandas
+
+    ```{python}
+    df["colesterol_tipificado"] = (df["colesterol"] - df["colesterol"].mean()) / df["colesterol"].std()
+    df[["colesterol", "colesterol_tipificado"]]
+    ```
+
+    ## scikit-learn
+    `StandardScaler` divide por la desviación típica poblacional (dividiendo por $n$), mientras que el método `std` de `pandas` usa la muestral (dividiendo por $n-1$), por lo que los resultados difieren ligeramente.
+
+    ```{python}
+    from sklearn.preprocessing import StandardScaler
+    StandardScaler().fit_transform(df[["colesterol"]])[:5]
+    ```
+    :::
+    :::
+
 a.  Ordenar el data frame según la columna `nombre`.
 
     :::{.callout-tip collapse="true"}
@@ -282,6 +377,54 @@ a.  Crear un data frame con los datos del curso a partir del fichero [`notas-cur
     df = pd.read_csv("datos/notas-curso2.csv")
     df.head()
     ```
+    :::
+
+a.  Obtener el número de datos perdidos en cada columna.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El método `isna` devuelve un data frame de booleanos que indica qué valores son perdidos, y al sumarlo por columnas se cuentan los `True`.
+
+    ```{python}
+    df.isna().sum()
+    ```
+    :::
+
+a.  Recodificar la variable `grupo` en una colección de columnas binarias.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Esta codificación se conoce como _one-hot_: se crea una columna por cada categoría, que vale 1 en las filas de esa categoría y 0 en el resto. Utilizar la función [`get_dummies`](https://pandas.pydata.org/docs/reference/api/pandas.get_dummies.html) de `pandas` o la clase [`OneHotEncoder`](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html) de `scikit-learn`.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    :::{.panel-tabset}
+
+    ## numpy
+    Comparando el vector de grupos con el vector de categorías mediante la difusión (_broadcasting_) se obtiene directamente la matriz binaria.
+
+    ```{python}
+    categorias = np.unique(df["grupo"])
+    one_hot = (df["grupo"].to_numpy()[:, None] == categorias[None, :]).astype(int)
+    print(categorias)
+    one_hot[:5]
+    ```
+
+    ## pandas
+
+    ```{python}
+    pd.get_dummies(df["grupo"], prefix="grupo", dtype=int).head()
+    ```
+
+    ## scikit-learn
+
+    ```{python}
+    from sklearn.preprocessing import OneHotEncoder
+    codificador = OneHotEncoder(sparse_output=False).fit(df[["grupo"]])
+    pd.DataFrame(codificador.transform(df[["grupo"]]), columns=codificador.get_feature_names_out()).head()
+    ```
+    :::
     :::
 
 a.  Convertir el data frame a formato largo.
@@ -519,4 +662,5 @@ a.  Crear un factor `Dulzor` recodificando la variable `azucar_residual` en las 
 
 a.  Filtrar el conjunto de datos para quedarse con los vinos Reserva o Gran Reserva con una calidad superior a 7 y ordenar el data frame por calidad de forma descendente.
 a.  ¿Cuántos vinos blancos con un contenido en alcohol superior al 12% y una calidad superior a 8 hay en el conjunto de datos?
+a.  ¿Cuáles son los 10 mejores vinos tintos crianza secos?
 :::
