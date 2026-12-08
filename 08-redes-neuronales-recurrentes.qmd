@@ -77,8 +77,10 @@ a.  Construir una función para generar la sucesión de Fibonacci.
     ```{python}
     def fibonacci(n):
         a = np.zeros(n, dtype=np.float32)
+        # Los dos primeros términos valen 1.
         a[0] = a[1] = 1
         for i in range(2, n):
+            # Cada término es la suma de los dos anteriores.
             a[i] = a[i - 1] + a[i - 2]
         return a
 
@@ -94,13 +96,17 @@ a.  Dividir la secuencia de los 25 primeros términos de la sucesión de Fibonac
 
     ```{python}
     def crear_secuencias(serie, tamaño):
+        # Número de subsecuencias que se pueden formar.
         n = len(serie) - tamaño
+        # Cada subsecuencia de entrada tiene tamaño términos consecutivos.
         X = np.stack([serie[i:i + tamaño] for i in range(n)])[:, :, None]  # (n, tamaño, 1)
+        # La salida es el término siguiente a cada subsecuencia.
         Y = np.array([serie[i + tamaño] for i in range(n)])[:, None]        # (n, 1)
         return X.astype(np.float32), Y.astype(np.float32)
 
     fib = fibonacci(25)
     tamaño = 4
+    # Creamos las subsecuencias de 4 términos y el término siguiente de cada una.
     X_fib, Y_fib = crear_secuencias(fib, tamaño)
     print(X_fib.shape, Y_fib.shape)
     print(X_fib[0].ravel(), Y_fib[0])
@@ -118,12 +124,14 @@ a.  Definir una red neuronal con una neurona recurrente con un estado oculto de 
 
     ```{python}
     torch.manual_seed(1234)
+    # Peso de la entrada y peso del estado oculto, inicializados al azar.
     w_x = torch.randn(1, requires_grad=True)
     w_h = torch.randn(1, requires_grad=True)
 
     def rnn(X):
         """X: tensor (secuencias, pasos, 1). Devuelve el último estado oculto (secuencias, 1)."""
         h = torch.zeros(X.shape[0], 1)          # estado inicial h_0 = 0
+        # Recorremos la secuencia paso a paso actualizando el estado oculto con la entrada y el estado anterior.
         for t in range(X.shape[1]):
             h = w_x * X[:, t, :] + w_h * h      # activación identidad
         return h
@@ -138,9 +146,11 @@ a.  Definir una red neuronal con una neurona recurrente con un estado oculto de 
 
     ```{python}
     keras.utils.set_random_seed(1234)
+    # Capa recurrente simple con una neurona, activación identidad y sin término independiente.
     rnn_keras = keras.Sequential([
         keras.Input(shape=(tamaño, 1)),
         keras.layers.SimpleRNN(1, activation="linear", use_bias=False)])
+    # Pesos iniciales de la entrada y del estado oculto.
     rnn_keras.get_weights()
     ```
     :::
@@ -155,9 +165,11 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ## Tensores (desde cero)
 
     ```{python}
+    # Convertimos los datos en tensores de PyTorch.
     Xt_fib, Yt_fib = torch.tensor(X_fib), torch.tensor(Y_fib)
 
     def coste(X, Y):
+        # Error cuadrático medio entre el último estado oculto y el término siguiente.
         return torch.mean((rnn(X) - Y) ** 2)
 
     coste(Xt_fib, Yt_fib)
@@ -166,6 +178,7 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ## Keras 3
 
     ```{python}
+    # Configuramos el optimizador y la función de coste, y evaluamos el coste inicial.
     rnn_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.1), loss="mse")
     rnn_keras.evaluate(X_fib, Y_fib, verbose=0)
     ```
@@ -184,9 +197,11 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     El gradiente se propaga hacia atrás a través de todos los pasos de la secuencia (retropropagación a través del tiempo), y PyTorch lo calcula automáticamente.
 
     ```{python}
+    # Optimizador Adam sobre los dos pesos de la red.
     optimizador = torch.optim.Adam([w_x, w_h], lr=0.1)
     costes = []
     for epoca in range(200):
+        # Ponemos los gradientes a cero, calculamos el coste y su gradiente, y actualizamos los pesos.
         optimizador.zero_grad()
         perdida = coste(Xt_fib, Yt_fib)
         perdida.backward()
@@ -198,6 +213,7 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     ## Keras 3
 
     ```{python}
+    # Entrenamos 200 épocas usando todas las secuencias en cada lote.
     historial = rnn_keras.fit(X_fib, Y_fib, epochs=200, batch_size=len(X_fib), verbose=0)
     print(f"Coste final: {historial.history['loss'][-1]:.4f}")
     ```
@@ -210,6 +226,7 @@ a.  Dibujar la evolución de los costes durante el proceso de entrenamiento.
     ## Solución
 
     ```{python}
+    # Evolución del coste de las dos redes en escala logarítmica.
     plt.plot(costes, label="Desde cero")
     plt.plot(historial.history["loss"], label="Keras 3")
     plt.yscale("log")
@@ -228,6 +245,7 @@ a.  Usar la red neuronal entrenada para predecir el siguiente término de la ser
 
     ```{python}
     fib30 = fibonacci(30)
+    # Los 4 términos anteriores al último, con la forma (secuencias, pasos, variables).
     X_nuevo = fib30[-tamaño - 1:-1].reshape(1, tamaño, 1)
     with torch.no_grad():
         print(f"Predicción (desde cero): {rnn(torch.tensor(X_nuevo)).item():.1f}")
@@ -242,6 +260,7 @@ a.  Mostrar los pesos de la red neuronal entrenada.
     ## Solución
 
     ```{python}
+    # Si la red ha aprendido la sucesión, w_x y w_h deberían estar cerca de 1.
     print(f"Desde cero: w_x = {w_x.item():.4f}, w_h = {w_h.item():.4f}")
     print(f"Keras 3: w_x = {rnn_keras.get_weights()[0].item():.4f}, w_h = {rnn_keras.get_weights()[1].item():.4f}")
     ```
@@ -259,6 +278,7 @@ a.  Cargar el conjunto de datos y dibujar la serie temporal.
     ## Solución
 
     ```{python}
+    # Cargamos los datos convirtiendo la columna dia en fechas.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/stock.csv", parse_dates=["dia"])
     plt.plot(df["dia"], df["precio"])
     plt.xlabel("Día")
@@ -274,6 +294,7 @@ a.  Normalizar el conjunto de datos.
     ## Solución
 
     ```{python}
+    # Normalizamos los precios.
     media, desv = df["precio"].mean(), df["precio"].std()
     serie = ((df["precio"] - media) / desv).to_numpy(dtype=np.float32)
     serie[:5]
@@ -287,6 +308,7 @@ a.  Dividir la serie de los precios en secuencias de 50 términos. Para cada una
     Reutilizamos la función `crear_secuencias` del ejercicio anterior.
 
     ```{python}
+    # Secuencias de 50 precios y el precio siguiente de cada una.
     X_s, Y_s = crear_secuencias(serie, 50)
     X_s.shape, Y_s.shape
     ```
@@ -299,6 +321,7 @@ a.  Dividir el conjunto de secuencias en un conjunto de entrenamiento con las 20
     En las series temporales no se deben barajar los datos al dividirlos: el conjunto de prueba tiene que estar formado por las secuencias más recientes, para simular que predecimos el futuro a partir del pasado.
 
     ```{python}
+    # En las series temporales no barajamos: las primeras secuencias son de entrenamiento y las últimas de test.
     X_ent, Y_ent = X_s[:200], Y_s[:200]
     X_test, Y_test = X_s[200:], Y_s[200:]
     X_ent.shape, X_test.shape
@@ -319,6 +342,7 @@ a.  Definir una red neuronal con una capa recurrente con un estado oculto de tam
         def __init__(self, n_ocultas):
             super().__init__()
             self.rnn = nn.RNN(input_size=1, hidden_size=n_ocultas, batch_first=True)  # activación tanh
+            # Capa densa que transforma el último estado oculto en la predicción.
             self.densa = nn.Linear(n_ocultas, 1)
 
         def forward(self, X):
@@ -326,8 +350,10 @@ a.  Definir una red neuronal con una capa recurrente con un estado oculto de tam
             return self.densa(estados[:, -1, :])  # último estado oculto -> predicción
 
     torch.manual_seed(1234)
+    # Creamos la red con 64 neuronas en el estado oculto.
     red_stock = RedRecurrente(64)
     print(red_stock)
+    # Contamos el número de elementos de todos los tensores de parámetros.
     print(f"Número de parámetros: {sum(p.numel() for p in red_stock.parameters())}")
     ```
 
@@ -335,6 +361,7 @@ a.  Definir una red neuronal con una capa recurrente con un estado oculto de tam
 
     ```{python}
     keras.utils.set_random_seed(1234)
+    # Capa recurrente simple con 64 neuronas y capa densa con una salida.
     red_stock_keras = keras.Sequential([
         keras.Input(shape=(50, 1)),
         keras.layers.SimpleRNN(64),      # activación tanh; devuelve solo el último estado
@@ -355,8 +382,10 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ## PyTorch
 
     ```{python}
+    # Convertimos los datos en tensores de PyTorch.
     Xt_ent, Yt_ent = torch.tensor(X_ent), torch.tensor(Y_ent)
     Xt_test, Yt_test = torch.tensor(X_test), torch.tensor(Y_test)
+    # Función de coste del error cuadrático medio.
     coste_ecm = nn.MSELoss()
     with torch.no_grad():
         print(coste_ecm(red_stock(Xt_ent), Yt_ent))
@@ -365,6 +394,7 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ## Keras 3
 
     ```{python}
+    # Configuramos el optimizador y la función de coste, y evaluamos el coste inicial.
     red_stock_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01), loss="mse")
     red_stock_keras.evaluate(X_ent, Y_ent, verbose=0)
     ```
@@ -380,15 +410,18 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     ## PyTorch
 
     ```{python}
+    # Optimizador Adam con tasa de aprendizaje 0.01.
     optimizador = torch.optim.Adam(red_stock.parameters(), lr=0.01)
     costes_ent, costes_test = [], []
     for epoca in range(300):
+        # Paso de entrenamiento con todas las secuencias de entrenamiento.
         optimizador.zero_grad()
         perdida = coste_ecm(red_stock(Xt_ent), Yt_ent)
         perdida.backward()
         optimizador.step()
         costes_ent.append(perdida.item())
         with torch.no_grad():
+            # Guardamos también el coste en el conjunto de test.
             costes_test.append(coste_ecm(red_stock(Xt_test), Yt_test).item())
     print(f"Coste final en entrenamiento: {costes_ent[-1]:.4f}, en test: {costes_test[-1]:.4f}")
     ```
@@ -396,6 +429,7 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     ## Keras 3
 
     ```{python}
+    # Entrenamos 300 épocas evaluando también el coste en el conjunto de test.
     historial = red_stock_keras.fit(X_ent, Y_ent, epochs=300, batch_size=len(X_ent),
                                     validation_data=(X_test, Y_test), verbose=0)
     print(f"Coste final en entrenamiento: {historial.history['loss'][-1]:.4f}, en test: {historial.history['val_loss'][-1]:.4f}")
@@ -409,6 +443,7 @@ a.  Dibujar la evolución de los costes durante el proceso de entrenamiento.
     ## Solución
 
     ```{python}
+    # Un gráfico para cada librería con los costes de entrenamiento y test.
     fig, axes = plt.subplots(1, 2, figsize=(12, 4), sharey=True)
     axes[0].plot(costes_ent, label="Entrenamiento")
     axes[0].plot(costes_test, label="Test")
@@ -433,9 +468,11 @@ a.  Predecir el precio de las acciones de los próximos 50 días usando el conju
 
     ```{python}
     with torch.no_grad():
+        # Deshacemos la normalización para obtener los precios en euros.
         pred_torch = red_stock(Xt_test).numpy().ravel() * desv + media
     pred_keras = red_stock_keras.predict(X_test, verbose=0).ravel() * desv + media
     reales = Y_test.ravel() * desv + media
+    # Fechas de los 50 últimos días.
     dias_test = df["dia"].iloc[-50:]
 
     plt.plot(df["dia"], df["precio"], color="gray", label="Real")
@@ -445,6 +482,7 @@ a.  Predecir el precio de las acciones de los próximos 50 días usando el conju
     plt.ylabel("Precio de la acción (€)")
     plt.legend()
     plt.show()
+    # RMSE de cada modelo en euros.
     for nombre, pred in [("PyTorch", pred_torch), ("Keras 3", pred_keras)]:
         print(f"RMSE {nombre}: {np.sqrt(np.mean((pred - reales) ** 2)):.3f} €")
     ```
@@ -452,6 +490,7 @@ a.  Predecir el precio de las acciones de los próximos 50 días usando el conju
     Como referencia, comparamos con el modelo más simple posible, que predice que el precio de mañana será igual al de hoy.
 
     ```{python}
+    # El modelo ingenuo predice que el precio de mañana será igual al de hoy.
     ingenuo = X_test[:, -1, 0] * desv + media
     print(f"RMSE del modelo ingenuo: {np.sqrt(np.mean((ingenuo - reales) ** 2)):.3f} €")
     ```
@@ -482,12 +521,14 @@ a.  Cargar el conjunto de datos y comprobar el rango de fechas, si hay valores a
     Usamos la fecha como índice del data frame para poder seleccionar los datos por fechas.
 
     ```{python}
+    # Cargamos los datos usando la fecha como índice.
     datos = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/sp500-vix.csv", index_col="fecha",
                         parse_dates=True)
     datos.info()
     ```
 
     ```{python}
+    # Rango de fechas, valores perdidos y número de observaciones por día de la semana (0 es lunes).
     print(datos.index.min(), datos.index.max())
     print(datos.isna().sum())
     datos.index.dayofweek.value_counts().sort_index()
@@ -506,10 +547,13 @@ a.  Calcular los rendimientos logarítmicos diarios $r_t = \ln(P_t/P_{t-1})$, su
     ## Solución
 
     ```{python}
+    # Rendimiento logarítmico: diferencia de los logaritmos de los precios de días consecutivos.
     datos["r"] = np.log(datos["spx"]).diff()
     datos["abs_r"] = datos["r"].abs()
+    # Volatilidad realizada anualizada (252 días bursátiles por año) en ventanas móviles de 5 y 21 días.
     datos["rv5"] = np.sqrt(252 / 5 * (datos["r"] ** 2).rolling(5).sum())
     datos["rv21"] = np.sqrt(252 / 21 * (datos["r"] ** 2).rolling(21).sum())
+    # Pasamos el VIX de porcentaje a proporción para que esté en la misma escala.
     datos["vix"] = datos["vix"] / 100
     datos.head(25).tail()
     ```
@@ -526,6 +570,7 @@ a.  Dibujar la volatilidad realizada a 21 días y localizar en el gráfico la cr
     plt.figure(figsize=(10, 4))
     plt.plot(datos["rv21"], label="Volatilidad realizada (21 días)")
     plt.plot(datos["vix"], alpha=0.5, label="VIX")
+    # Sombreamos los periodos de crisis.
     for inicio, fin in [("2008-09", "2009-03"), ("2020-02", "2020-05"),
                         ("2022-01", "2022-10")]:
         plt.axvspan(pd.Timestamp(inicio), pd.Timestamp(fin),
@@ -545,6 +590,7 @@ a.  Calcular y dibujar las autocorrelaciones de los rendimientos $r_t$ y de sus 
 
     ```{python}
     retardos = range(1, 51)
+    # Autocorrelaciones de los rendimientos y de sus valores absolutos para cada retardo.
     acf = pd.DataFrame({
         "r": [datos["r"].autocorr(k) for k in retardos],
         "|r|": [datos["abs_r"].autocorr(k) for k in retardos]},
@@ -566,12 +612,15 @@ a.  Definir como variable objetivo el logaritmo de la volatilidad realizada de l
     Usamos el logaritmo porque la volatilidad es siempre positiva y muy asimétrica, y en escala logarítmica su distribución es mucho más parecida a una normal.
 
     ```{python}
+    # Desplazamos 21 días hacia atrás la volatilidad para que cada día tenga como objetivo la de los 21 días siguientes.
     datos["y"] = np.log(datos["rv21"].shift(-21))
     # Último día del periodo cuya volatilidad se predice.
     datos["fecha_objetivo"] = datos.index.to_series().shift(-21)
+    # Eliminamos los días sin objetivo o sin variables calculadas.
     datos = datos.dropna()
     variables = ["r", "abs_r", "rv5", "rv21", "vix"]
 
+    # Dividimos por fechas, dejando un mes de separación entre conjuntos para que los objetivos no se solapen.
     entrenamiento = datos.loc[:"2018-12-31"]
     validacion = datos.loc["2019-02-01":"2021-12-31"]
     test = datos.loc["2022-02-01":]
@@ -583,6 +632,7 @@ a.  Definir como variable objetivo el logaritmo de la volatilidad realizada de l
     La media y la desviación típica de la normalización se calculan **solo** con el conjunto de entrenamiento, para no usar información del futuro.
 
     ```{python}
+    # Ajustamos el escalador solo con el conjunto de entrenamiento.
     escalador = StandardScaler().fit(entrenamiento[variables])
     ```
     :::
@@ -595,12 +645,15 @@ a.  Construir, para cada conjunto, las ventanas de entrada con las variables nor
 
     ```{python}
     def crear_ventanas(X, y, longitud=60):
+        # Número de ventanas que se pueden formar.
         n = len(X) - longitud + 1
         Xs = np.stack([X[i:i + longitud] for i in range(n)])
+        # El objetivo de cada ventana es el de su último día.
         ys = y[longitud - 1:]
         return Xs.astype(np.float32), ys.astype(np.float32)
 
     def ventanas(conjunto):
+        # Normalizamos las variables y creamos las ventanas.
         X = escalador.transform(conjunto[variables])
         return crear_ventanas(X, conjunto["y"].to_numpy())
 
@@ -627,9 +680,12 @@ a.  Calcular las predicciones en el conjunto de test de los siguientes modelos d
     Para comparar todos los modelos con los mismos datos, las predicciones se calculan sobre los días de test que tienen ventana, es decir, a partir del día 60.
 
     ```{python}
+    # Días de test que tienen una ventana completa de 60 días.
     test_v = test.iloc[59:]
     predicciones = {
+        # Paseo aleatorio: la volatilidad futura es igual a la de los últimos 21 días.
         "Paseo aleatorio": np.log(test_v["rv21"]).to_numpy(),
+        # Media histórica: siempre la media del objetivo en el conjunto de entrenamiento.
         "Media histórica": np.full(len(test_v), entrenamiento["y"].mean())
     }
     ```
@@ -638,11 +694,14 @@ a.  Calcular las predicciones en el conjunto de test de los siguientes modelos d
 
     ```{python}
     def variables_har(conjunto):
+        # Volatilidad diaria anualizada (acotamos los rendimientos nulos para poder tomar logaritmos).
         rv1 = np.sqrt(252) * conjunto["abs_r"].clip(lower=1e-4)
+        # Variables del modelo HAR: logaritmos de la volatilidad diaria, semanal y mensual.
         return pd.DataFrame({"diaria": np.log(rv1),
                              "semanal": np.log(conjunto["rv5"]),
                              "mensual": np.log(conjunto["rv21"])})
 
+    # El modelo HAR es una regresión lineal sobre las tres volatilidades.
     har = LinearRegression()
     har.fit(variables_har(entrenamiento), entrenamiento["y"])
     predicciones["HAR"] = har.predict(variables_har(test_v))
@@ -667,12 +726,15 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
     class RedVolatilidad(nn.Module):
         def __init__(self, capa, n_ocultas=32, n_variables=5):
             super().__init__()
+            # Dropout del 10% en las entradas.
             self.dropout = nn.Dropout(0.1)
+            # Capa recurrente (LSTM o GRU) que recibe las 5 variables en cada paso.
             self.recurrente = capa(input_size=n_variables,
                                    hidden_size=n_ocultas, batch_first=True)
             self.densa = nn.Linear(n_ocultas, 1)
 
         def forward(self, X):
+            # Predecimos a partir del último estado oculto.
             estados, _ = self.recurrente(self.dropout(X))
             return self.densa(estados[:, -1, :]).squeeze(-1)
     ```
@@ -688,9 +750,11 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
         coste = nn.MSELoss()
         Xe, ye = torch.tensor(X_ent), torch.tensor(y_ent)
         Xv, yv = torch.tensor(X_val), torch.tensor(y_val)
+        # Mejor coste en validación, épocas seguidas sin mejora y costes de validación de cada época.
         mejor, sin_mejora, costes_val = np.inf, 0, []
         for epoca in range(epocas):
             red.train()
+            # Barajamos los ejemplos y los recorremos en lotes de 64.
             for lote in torch.randperm(len(Xe)).split(64):
                 optimizador.zero_grad()
                 perdida = coste(red(Xe[lote]), ye[lote])
@@ -698,17 +762,22 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
                 optimizador.step()
             red.eval()
             with torch.no_grad():
+                # Coste en el conjunto de validación al final de cada época.
                 costes_val.append(coste(red(Xv), yv).item())
+            # Guardamos una copia de los pesos cada vez que mejora el coste en validación.
             if costes_val[-1] < mejor:
                 mejor, sin_mejora = costes_val[-1], 0
                 mejores_pesos = copy.deepcopy(red.state_dict())
             else:
                 sin_mejora += 1
+                # Parada temprana si el coste no mejora durante paciencia épocas.
                 if sin_mejora == paciencia:
                     break
+        # Recuperamos los pesos de la mejor época.
         red.load_state_dict(mejores_pesos)
         return red, costes_val
 
+    # Entrenamos la red con una capa LSTM.
     lstm, costes_lstm = entrenar_red_volatilidad(nn.LSTM)
     print(f"Épocas: {len(costes_lstm)}, mejor coste en validación: "
           f"{min(costes_lstm):.4f}")
@@ -722,6 +791,7 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
         keras.utils.set_random_seed(semilla)
         modelo = keras.Sequential([
             keras.Input(shape=(60, 5)),
+            # Capa recurrente con 32 neuronas y dropout del 10% en las entradas.
             capa(32, dropout=0.1),
             keras.layers.Dense(1)])
         modelo.compile(optimizer=keras.optimizers.Adam(0.001),
@@ -730,6 +800,7 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
 
     def entrenar_red_volatilidad_keras(capa, semilla=42):
         modelo = crear_red_volatilidad(capa, semilla)
+        # Parada temprana que recupera los pesos de la mejor época.
         parada = keras.callbacks.EarlyStopping(
             patience=10, restore_best_weights=True)
         historial = modelo.fit(X_ent, y_ent,
@@ -738,6 +809,7 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
                                callbacks=[parada], verbose=0)
         return modelo, historial.history["val_loss"]
 
+    # Entrenamos la red con una capa LSTM.
     lstm_keras, costes_lstm_keras = entrenar_red_volatilidad_keras(
         keras.layers.LSTM)
     print(f"Épocas: {len(costes_lstm_keras)}, mejor coste en validación: "
@@ -759,6 +831,7 @@ a.  Repetir el apartado anterior sustituyendo la capa LSTM por una capa GRU.
     ## PyTorch
 
     ```{python}
+    # Entrenamos la red con una capa GRU.
     gru, costes_gru = entrenar_red_volatilidad(nn.GRU)
     print(f"Épocas: {len(costes_gru)}, mejor coste en validación: "
           f"{min(costes_gru):.4f}")
@@ -767,6 +840,7 @@ a.  Repetir el apartado anterior sustituyendo la capa LSTM por una capa GRU.
     ## Keras 3
 
     ```{python}
+    # Entrenamos la red con una capa GRU.
     gru_keras, costes_gru_keras = entrenar_red_volatilidad_keras(
         keras.layers.GRU)
     print(f"Épocas: {len(costes_gru_keras)}, mejor coste en validación: "
@@ -788,6 +862,7 @@ a.  Evaluar todos los modelos en el conjunto de test con la raíz del error cuad
     ```{python}
     with torch.no_grad():
         Xt = torch.tensor(X_test)
+        # Ponemos las redes en modo evaluación (sin dropout) y predecimos.
         predicciones["LSTM PyTorch"] = lstm.eval()(Xt).numpy()
         predicciones["GRU PyTorch"] = gru.eval()(Xt).numpy()
     for nombre, red in [("LSTM Keras", lstm_keras), ("GRU Keras", gru_keras)]:
@@ -795,9 +870,11 @@ a.  Evaluar todos los modelos en el conjunto de test con la raíz del error cuad
 
     def qlike(y, pred):
         # La varianza es el cuadrado de la volatilidad: exp(2 ln RV).
+        # Cociente entre la varianza observada y la predicha.
         cociente = np.exp(2 * y) / np.exp(2 * pred)
         return np.mean(cociente - np.log(cociente) - 1)
 
+    # Métricas de error de cada modelo.
     resultados = pd.DataFrame({
         "RMSE": {m: np.sqrt(np.mean((p - y_test) ** 2))
                  for m, p in predicciones.items()},
@@ -815,8 +892,10 @@ a.  Dibujar la volatilidad observada en el conjunto de test frente a la predicha
     Deshacemos el logaritmo para representar la volatilidad anualizada. Cada predicción se dibuja en la fecha a la que se refiere, es decir, 21 días bursátiles después del día en que se hace.
 
     ```{python}
+    # Fecha del último día del periodo cuya volatilidad se predice.
     fechas = test_v["fecha_objetivo"]
     plt.figure(figsize=(10, 4))
+    # Deshacemos el logaritmo para dibujar la volatilidad.
     plt.plot(fechas, np.exp(y_test), color="black", label="Observada")
     for modelo in ["HAR", "LSTM PyTorch", "GRU PyTorch"]:
         plt.plot(fechas, np.exp(predicciones[modelo]), label=modelo)

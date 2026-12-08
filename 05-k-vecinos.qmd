@@ -72,6 +72,7 @@ a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un 
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/ping%C3%BCinos.csv")
     df.head()
     ```
@@ -83,10 +84,12 @@ a.  Realizar un análisis exploratorio de los datos.
     ## Solución
 
     ```{python}
+    # Resumen estadístico de todas las variables (traspuesto para verlo mejor).
     df.describe(include="all").T
     ```
 
     ```{python}
+    # Contamos los valores perdidos de cada variable.
     df.isna().sum()
     ```
     :::
@@ -97,7 +100,9 @@ a.  Eliminar del data frame las columnas `Isla`, `Sexo` y `Peso` y eliminar las 
     ## Solución
 
     ```{python}
+    # Eliminamos las columnas, las filas con valores perdidos y renumeramos el índice.
     df = df.drop(columns=["Isla", "Sexo", "Peso"]).dropna().reset_index(drop=True)
+    # Variables predictivas del modelo.
     variables = ["Longitud_pico", "Profundidad_pico", "Longitud_ala"]
     df.shape
     ```
@@ -109,7 +114,9 @@ a.  Realizar un diagrama de dispersión tridimensional de las variables `Longitu
     ## Solución
 
     ```{python}
+    # Creamos unos ejes tridimensionales.
     ax = plt.figure(figsize=(7, 6)).add_subplot(projection="3d")
+    # Dibujamos los puntos de cada especie con un color distinto.
     for especie, grupo in df.groupby("Especie"):
         ax.scatter(grupo["Longitud_pico"], grupo["Profundidad_pico"], grupo["Longitud_ala"], label=especie)
     ax.set_xlabel("Longitud pico")
@@ -130,7 +137,9 @@ a.  Dividir el conjunto de datos en un conjunto de entrenamiento (80%) y un conj
 
     ```{python}
     from sklearn.model_selection import train_test_split
+    # Estratificamos según la especie para mantener la misma proporción de cada especie en los dos conjuntos.
     df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["Especie"], random_state=123)
+    # Separamos las variables predictivas de la especie y las convertimos en arrays.
     X_entrenamiento, y_entrenamiento = df_entrenamiento[variables].to_numpy(), df_entrenamiento["Especie"].to_numpy()
     X_test, y_test = df_test[variables].to_numpy(), df_test["Especie"].to_numpy()
     len(X_entrenamiento), len(X_test)
@@ -153,8 +162,10 @@ a.  Normalizar las variables `Longitud_pico`, `Profundidad_pico` y `Longitud_ala
     ## Desde cero
 
     ```{python}
+    # Medias y desviaciones típicas de cada variable en el conjunto de entrenamiento.
     medias = X_entrenamiento.mean(axis=0)
     desviaciones = X_entrenamiento.std(axis=0)
+    # Normalizamos el conjunto de entrenamiento.
     Z_entrenamiento = (X_entrenamiento - medias) / desviaciones
     # El conjunto de test se normaliza con las medias y desviaciones del conjunto de entrenamiento.
     Z_test = (X_test - medias) / desviaciones
@@ -165,6 +176,7 @@ a.  Normalizar las variables `Longitud_pico`, `Profundidad_pico` y `Longitud_ala
 
     ```{python}
     from sklearn.preprocessing import StandardScaler
+    # Ajustamos el normalizador con el conjunto de entrenamiento y lo aplicamos.
     normalizador = StandardScaler().fit(X_entrenamiento)
     normalizador.transform(X_entrenamiento)[:5]
     ```
@@ -194,12 +206,14 @@ a.  Construir un modelo de clasificación de K=11 vecinos más próximos (KNN) p
     ```{python}
     def distancias(A, B):
         """Matriz de distancias euclídeas entre las filas de A y las filas de B."""
+        # Usamos que ||a - b||^2 = ||a||^2 + ||b||^2 - 2 a·b para calcular todas las distancias a la vez.
         cuadrados = (A ** 2).sum(axis=1)[:, None] + (B ** 2).sum(axis=1)[None, :] - 2 * A @ B.T
         # Por errores de redondeo pueden salir valores negativos muy pequeños.
         return np.sqrt(np.maximum(cuadrados, 0))
 
     def votacion(etiquetas):
         """Devuelve la etiqueta más frecuente de un array."""
+        # Contamos cuántas veces aparece cada etiqueta.
         valores, frecuencias = np.unique(etiquetas, return_counts=True)
         return valores[frecuencias.argmax()]
 
@@ -211,6 +225,7 @@ a.  Construir un modelo de clasificación de K=11 vecinos más próximos (KNN) p
         # 3. Votación por mayoría entre las clases de los vecinos.
         return np.array([votacion(y_ent[v]) for v in vecinos])
 
+    # Clasificamos los pingüinos del conjunto de test con 11 vecinos.
     pred = knn_clasificar(Z_entrenamiento, y_entrenamiento, Z_test, k=11)
     pred[:10]
     ```
@@ -221,8 +236,10 @@ a.  Construir un modelo de clasificación de K=11 vecinos más próximos (KNN) p
     from sklearn.neighbors import KNeighborsClassifier
     from sklearn.pipeline import make_pipeline
 
+    # Encadenamos la normalización y el clasificador, de modo que la normalización se ajusta solo con los datos de entrenamiento.
     modelo = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=11))
     modelo.fit(X_entrenamiento, y_entrenamiento)
+    # Clasificamos los pingüinos del conjunto de test.
     pred_sk = modelo.predict(X_test)
     pred_sk[:10]
     ```
@@ -248,7 +265,9 @@ a.  Evaluar el modelo de KNN en el conjunto de test y calcular la matriz de conf
     ## Desde cero
 
     ```{python}
+    # Matriz de confusión.
     print(pd.crosstab(y_test, pred, rownames=["Real"], colnames=["Predicción"]))
+    # La exactitud es la proporción de predicciones correctas.
     print(f"Exactitud: {np.mean(pred == y_test):.4f}")
     ```
 
@@ -256,6 +275,7 @@ a.  Evaluar el modelo de KNN en el conjunto de test y calcular la matriz de conf
 
     ```{python}
     from sklearn import metrics
+    # Dibujamos la matriz de confusión.
     metrics.ConfusionMatrixDisplay.from_predictions(y_test, pred_sk)
     plt.show()
     print(f"Exactitud: {metrics.accuracy_score(y_test, pred_sk):.4f}")
@@ -286,24 +306,32 @@ a.  Explorar para qué número de vecinos (K) el modelo de KNN tiene mejor preci
     ```{python}
     def cv_knn(X, y, ks, n_pliegues=5, semilla=123):
         rng = np.random.default_rng(semilla)
+        # Barajamos los índices y los repartimos en pliegues.
         pliegues = np.array_split(rng.permutation(len(X)), n_pliegues)
         exactitudes = np.zeros((n_pliegues, len(ks)))
         for i, val in enumerate(pliegues):
+            # El pliegue i es el de validación y el resto son de entrenamiento.
             ent = np.concatenate([p for j, p in enumerate(pliegues) if j != i])
+            # Normalizamos con la media y la desviación típica de los datos de entrenamiento del pliegue.
             media, desv = X[ent].mean(axis=0), X[ent].std(axis=0)
             Z_ent, Z_val = (X[ent] - media) / desv, (X[val] - media) / desv
+            # Ordenamos los casos de entrenamiento por distancia a cada caso de validación (solo una vez para todos los K).
             vecinos = np.argsort(distancias(Z_val, Z_ent), axis=1)
             for j, k in enumerate(ks):
+                # Clasificamos con los k vecinos más cercanos y calculamos la exactitud.
                 pred = np.array([votacion(y[ent][v]) for v in vecinos[:, :k]])
                 exactitudes[i, j] = np.mean(pred == y[val])
+        # Media y desviación típica de la exactitud en los pliegues para cada K.
         return pd.DataFrame({"K": ks, "Exactitud": exactitudes.mean(axis=0), "Desv. típica": exactitudes.std(axis=0)})
 
+    # Valores de K que vamos a probar.
     ks = [1, 3, 5, 7, 9, 11, 13, 15]
     resultados = cv_knn(X_entrenamiento, y_entrenamiento, ks)
     resultados
     ```
 
     ```{python}
+    # Exactitud media para cada K con barras de error de una desviación típica.
     plt.errorbar(resultados["K"], resultados["Exactitud"], yerr=resultados["Desv. típica"], marker="o", capsize=3)
     plt.xlabel("Número de vecinos (K)")
     plt.ylabel("Exactitud (validación cruzada)")
@@ -315,16 +343,19 @@ a.  Explorar para qué número de vecinos (K) el modelo de KNN tiene mejor preci
     ```{python}
     from sklearn.model_selection import GridSearchCV, StratifiedKFold
 
+    # Búsqueda en rejilla del número de vecinos con validación cruzada estratificada de 5 pliegues.
     busqueda = GridSearchCV(
         make_pipeline(StandardScaler(), KNeighborsClassifier()),
         param_grid={"kneighborsclassifier__n_neighbors": ks},
         cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=123),
         scoring="accuracy")
+    # Ajustamos un modelo para cada valor de K y pliegue.
     busqueda.fit(X_entrenamiento, y_entrenamiento)
     pd.DataFrame(busqueda.cv_results_)[["param_kneighborsclassifier__n_neighbors", "mean_test_score", "std_test_score"]]
     ```
 
     ```{python}
+    # Número de vecinos con mayor exactitud media.
     busqueda.best_params_
     ```
     :::
@@ -342,7 +373,9 @@ a.  Predecir la especie de un pingüino con las siguientes características: lon
     Hay que normalizar el nuevo pingüino con las medias y desviaciones del conjunto de entrenamiento.
 
     ```{python}
+    # El nuevo pingüino debe ser una matriz con una fila.
     nuevo = np.array([[40, 20, 200]])
+    # Normalizamos el nuevo caso con las medias y desviaciones del conjunto de entrenamiento.
     knn_clasificar(Z_entrenamiento, y_entrenamiento, (nuevo - medias) / desviaciones, k=11)
     ```
 
@@ -350,12 +383,14 @@ a.  Predecir la especie de un pingüino con las siguientes características: lon
     El objeto `GridSearchCV` reentrena automáticamente el mejor modelo con todo el conjunto de entrenamiento, y el _pipeline_ se encarga de normalizar el nuevo caso.
 
     ```{python}
+    # La búsqueda en rejilla se reajusta con el mejor K y todo el conjunto de entrenamiento.
     busqueda.predict(nuevo)
     ```
 
     También podemos obtener la proporción de vecinos de cada especie, que se interpreta como la probabilidad estimada de cada clase.
 
     ```{python}
+    # Proporción de vecinos de cada especie.
     pd.DataFrame(busqueda.predict_proba(nuevo), columns=busqueda.classes_)
     ```
     :::
@@ -388,6 +423,7 @@ a.  Crear un data frame con los datos del archivo [`vinos.csv`](datos/vinos.csv)
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/vinos.csv")
     df.head()
     ```
@@ -403,6 +439,7 @@ a.  Realizar un análisis exploratorio de los datos.
     ```
 
     ```{python}
+    # Frecuencias de cada tipo de vino.
     df["tipo"].value_counts()
     ```
     :::
@@ -413,8 +450,10 @@ a.  Dividir el conjunto de datos en un conjunto de entrenamiento (80%) y un conj
     ## Solución
 
     ```{python}
+    # Variables físico-químicas.
     quimicas = ["acided_fija", "acided_volatil", "acido_citrico", "azucar_residual", "cloruro_sodico",
                 "dioxido_azufre_libre", "dioxido_azufre_total", "densidad", "ph", "sulfatos", "alcohol"]
+    # Estratificamos según el tipo de vino.
     df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["tipo"], random_state=123)
     X_entrenamiento, X_test = df_entrenamiento[quimicas].to_numpy(), df_test[quimicas].to_numpy()
     ```
@@ -426,9 +465,11 @@ a.  Normalizar las variables físico-químicas del vino.
     ## Solución
 
     ```{python}
+    # Normalizamos los dos conjuntos con las medias y desviaciones del conjunto de entrenamiento.
     medias, desviaciones = X_entrenamiento.mean(axis=0), X_entrenamiento.std(axis=0)
     Z_entrenamiento = (X_entrenamiento - medias) / desviaciones
     Z_test = (X_test - medias) / desviaciones
+    # Comprobamos que las variables normalizadas tienen media 0 y desviación típica 1.
     pd.DataFrame(Z_entrenamiento, columns=quimicas).describe().loc[["mean", "std"]].round(3)
     ```
 
@@ -446,7 +487,9 @@ a.  Construir un modelo de K vecinos más próximos para clasificar el vino como
 
     ```{python}
     y_entrenamiento, y_test = df_entrenamiento["tipo"].to_numpy(), df_test["tipo"].to_numpy()
+    # Valores impares de K de 1 a 15, para evitar empates en la votación entre dos clases.
     ks = list(range(1, 16, 2))
+    # Validación cruzada con 10 pliegues.
     resultados = cv_knn(X_entrenamiento, y_entrenamiento, ks, n_pliegues=10)
     resultados
     ```
@@ -454,6 +497,7 @@ a.  Construir un modelo de K vecinos más próximos para clasificar el vino como
     ## scikit-learn
 
     ```{python}
+    # Búsqueda en rejilla del número de vecinos con validación cruzada estratificada de 10 pliegues.
     busqueda_tipo = GridSearchCV(
         make_pipeline(StandardScaler(), KNeighborsClassifier()),
         param_grid={"kneighborsclassifier__n_neighbors": ks},
@@ -468,6 +512,7 @@ a.  Construir un modelo de K vecinos más próximos para clasificar el vino como
 
     ```{python}
     print(busqueda_tipo.best_params_)
+    # Evaluamos el modelo con el mejor K en el conjunto de test.
     print(f"Exactitud en test: {busqueda_tipo.score(X_test, y_test):.4f}")
     ```
     :::
@@ -491,6 +536,7 @@ a.  Construir otro modelo de K vecinos más próximos para predecir la calidad d
     def cv_knn_regresion(X, y, ks, n_pliegues=10, semilla=123):
         rng = np.random.default_rng(semilla)
         pliegues = np.array_split(rng.permutation(len(X)), n_pliegues)
+        # Matriz con el RMSE de cada pliegue (filas) y cada K (columnas).
         errores = np.zeros((n_pliegues, len(ks)))
         for i, val in enumerate(pliegues):
             ent = np.concatenate([p for j, p in enumerate(pliegues) if j != i])
@@ -500,11 +546,14 @@ a.  Construir otro modelo de K vecinos más próximos para predecir la calidad d
             for j, k in enumerate(ks):
                 # La predicción es la media de la respuesta de los k vecinos.
                 pred = y[ent][vecinos[:, :k]].mean(axis=1)
+                # RMSE de las predicciones del pliegue de validación.
                 errores[i, j] = np.sqrt(np.mean((pred - y[val]) ** 2))
         return pd.DataFrame({"K": ks, "RMSE": errores.mean(axis=0), "Desv. típica": errores.std(axis=0)})
 
+    # La calidad es ahora la variable objetivo.
     yc_entrenamiento, yc_test = df_entrenamiento["calidad"].to_numpy(), df_test["calidad"].to_numpy()
     ks = list(range(10, 31))
+    # Validación cruzada para K de 10 a 30 y gráfico del RMSE para cada K.
     resultados = cv_knn_regresion(X_entrenamiento, yc_entrenamiento, ks)
     plt.plot(resultados["K"], resultados["RMSE"], marker="o")
     plt.xlabel("Número de vecinos (K)")
@@ -518,12 +567,14 @@ a.  Construir otro modelo de K vecinos más próximos para predecir la calidad d
     from sklearn.neighbors import KNeighborsRegressor
     from sklearn.model_selection import KFold
 
+    # Búsqueda en rejilla del número de vecinos para el modelo de regresión.
     busqueda_calidad = GridSearchCV(
         make_pipeline(StandardScaler(), KNeighborsRegressor()),
         param_grid={"kneighborsregressor__n_neighbors": ks},
         cv=KFold(n_splits=10, shuffle=True, random_state=123),
         scoring="neg_root_mean_squared_error")
     busqueda_calidad.fit(X_entrenamiento, yc_entrenamiento)
+    # scikit-learn devuelve el RMSE con signo negativo, así que le cambiamos el signo.
     rmse_cv = -busqueda_calidad.cv_results_["mean_test_score"]
     plt.plot(ks, rmse_cv, marker="o")
     plt.xlabel("Número de vecinos (K)")
@@ -543,10 +594,14 @@ a.  Construir el modelo de K vecinos más próximos con el mejor valor de K y ev
 
     ```{python}
     def knn_regresion(X_ent, y_ent, X_nuevos, k):
+        # Índices de los k vecinos más cercanos de cada caso nuevo.
         vecinos = np.argsort(distancias(X_nuevos, X_ent), axis=1)[:, :k]
+        # La predicción es la media de la respuesta de los vecinos.
         return y_ent[vecinos].mean(axis=1)
 
+    # K con menor RMSE en la validación cruzada.
     k_mejor = int(resultados.loc[resultados["RMSE"].idxmin(), "K"])
+    # Predecimos la calidad de los vinos de test y calculamos el RMSE y el R2.
     pred = knn_regresion(Z_entrenamiento, yc_entrenamiento, Z_test, k_mejor)
     print(f"Mejor K: {k_mejor}")
     print(f"RMSE en test: {np.sqrt(np.mean((pred - yc_test) ** 2)):.4f}")
@@ -556,6 +611,7 @@ a.  Construir el modelo de K vecinos más próximos con el mejor valor de K y ev
     ## scikit-learn
 
     ```{python}
+    # Predecimos con el mejor modelo de la búsqueda en rejilla y lo evaluamos.
     pred_sk = busqueda_calidad.predict(X_test)
     print(f"Mejor K: {busqueda_calidad.best_params_}")
     print(f"RMSE en test: {metrics.root_mean_squared_error(yc_test, pred_sk):.4f}")

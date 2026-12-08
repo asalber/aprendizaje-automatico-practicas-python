@@ -67,6 +67,7 @@ a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un 
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/ping%C3%BCinos.csv")
     df.head()
     ```
@@ -79,14 +80,17 @@ a.  Realizar un análisis exploratorio de los datos.
     El método [`describe`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.describe.html) calcula los estadísticos descriptivos principales de cada columna y con `isna().sum()` contamos los valores perdidos.
 
     ```{python}
+    # Resumen estadístico de todas las variables (traspuesto para verlo mejor).
     df.describe(include="all").T
     ```
 
     ```{python}
+    # Contamos los valores perdidos de cada variable.
     df.isna().sum()
     ```
 
     ```{python}
+    # Matriz de diagramas de dispersión coloreando los puntos según la especie.
     sns.pairplot(df, hue="Especie", corner=True, plot_kws={"alpha": 0.6})
     plt.show()
     ```
@@ -98,7 +102,9 @@ a.  Eliminar del data frame las columnas `Isla`, `Sexo` y `Peso` y eliminar las 
     ## Solución
 
     ```{python}
+    # Eliminamos las columnas, las filas con valores perdidos y renumeramos el índice.
     df = df.drop(columns=["Isla", "Sexo", "Peso"]).dropna().reset_index(drop=True)
+    # Variables numéricas con las que vamos a trabajar.
     variables = ["Longitud_pico", "Profundidad_pico", "Longitud_ala"]
     df.shape
     ```
@@ -127,15 +133,20 @@ a.  Realizar un análisis de correlación entre las variables numéricas del con
     Si centramos las columnas de la matriz de datos $X$ y las dividimos por su norma, la matriz de correlación es simplemente $Z^\top Z$.
 
     ```{python}
+    # Matriz de datos con las variables numéricas.
     X = df[variables].to_numpy()
+    # Centramos las variables restando su media.
     Xc = X - X.mean(axis=0)
+    # Dividimos cada columna centrada entre su norma.
     Z = Xc / np.linalg.norm(Xc, axis=0)
+    # El producto escalar de las columnas normalizadas es la matriz de correlaciones.
     Z.T @ Z
     ```
 
     ## pandas y seaborn
 
     ```{python}
+    # Mapa de calor de la matriz de correlaciones.
     sns.heatmap(df[variables].corr(), annot=True, cmap="coolwarm", vmin=-1, vmax=1)
     plt.show()
     ```
@@ -153,7 +164,9 @@ a.  Realizar un diagrama de dispersión tridimensional de las variables `Longitu
     ## Solución
 
     ```{python}
+    # Creamos unos ejes tridimensionales.
     ax = plt.figure(figsize=(7, 6)).add_subplot(projection="3d")
+    # Dibujamos los puntos de cada especie con un color distinto.
     for especie, grupo in df.groupby("Especie"):
         ax.scatter(grupo["Longitud_pico"], grupo["Profundidad_pico"], grupo["Longitud_ala"], label=especie)
     ax.set_xlabel("Longitud pico")
@@ -198,14 +211,18 @@ a.  Calcular los componentes principales del conjunto de variables numéricas y 
         S = Z.T @ Z / len(Z)
         # 3. Autovalores y autovectores (eigh los devuelve en orden creciente).
         autovalores, autovectores = np.linalg.eigh(S)
+        # Ordenamos los autovalores y autovectores de mayor a menor autovalor.
         orden = np.argsort(autovalores)[::-1]
         autovalores, autovectores = autovalores[orden], autovectores[:, orden]
         # 4. Proyectamos los datos sobre los autovectores.
         componentes = Z @ autovectores
         return autovalores, autovectores, componentes
 
+    # Calculamos los componentes principales.
     autovalores, autovectores, componentes = pca(X)
+    # Proporción de la varianza total explicada por cada componente.
     varianza_explicada = autovalores / autovalores.sum()
+    # Tabla con los autovalores y la varianza explicada y acumulada.
     pd.DataFrame({"Autovalor": autovalores,
                   "% Varianza": 100 * varianza_explicada,
                   "% Varianza acumulada": 100 * np.cumsum(varianza_explicada)},
@@ -218,7 +235,9 @@ a.  Calcular los componentes principales del conjunto de variables numéricas y 
     from sklearn.preprocessing import StandardScaler
     from sklearn.decomposition import PCA
 
+    # Normalizamos las variables.
     Z = StandardScaler().fit_transform(df[variables])
+    # Ajustamos el modelo de componentes principales.
     modelo_pca = PCA().fit(Z)
     pd.DataFrame({"Autovalor": modelo_pca.explained_variance_,
                   "% Varianza": 100 * modelo_pca.explained_variance_ratio_},
@@ -231,6 +250,7 @@ a.  Calcular los componentes principales del conjunto de variables numéricas y 
     El primer componente explica casi el 67% de la varianza y los dos primeros más del 92%, por lo que podemos representar los datos en el plano de los dos primeros componentes sin perder mucha información.
 
     ```{python}
+    # Diagrama de barras con el porcentaje de varianza explicada por cada componente.
     plt.bar(["CP1", "CP2", "CP3"], 100 * varianza_explicada)
     plt.ylabel("% de varianza explicada")
     plt.show()
@@ -246,6 +266,7 @@ a.  Mostrar los autovectores
     ## Desde cero
 
     ```{python}
+    # Cada columna es un autovector con los coeficientes de las variables en el componente.
     pd.DataFrame(autovectores, index=variables, columns=["CP1", "CP2", "CP3"])
     ```
 
@@ -253,6 +274,7 @@ a.  Mostrar los autovectores
     En `scikit-learn` los autovectores están en las filas del atributo `components_`.
 
     ```{python}
+    # En scikit-learn los autovectores están en las filas de components_.
     pd.DataFrame(modelo_pca.components_.T, index=variables, columns=["CP1", "CP2", "CP3"])
     ```
     :::
@@ -266,8 +288,10 @@ a.  Dibujar un gráfico de dispersión de los dos primeros componentes principal
     ## Solución
 
     ```{python}
+    # Data frame con los dos primeros componentes y la especie.
     df_cp = pd.DataFrame(componentes[:, :2], columns=["CP1", "CP2"])
     df_cp["Especie"] = df["Especie"]
+    # Diagrama de dispersión de los dos primeros componentes.
     sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Especie")
     plt.show()
     ```
@@ -303,14 +327,17 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     ```{python}
     def kmedias(X, k, max_iter=100, n_init=10, semilla=123):
         """Agrupamiento de las filas de X en k grupos con el algoritmo de Lloyd."""
+        # Generador de números aleatorios con semilla para que los resultados sean reproducibles.
         rng = np.random.default_rng(semilla)
         mejor = None
+        # Repetimos el algoritmo n_init veces con distintos centroides iniciales.
         for _ in range(n_init):
             # 1. Elegimos k puntos al azar como centroides iniciales.
             centroides = X[rng.choice(len(X), size=k, replace=False)]
             for _ in range(max_iter):
                 # 2. Distancias al cuadrado de cada punto a cada centroide (matriz n x k).
                 distancias = ((X[:, None, :] - centroides[None, :, :]) ** 2).sum(axis=2)
+                # Asignamos cada punto al grupo del centroide más cercano.
                 grupos = distancias.argmin(axis=1)
                 # 3. Recalculamos los centroides como la media de los puntos de cada grupo.
                 nuevos = np.array([X[grupos == j].mean(axis=0) for j in range(k)])
@@ -318,13 +345,17 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
                 if np.allclose(nuevos, centroides):
                     break
                 centroides = nuevos
+            # Suma de las distancias al cuadrado de cada punto a su centroide (WSS).
             wss = distancias.min(axis=1).sum()
+            # Nos quedamos con el agrupamiento de menor WSS.
             if mejor is None or wss < mejor[2]:
                 mejor = (grupos, centroides, wss)
         return mejor
 
+    # Normalizamos las variables.
     Z = (X - X.mean(axis=0)) / X.std(axis=0)
     # Método del codo.
+    # Calculamos la WSS para k de 1 a 10.
     wss = [kmedias(Z, k)[2] for k in range(1, 11)]
     plt.plot(range(1, 11), wss, marker="o")
     plt.xlabel("Número de grupos (k)")
@@ -335,9 +366,11 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     El codo se produce en $k=3$, que coincide con el número de especies.
 
     ```{python}
+    # Agrupamos en 3 grupos y añadimos el grupo de cada pingüino a los data frames.
     grupos, centroides, _ = kmedias(Z, 3)
     df["Grupo"] = grupos
     df_cp["Grupo"] = grupos.astype(str)
+    # Coloreamos según el grupo y usamos la forma del punto para la especie.
     sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo", style="Especie")
     plt.show()
     ```
@@ -347,6 +380,7 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     ```{python}
     from sklearn.cluster import KMeans
 
+    # Calculamos la WSS (atributo inertia_) para k de 1 a 10.
     wss = [KMeans(n_clusters=k, n_init=10, random_state=123).fit(Z).inertia_ for k in range(1, 11)]
     plt.plot(range(1, 11), wss, marker="o")
     plt.xlabel("Número de grupos (k)")
@@ -355,7 +389,9 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     ```
 
     ```{python}
+    # Ajustamos el modelo de las k-medias con 3 grupos.
     kmeans = KMeans(n_clusters=3, n_init=10, random_state=123).fit(Z)
+    # El atributo labels_ contiene el grupo asignado a cada punto.
     df_cp["Grupo sklearn"] = kmeans.labels_.astype(str)
     sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo sklearn", style="Especie")
     plt.show()
@@ -372,6 +408,7 @@ a.  Obtener una tabla de contingencia para ver la relación entre las especies d
     Con la función [`crosstab`](https://pandas.pydata.org/docs/reference/api/pandas.crosstab.html) de `pandas`.
 
     ```{python}
+    # Tabla de frecuencias cruzada de especies y grupos.
     tabla = pd.crosstab(df["Especie"], df["Grupo"])
     tabla
     ```
@@ -402,13 +439,18 @@ a.  Calcular la kappa de Cohen para ver la concordancia entre las especies de pi
     # Emparejamos cada grupo con una especie maximizando las coincidencias.
     filas, columnas = linear_sum_assignment(-tabla.to_numpy())
     emparejamiento = {tabla.columns[c]: tabla.index[f] for f, c in zip(filas, columnas)}
+    # Asignamos a cada pingüino la especie emparejada con su grupo.
     df["Especie_grupo"] = df["Grupo"].map(emparejamiento)
 
     def kappa_cohen(a, b):
         tabla = pd.crosstab(a, b).to_numpy()
+        # Número total de observaciones.
         n = tabla.sum()
+        # Proporción de acuerdo observada (diagonal de la tabla).
         po = np.trace(tabla) / n
+        # Proporción de acuerdo esperada por azar a partir de las frecuencias marginales.
         pe = (tabla.sum(axis=1) * tabla.sum(axis=0)).sum() / n ** 2
+        # Kappa de Cohen.
         return (po - pe) / (1 - pe)
 
     kappa_cohen(df["Especie"], df["Especie_grupo"])
@@ -418,6 +460,7 @@ a.  Calcular la kappa de Cohen para ver la concordancia entre las especies de pi
 
     ```{python}
     from sklearn.metrics import cohen_kappa_score
+    # Calculamos la kappa de Cohen con scikit-learn.
     cohen_kappa_score(df["Especie"], df["Especie_grupo"])
     ```
     :::
@@ -451,6 +494,7 @@ a.  Realizar un análisis de agrupamiento jerárquico de las especies de pingüi
         n = len(X)
         # Matriz de distancias euclídeas entre todos los pares de puntos.
         D = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))
+        # Ponemos infinito en la diagonal para no fusionar un grupo consigo mismo.
         np.fill_diagonal(D, np.inf)
         grupos = np.arange(n)       # grupo al que pertenece cada punto
         activos = n                 # número de grupos actuales
@@ -463,11 +507,13 @@ a.  Realizar un análisis de agrupamiento jerárquico de las especies de pingüi
             D[i, i] = np.inf
             D[j, :] = np.inf
             D[:, j] = np.inf
+            # Los puntos del grupo j pasan al grupo i.
             grupos[grupos == j] = i
             activos -= 1
         # Renumeramos los grupos de 0 a k-1.
         return np.unique(grupos, return_inverse=True)[1]
 
+    # Agrupamos en 3 grupos y comparamos con las especies.
     grupos_jer = jerarquico_completo(Z, 3)
     pd.crosstab(df["Especie"], grupos_jer)
     ```
@@ -477,14 +523,17 @@ a.  Realizar un análisis de agrupamiento jerárquico de las especies de pingüi
     ```{python}
     from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
 
+    # Calculamos los enlaces del agrupamiento jerárquico con enlace completo.
     enlaces = linkage(Z, method="complete")
     plt.figure(figsize=(10, 5))
+    # Dibujamos el dendrograma coloreando los 3 grupos superiores.
     dendrogram(enlaces, color_threshold=enlaces[-3, 2], no_labels=True)
     plt.ylabel("Distancia")
     plt.show()
     ```
 
     ```{python}
+    # Cortamos el dendrograma para obtener 3 grupos.
     grupos_scipy = fcluster(enlaces, t=3, criterion="maxclust")
     pd.crosstab(df["Especie"], grupos_scipy)
     ```
@@ -493,10 +542,13 @@ a.  Realizar un análisis de agrupamiento jerárquico de las especies de pingüi
     Para ver qué especies quedan en cada rama del dendograma, podemos colorear las etiquetas de las hojas según la especie.
 
     ```{python}
+    # Color de cada especie.
     colores = {"Adelie": "tab:blue", "Chinstrap": "tab:orange", "Gentoo": "tab:green"}
     plt.figure(figsize=(10, 5))
+    # Dibujamos el dendrograma con la especie de cada pingüino como etiqueta.
     d = dendrogram(enlaces, color_threshold=enlaces[-3, 2], labels=df["Especie"].to_list())
     ax = plt.gca()
+    # Coloreamos cada etiqueta según la especie.
     for etiqueta in ax.get_xticklabels():
         etiqueta.set_color(colores[etiqueta.get_text()])
         etiqueta.set_fontsize(3)
@@ -516,6 +568,7 @@ a.  Cargar el conjunto de datos del archivo [`glaucoma.csv`](datos/glaucoma.csv)
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/glaucoma.csv")
     df.head()
     ```
@@ -531,10 +584,12 @@ a.  Realizar un análisis exploratorio de los datos.
     ```
 
     ```{python}
+    # Frecuencias de cada diagnóstico.
     df["Glaucoma"].value_counts()
     ```
 
     ```{python}
+    # Resumen estadístico de las variables numéricas.
     df.describe().T
     ```
     :::
@@ -545,8 +600,10 @@ a.  Estudiar la correlación entre las variables numéricas del conjunto de dato
     ## Solución
 
     ```{python}
+    # Seleccionamos las variables numéricas.
     variables = df.select_dtypes("number").columns
     plt.figure(figsize=(10, 8))
+    # Mapa de calor de la matriz de correlaciones.
     sns.heatmap(df[variables].corr(), cmap="coolwarm", vmin=-1, vmax=1)
     plt.show()
     ```
@@ -564,9 +621,11 @@ a.  Calcular los componentes principales del conjunto de variables numéricas y 
     Reutilizamos la función `pca` definida en el ejercicio anterior.
 
     ```{python}
+    # Calculamos los componentes principales con la función pca definida antes.
     X = df[variables].to_numpy()
     autovalores, autovectores, componentes = pca(X)
     varianza_explicada = autovalores / autovalores.sum()
+    # Barras con la varianza explicada por cada componente y línea con la varianza acumulada.
     plt.bar(range(1, len(autovalores) + 1), 100 * varianza_explicada)
     plt.plot(range(1, len(autovalores) + 1), 100 * np.cumsum(varianza_explicada), color="tab:red", marker="o")
     plt.xlabel("Componente principal")
@@ -579,6 +638,7 @@ a.  Calcular los componentes principales del conjunto de variables numéricas y 
 
     ```{python}
     Z = StandardScaler().fit_transform(X)
+    # Con un número entre 0 y 1, PCA se queda con los componentes necesarios para explicar esa proporción de varianza.
     modelo_pca = PCA(n_components=0.9).fit(Z)
     print("Componentes necesarios para explicar el 90% de la varianza:", modelo_pca.n_components_)
     np.round(modelo_pca.explained_variance_ratio_, 3)
@@ -592,6 +652,7 @@ a.  Dibujar un diagrama de dispersión de los dos primeros componentes principal
     ## Solución
 
     ```{python}
+    # Data frame con los dos primeros componentes y el diagnóstico.
     df_cp = pd.DataFrame(componentes[:, :2], columns=["CP1", "CP2"])
     df_cp["Glaucoma"] = df["Glaucoma"]
     sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Glaucoma", alpha=0.7)
@@ -610,6 +671,7 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     ## Desde cero
 
     ```{python}
+    # Normalizamos las variables y calculamos la WSS para k de 1 a 10.
     Z = (X - X.mean(axis=0)) / X.std(axis=0)
     wss = [kmedias(Z, k)[2] for k in range(1, 11)]
     plt.plot(range(1, 11), wss, marker="o")
@@ -621,6 +683,7 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     No hay un codo claro, así que tomamos $k=2$ para comparar los grupos con el diagnóstico.
 
     ```{python}
+    # Agrupamos en 2 grupos.
     grupos, _, _ = kmedias(Z, 2)
     df_cp["Grupo"] = grupos.astype(str)
     sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo", style="Glaucoma", alpha=0.7)
@@ -630,6 +693,7 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     ## scikit-learn
 
     ```{python}
+    # Ajustamos el modelo de las k-medias con 2 grupos.
     kmeans = KMeans(n_clusters=2, n_init=10, random_state=123).fit(Z)
     df_cp["Grupo sklearn"] = kmeans.labels_.astype(str)
     sns.scatterplot(data=df_cp, x="CP1", y="CP2", hue="Grupo sklearn", style="Glaucoma", alpha=0.7)
@@ -638,6 +702,7 @@ a.  Realizar un agrupamiento en grupos utilizando el método de las $k$-medias y
     :::
 
     ```{python}
+    # Comparamos los grupos con el diagnóstico.
     pd.crosstab(df["Glaucoma"], grupos)
     ```
     :::

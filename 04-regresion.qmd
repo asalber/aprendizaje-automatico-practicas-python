@@ -59,6 +59,7 @@ a.  Cargar los datos del archivo [`medidas-fisicas.csv`](datos/medidas-fisicas.c
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/medidas-fisicas.csv")
     df.head()
     ```
@@ -70,10 +71,12 @@ a.  Realizar un análisis exploratorio de los datos.
     ## Solución
 
     ```{python}
+    # Resumen estadístico de todas las variables (traspuesto para verlo mejor).
     df.describe(include="all").T
     ```
 
     ```{python}
+    # Contamos los valores perdidos de cada variable.
     df.isna().sum()
     ```
 
@@ -86,6 +89,7 @@ a.  Preprocesar el conjunto de datos filtrando las personas mayores de edad y el
     ## Solución
 
     ```{python}
+    # Filtramos los mayores de edad, eliminamos las filas con valores perdidos y renumeramos el índice.
     df = df[df["Edad"] >= 18].dropna().reset_index(drop=True)
     df.describe().T
     ```
@@ -102,6 +106,7 @@ a.  Dibujar un diagrama de relación entre todos los pares de variables del conj
     ## Solución
 
     ```{python}
+    # Matriz de diagramas de dispersión coloreando los puntos según el sexo.
     sns.pairplot(df, hue="Sexo", plot_kws={"alpha": 0.3, "s": 10})
     plt.show()
     ```
@@ -127,9 +132,12 @@ a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 8
     Basta con barajar aleatoriamente los índices de las filas y quedarse con el primer 80% para entrenamiento.
 
     ```{python}
+    # Generador de números aleatorios con semilla para que la partición sea reproducible.
     rng = np.random.default_rng(123)
+    # Barajamos los índices de las filas.
     indices = rng.permutation(len(df))
     n_entrenamiento = int(0.8 * len(df))
+    # El 80% primero de los índices barajados es para entrenamiento y el resto para test.
     df_entrenamiento = df.iloc[indices[:n_entrenamiento]]
     df_test = df.iloc[indices[n_entrenamiento:]]
     len(df_entrenamiento), len(df_test)
@@ -139,6 +147,7 @@ a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 8
 
     ```{python}
     from sklearn.model_selection import train_test_split
+    # Dividimos el data frame reservando el 20% para test.
     df_entrenamiento, df_test = train_test_split(df, test_size=0.2, random_state=123)
     len(df_entrenamiento), len(df_test)
     ```
@@ -151,6 +160,7 @@ a.  Dibujar el diagrama de dispersión de la estatura y el peso.
     ## Solución
 
     ```{python}
+    # Diagrama de dispersión con los datos de entrenamiento.
     sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", alpha=0.3)
     plt.title("Diagrama de dispersión de la estatura y el peso")
     plt.show()
@@ -180,16 +190,19 @@ a.  Construir un modelo de regresión lineal para predecir el peso en función d
     def matriz_diseño(X):
         """Añade una columna de unos a la matriz de variables predictivas."""
         X = np.asarray(X, dtype=float).reshape(len(X), -1)
+        # La columna de unos corresponde al término independiente.
         return np.column_stack([np.ones(len(X)), X])
 
     def ajustar_mco(X, y):
         """Coeficientes de mínimos cuadrados ordinarios resolviendo las ecuaciones normales."""
         X = matriz_diseño(X)
+        # Resolvemos las ecuaciones normales (X^T X) beta = X^T y.
         return np.linalg.solve(X.T @ X, X.T @ y)
 
     def predecir_lineal(beta, X):
         return matriz_diseño(X) @ beta
 
+    # Ajustamos el modelo con los datos de entrenamiento.
     beta = ajustar_mco(df_entrenamiento["Estatura"], df_entrenamiento["Peso"])
     print(f"Peso = {beta[0]:.4f} + {beta[1]:.4f} * Estatura")
     ```
@@ -202,6 +215,7 @@ a.  Construir un modelo de regresión lineal para predecir el peso en función d
     moviendo los coeficientes en la dirección contraria al gradiente $\nabla J(\beta) = -\frac{2}{n}X^\top(y - X\beta)$. Para que el algoritmo converja rápido conviene normalizar la variable predictiva.
 
     ```{python}
+    # Extraemos la estatura y el peso como arrays.
     x = df_entrenamiento["Estatura"].to_numpy()
     y = df_entrenamiento["Peso"].to_numpy()
     # Normalizamos la estatura.
@@ -212,14 +226,19 @@ a.  Construir un modelo de regresión lineal para predecir el peso en función d
     tasa = 0.1
     historial = []
     for paso in range(200):
+        # Residuos del modelo con los coeficientes actuales.
         residuos = y - X @ b
+        # Gradiente del error cuadrático medio respecto a los coeficientes.
         gradiente = -2 / len(y) * X.T @ residuos
+        # Actualizamos los coeficientes en la dirección opuesta al gradiente.
         b = b - tasa * gradiente
+        # Guardamos el error cuadrático medio de cada iteración.
         historial.append(np.mean(residuos ** 2))
     # Deshacemos la normalización para obtener los coeficientes en la escala original.
     b1 = b[1] / desv
     b0 = b[0] - b1 * media
     print(f"Peso = {b0:.4f} + {b1:.4f} * Estatura")
+    # Evolución del error cuadrático medio a lo largo de las iteraciones.
     plt.plot(historial)
     plt.xlabel("Iteración")
     plt.ylabel("Error cuadrático medio")
@@ -230,7 +249,9 @@ a.  Construir un modelo de regresión lineal para predecir el peso en función d
 
     ```{python}
     from sklearn.linear_model import LinearRegression
+    # Ajustamos el modelo (las variables predictivas deben pasarse como data frame o matriz).
     modelo = LinearRegression().fit(df_entrenamiento[["Estatura"]], df_entrenamiento["Peso"])
+    # El término independiente está en intercept_ y los coeficientes en coef_.
     print(f"Peso = {modelo.intercept_:.4f} + {modelo.coef_[0]:.4f} * Estatura")
     ```
     :::
@@ -245,8 +266,9 @@ a.  Dibujar el modelo de regresión lineal sobre el diagrama de dispersión de l
 
     ```{python}
     sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", alpha=0.3)
-    x_recta = np.linspace(df["Estatura"].min(), df["Estatura"].max(), 100)
-    plt.plot(x_recta, predecir_lineal(beta, x_recta), color="tab:red")
+    # Valores de la estatura en los que evaluamos el modelo para dibujar la recta.
+    xs = np.linspace(df["Estatura"].min(), df["Estatura"].max(), 100)
+    plt.plot(xs, predecir_lineal(beta, xs), color="tab:red")
     plt.title("Recta de regresión del peso sobre la estatura")
     plt.show()
     ```
@@ -261,7 +283,9 @@ a.  Predecir el peso de las personas del conjunto de test utilizando el modelo d
     ## Desde cero
 
     ```{python}
+    # Hacemos una copia para poder añadir columnas al conjunto de test.
     df_test = df_test.copy()
+    # Predecimos el peso a partir de la estatura.
     df_test["Peso_predicho"] = predecir_lineal(beta, df_test["Estatura"])
     df_test.head()
     ```
@@ -269,6 +293,7 @@ a.  Predecir el peso de las personas del conjunto de test utilizando el modelo d
     ## scikit-learn
 
     ```{python}
+    # Predicciones del modelo de scikit-learn para las primeras personas de test.
     modelo.predict(df_test[["Estatura"]])[:5]
     ```
     :::
@@ -281,7 +306,7 @@ a.  Dibujar los errores predictivos entre el peso real y el peso predicho en el 
 
     ```{python}
     sns.scatterplot(data=df_test, x="Estatura", y="Peso", alpha=0.4)
-    plt.plot(x_recta, predecir_lineal(beta, x_recta), color="tab:red")
+    plt.plot(xs, predecir_lineal(beta, xs), color="tab:red")
     # Dibujamos un segmento vertical entre cada valor real y su predicción.
     plt.vlines(df_test["Estatura"], df_test["Peso"], df_test["Peso_predicho"], color="gray", alpha=0.3)
     plt.title("Errores predictivos en el conjunto de test")
@@ -308,12 +333,15 @@ a.  Evaluar el modelo de regresión lineal calculando el error cuadrático medio
 
     ```{python}
     def rmse(y, y_pred):
+        # Raíz cuadrada de la media de los errores al cuadrado.
         return np.sqrt(np.mean((np.asarray(y) - np.asarray(y_pred)) ** 2))
 
     def r2(y, y_pred):
         y, y_pred = np.asarray(y), np.asarray(y_pred)
+        # Uno menos la proporción de la variabilidad del objetivo que no explica el modelo.
         return 1 - np.sum((y - y_pred) ** 2) / np.sum((y - y.mean()) ** 2)
 
+    # Evaluamos el modelo en el conjunto de test.
     print(f"RMSE: {rmse(df_test['Peso'], df_test['Peso_predicho']):.4f}")
     print(f"R2: {r2(df_test['Peso'], df_test['Peso_predicho']):.4f}")
     ```
@@ -322,6 +350,7 @@ a.  Evaluar el modelo de regresión lineal calculando el error cuadrático medio
 
     ```{python}
     from sklearn import metrics
+    # Calculamos las mismas métricas con scikit-learn.
     print(f"RMSE: {metrics.root_mean_squared_error(df_test['Peso'], df_test['Peso_predicho']):.4f}")
     print(f"R2: {metrics.r2_score(df_test['Peso'], df_test['Peso_predicho']):.4f}")
     ```
@@ -346,9 +375,12 @@ a.  Incluir en el modelo de regresión lineal la variable sexo como variable cat
     ```{python}
     def predictoras(df, columnas):
         """Matriz de variables predictivas con las variables categóricas codificadas como dummies."""
+        # drop_first=True elimina la primera categoría, que queda como categoría de referencia.
         return pd.get_dummies(df[columnas], drop_first=True, dtype=float)
 
+    # Matriz de variables predictivas con el sexo codificado como variable indicadora.
     X_entrenamiento = predictoras(df_entrenamiento, ["Estatura", "Sexo"])
+    # Ajustamos el modelo y mostramos los coeficientes con el nombre de cada variable.
     beta_sexo = ajustar_mco(X_entrenamiento, df_entrenamiento["Peso"])
     pd.Series(beta_sexo, index=["Término independiente"] + list(X_entrenamiento.columns))
     ```
@@ -356,6 +388,7 @@ a.  Incluir en el modelo de regresión lineal la variable sexo como variable cat
     ## scikit-learn
 
     ```{python}
+    # Ajustamos el mismo modelo con scikit-learn.
     modelo_sexo = LinearRegression().fit(X_entrenamiento, df_entrenamiento["Peso"])
     modelo_sexo.intercept_, modelo_sexo.coef_
     ```
@@ -371,10 +404,12 @@ a.  Dibujar el modelo de regresión lineal con la variable sexo sobre el diagram
     El modelo da lugar a dos rectas paralelas, una para cada sexo.
 
     ```{python}
+    # Diagrama de dispersión coloreando los puntos según el sexo.
     sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", hue="Sexo", alpha=0.3)
+    # Dibujamos una recta para cada sexo (la variable indicadora vale 1 para las mujeres).
     for sexo, color in [("hombre", "tab:blue"), ("mujer", "tab:orange")]:
         indicador = 1.0 if sexo == "mujer" else 0.0
-        plt.plot(x_recta, beta_sexo[0] + beta_sexo[1] * x_recta + beta_sexo[2] * indicador, color=color)
+        plt.plot(xs, beta_sexo[0] + beta_sexo[1] * xs + beta_sexo[2] * indicador, color=color)
     plt.show()
     ```
     :::
@@ -385,8 +420,10 @@ a.  Predecir el peso de las personas del conjunto de test utilizando el modelo d
     ## Solución
 
     ```{python}
+    # Preparamos el conjunto de test igual que el de entrenamiento y predecimos el peso.
     X_test = predictoras(df_test, ["Estatura", "Sexo"])
     pred = predecir_lineal(beta_sexo, X_test)
+    # Evaluamos el modelo en el conjunto de test.
     print(f"RMSE: {rmse(df_test['Peso'], pred):.4f}")
     print(f"R2: {r2(df_test['Peso'], pred):.4f}")
     ```
@@ -403,7 +440,9 @@ a.  Construir un nuevo modelo que explique el peso en función de la estatura y 
     ## Desde cero
 
     ```{python}
+    # Matriz de variables predictivas con la estatura y los días de deporte.
     X_entrenamiento = predictoras(df_entrenamiento, ["Estatura", "DiasDeporte"])
+    # Ajustamos el modelo y mostramos los coeficientes con el nombre de cada variable.
     beta_deporte = ajustar_mco(X_entrenamiento, df_entrenamiento["Peso"])
     pd.Series(beta_deporte, index=["Término independiente"] + list(X_entrenamiento.columns))
     ```
@@ -411,6 +450,7 @@ a.  Construir un nuevo modelo que explique el peso en función de la estatura y 
     ## scikit-learn
 
     ```{python}
+    # Ajustamos el mismo modelo con scikit-learn.
     modelo_deporte = LinearRegression().fit(X_entrenamiento, df_entrenamiento["Peso"])
     modelo_deporte.intercept_, modelo_deporte.coef_
     ```
@@ -424,10 +464,12 @@ a.  Dibujar el modelo de regresión lineal con la variable deporte sobre el diag
     Dibujamos una recta para cada número de días de deporte.
 
     ```{python}
+    # Un color para cada número de días de deporte (de 0 a 7).
     paleta = sns.color_palette("viridis", 8)
     sns.scatterplot(data=df_entrenamiento, x="Estatura", y="Peso", hue="DiasDeporte", palette=paleta, alpha=0.3)
+    # Dibujamos una recta para cada número de días de deporte.
     for dias in range(8):
-        plt.plot(x_recta, beta_deporte[0] + beta_deporte[1] * x_recta + beta_deporte[2] * dias, color=paleta[dias])
+        plt.plot(xs, beta_deporte[0] + beta_deporte[1] * xs + beta_deporte[2] * dias, color=paleta[dias])
     plt.show()
     ```
     :::
@@ -438,8 +480,10 @@ a.  Evaluar el nuevo modelo de regresión lineal calculando el error cuadrático
     ## Solución
 
     ```{python}
+    # Preparamos el conjunto de test igual que el de entrenamiento y predecimos el peso.
     X_test = predictoras(df_test, ["Estatura", "DiasDeporte"])
     pred = predecir_lineal(beta_deporte, X_test)
+    # Evaluamos el modelo en el conjunto de test.
     print(f"RMSE: {rmse(df_test['Peso'], pred):.4f}")
     print(f"R2: {r2(df_test['Peso'], pred):.4f}")
     ```
@@ -457,6 +501,7 @@ a.  Crear un data frame con los datos de la dieta a partir del fichero [`dieta.c
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/dieta.csv")
     df.info()
     ```
@@ -468,6 +513,7 @@ a.  Dibujar el diagrama de dispersión de los kilos perdidos en función del nú
     ## Solución
 
     ```{python}
+    # Diagrama de dispersión del peso perdido frente a los días de dieta.
     sns.scatterplot(data=df, x="dias", y="peso_perdido")
     plt.title("Diagrama de dispersión del peso perdido y los días de dieta")
     plt.xlabel("Días de dieta")
@@ -486,6 +532,7 @@ a.  Dividir el conjunto de datos en un subconjunto de entrenamiento con el 75% d
     ## Solución
 
     ```{python}
+    # Dividimos el data frame reservando el 25% para test.
     df_entrenamiento, df_test = train_test_split(df, test_size=0.25, random_state=123)
     len(df_entrenamiento), len(df_test)
     ```
@@ -514,18 +561,24 @@ a.  Ajustar un modelo de regresión sigmoidal a los datos de la dieta y evaluarl
         """Validación cruzada con k pliegues de un modelo lineal f_y(y) = b0 + b1 f_x(x)."""
         x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
         rng = np.random.default_rng(semilla)
+        # Barajamos los índices y los repartimos en k pliegues.
         pliegues = np.array_split(rng.permutation(len(x)), k)
         resultados = []
         for i in range(k):
+            # En cada iteración un pliegue es de test y el resto de entrenamiento.
             test = pliegues[i]
             entrenamiento = np.concatenate([pliegues[j] for j in range(k) if j != i])
+            # Ajustamos el modelo lineal sobre las variables transformadas.
             beta = ajustar_mco(f_x(x[entrenamiento]), f_y(y[entrenamiento]))
+            # Predecimos y deshacemos la transformación del objetivo para volver a la escala original.
             pred = f_y_inv(predecir_lineal(beta, f_x(x[test])))
+            # Guardamos el RMSE y el R2 del pliegue.
             resultados.append((rmse(y[test], pred), r2(y[test], pred)))
         resultados = np.array(resultados)
         return pd.DataFrame({"media": resultados.mean(axis=0), "desv. típica": resultados.std(axis=0)},
                             index=["RMSE", "R2"])
 
+    # Modelo sigmoidal: log(y) = b0 + b1 / x.
     validacion_cruzada(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"],
                        f_x=lambda x: 1 / x, f_y=np.log, f_y_inv=np.exp)
     ```
@@ -538,14 +591,18 @@ a.  Ajustar un modelo de regresión sigmoidal a los datos de la dieta y evaluarl
     from sklearn.compose import TransformedTargetRegressor
     from sklearn.pipeline import make_pipeline
 
+    # Partición en 5 pliegues, barajando antes los datos.
     pliegues = KFold(n_splits=5, shuffle=True, random_state=123)
 
     def evaluar_cv(modelo):
+        # Ajustamos y evaluamos el modelo en cada pliegue con las métricas RMSE y R2.
         res = cross_validate(modelo, df_entrenamiento[["dias"]], df_entrenamiento["peso_perdido"], cv=pliegues,
                              scoring={"RMSE": "neg_root_mean_squared_error", "R2": "r2"})
+        # scikit-learn devuelve el RMSE con signo negativo, así que le cambiamos el signo.
         return pd.DataFrame({"media": [-res["test_RMSE"].mean(), res["test_R2"].mean()],
                              "desv. típica": [res["test_RMSE"].std(), res["test_R2"].std()]}, index=["RMSE", "R2"])
 
+    # Transformamos x en 1/x, y en log(y), y deshacemos la transformación de y con la exponencial.
     sigmoidal = TransformedTargetRegressor(
         regressor=make_pipeline(FunctionTransformer(lambda x: 1 / x), LinearRegression()),
         func=np.log, inverse_func=np.exp)
@@ -565,6 +622,7 @@ a.  Ajustar un modelo de regresión inverso a los datos de la dieta y evaluarlo 
     ## Desde cero
 
     ```{python}
+    # Modelo inverso: y = b0 + b1 / x (no se transforma el objetivo).
     identidad = lambda y: y
     validacion_cruzada(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"],
                        f_x=lambda x: 1 / x, f_y=identidad, f_y_inv=identidad)
@@ -573,6 +631,7 @@ a.  Ajustar un modelo de regresión inverso a los datos de la dieta y evaluarlo 
     ## scikit-learn
 
     ```{python}
+    # Transformamos x en 1/x antes de ajustar la regresión lineal.
     inverso = make_pipeline(FunctionTransformer(lambda x: 1 / x), LinearRegression())
     evaluar_cv(inverso)
     ```
@@ -590,6 +649,7 @@ a.  Ajustar un modelo de regresión potencial a los datos de la dieta y evaluarl
     ## Desde cero
 
     ```{python}
+    # Modelo potencial: log(y) = b0 + b1 log(x).
     validacion_cruzada(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"],
                        f_x=np.log, f_y=np.log, f_y_inv=np.exp)
     ```
@@ -597,6 +657,7 @@ a.  Ajustar un modelo de regresión potencial a los datos de la dieta y evaluarl
     ## scikit-learn
 
     ```{python}
+    # Transformamos x e y con el logaritmo y deshacemos la transformación de y con la exponencial.
     potencial = TransformedTargetRegressor(
         regressor=make_pipeline(FunctionTransformer(np.log), LinearRegression()),
         func=np.log, inverse_func=np.exp)
@@ -609,8 +670,10 @@ a.  Ajustar un modelo de regresión potencial a los datos de la dieta y evaluarl
     Finalmente, dibujamos los tres modelos ajustados con todo el conjunto de entrenamiento sobre el diagrama de dispersión.
 
     ```{python}
+    # Valores de los días en los que evaluamos los modelos para dibujarlos.
     x = np.linspace(df["dias"].min(), df["dias"].max(), 100)
     plt.scatter(df_entrenamiento["dias"], df_entrenamiento["peso_perdido"], color="gray", alpha=0.6)
+    # Ajustamos cada modelo con los datos de entrenamiento y dibujamos su curva.
     for nombre, modelo in [("Sigmoidal", sigmoidal), ("Inverso", inverso), ("Potencial", potencial)]:
         modelo.fit(df_entrenamiento[["dias"]], df_entrenamiento["peso_perdido"])
         plt.plot(x, modelo.predict(pd.DataFrame({"dias": x})), label=nombre)
@@ -644,6 +707,7 @@ a.  Cargar los datos del archivo [`infartos.csv`](datos/infartos.csv) en un data
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/infartos.csv")
     df.head()
     ```
@@ -655,10 +719,13 @@ a.  Convertir las variables cualitativas en factores.
     ## Solución
 
     ```{python}
+    # Recodificamos las variables binarias con las etiquetas No y Sí.
     df["Infarto"] = df["Infarto"].map({0: "No", 1: "Sí"})
     df["Glucemia"] = df["Glucemia"].map({0: "No", 1: "Sí"})
+    # Listas con las variables cualitativas y numéricas.
     cualitativas = ["Sexo", "DolorPecho", "Glucemia", "Electro", "AnginaEjercicio", "PendienteST"]
     numericas = ["Edad", "PresionArterial", "Colesterol", "Pulsaciones", "DepresionST"]
+    # Convertimos las variables cualitativas en factores.
     df[cualitativas + ["Infarto"]] = df[cualitativas + ["Infarto"]].astype("category")
     df.dtypes
     ```
@@ -670,10 +737,12 @@ a.  Realizar un análisis exploratorio de los datos.
     ## Solución
 
     ```{python}
+    # Resumen estadístico de las variables numéricas.
     df.describe().T
     ```
 
     ```{python}
+    # Resumen de las variables cualitativas.
     df.describe(include="category").T
     ```
 
@@ -686,6 +755,7 @@ a.  Dibujar un diagrama de relación entre todos los pares de variables del conj
     ## Solución
 
     ```{python}
+    # Matriz de diagramas de dispersión de las variables numéricas coloreando según el infarto.
     sns.pairplot(df, vars=numericas, hue="Infarto", plot_kws={"alpha": 0.4, "s": 10})
     plt.show()
     ```
@@ -697,6 +767,7 @@ a.  Dibujar los diagramas de barras con la distribución de frecuencias de las v
     ## Solución
 
     ```{python}
+    # Creamos una cuadrícula de gráficos y dibujamos un diagrama de barras en cada uno.
     fig, axes = plt.subplots(2, 3, figsize=(12, 7))
     for variable, ax in zip(cualitativas, axes.flat):
         sns.countplot(data=df, x=variable, hue="Infarto", ax=ax)
@@ -711,6 +782,7 @@ a.  Dibujar los diagramas de cajas de las variables numéricas según el riesgo 
     ## Solución
 
     ```{python}
+    # Creamos una fila de gráficos y dibujamos un diagrama de cajas en cada uno.
     fig, axes = plt.subplots(1, 5, figsize=(14, 4))
     for variable, ax in zip(numericas, axes.flat):
         sns.boxplot(data=df, x="Infarto", y=variable, hue="Infarto", ax=ax)
@@ -725,6 +797,7 @@ a.  Dibujar un diagrama de correlación entre las variables numéricas del conju
     ## Solución
 
     ```{python}
+    # Mapa de calor de la matriz de correlaciones.
     sns.heatmap(df[numericas].corr(), annot=True, cmap="coolwarm", vmin=-1, vmax=1)
     plt.show()
     ```
@@ -737,7 +810,9 @@ a.  Descomponer el conjunto de datos en un subconjunto de entrenamiento con el 8
     Con el parámetro `stratify` conseguimos que la proporción de pacientes con riesgo de infarto sea la misma en ambos conjuntos.
 
     ```{python}
+    # Estratificamos según el infarto para mantener la misma proporción de cada clase en los dos conjuntos.
     df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["Infarto"], random_state=123)
+    # Separamos las variables predictivas del objetivo, codificado como 1 (Sí) y 0 (No).
     X_entrenamiento, y_entrenamiento = df_entrenamiento.drop(columns="Infarto"), (df_entrenamiento["Infarto"] == "Sí").astype(int)
     X_test, y_test = df_test.drop(columns="Infarto"), (df_test["Infarto"] == "Sí").astype(int)
     ```
@@ -757,9 +832,11 @@ a.  Preprocesar el conjunto de datos de entrenamiento para eliminar las variable
     Primero comprobamos si hay variables numéricas con una correlación alta (mayor que 0.9 en valor absoluto).
 
     ```{python}
+    # Valores absolutos de las correlaciones entre las variables numéricas.
     correlaciones = X_entrenamiento[numericas].corr().abs()
     # Nos quedamos con el triángulo superior para no contar cada par dos veces.
     superior = correlaciones.where(np.triu(np.ones(correlaciones.shape, dtype=bool), k=1))
+    # Variables con alguna correlación mayor que 0.9 en valor absoluto.
     altas = [c for c in superior.columns if (superior[c] > 0.9).any()]
     altas
     ```
@@ -776,10 +853,13 @@ a.  Preprocesar el conjunto de datos de entrenamiento para eliminar las variable
     desviaciones = X_entrenamiento[numericas].std()
 
     def preprocesar(X):
+        # Normalizamos las variables numéricas.
         num = (X[numericas] - medias) / desviaciones
+        # Creamos variables indicadoras para las cualitativas.
         dummies = pd.get_dummies(X[cualitativas], drop_first=True, dtype=float)
         return pd.concat([num, dummies], axis=1)
 
+    # Aplicamos el mismo preprocesamiento a los conjuntos de entrenamiento y test.
     X_entrenamiento_prep = preprocesar(X_entrenamiento)
     X_test_prep = preprocesar(X_test)
     X_entrenamiento_prep.head()
@@ -791,9 +871,11 @@ a.  Preprocesar el conjunto de datos de entrenamiento para eliminar las variable
     from sklearn.compose import ColumnTransformer
     from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
+    # Normalizamos las numéricas y creamos variables indicadoras para las cualitativas.
     preprocesador = ColumnTransformer([
         ("num", StandardScaler(), numericas),
         ("cat", OneHotEncoder(drop="first"), cualitativas)])
+    # Ajustamos el preprocesador solo con el conjunto de entrenamiento.
     preprocesador.fit(X_entrenamiento)
     pd.DataFrame(preprocesador.transform(X_entrenamiento), columns=preprocesador.get_feature_names_out()).head()
     ```
@@ -825,23 +907,30 @@ a.  Ajustar un modelo de regresión logística a los datos de entrenamiento util
 
     ```{python}
     def sigmoide(z):
+        # Función sigmoide, que transforma cualquier número en una probabilidad entre 0 y 1.
         return 1 / (1 + np.exp(-z))
 
     def ajustar_logistica(X, y, tasa=0.5, iteraciones=5000):
         X = matriz_diseño(X)
         y = np.asarray(y, dtype=float)
+        # Inicializamos los coeficientes a cero.
         beta = np.zeros(X.shape[1])
         perdidas = []
         for _ in range(iteraciones):
+            # Probabilidades predichas con los coeficientes actuales.
             p = sigmoide(X @ beta)
+            # Guardamos la entropía cruzada (pérdida logarítmica) de cada iteración.
             perdidas.append(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p)))
+            # Gradiente de la entropía cruzada respecto a los coeficientes.
             gradiente = X.T @ (p - y) / len(y)
+            # Actualizamos los coeficientes en la dirección opuesta al gradiente.
             beta -= tasa * gradiente
         return beta, perdidas
 
     def predecir_proba(beta, X):
         return sigmoide(matriz_diseño(X) @ beta)
 
+    # Ajustamos el modelo y dibujamos la evolución de la pérdida.
     beta_log, perdidas = ajustar_logistica(X_entrenamiento_prep, y_entrenamiento)
     plt.plot(perdidas)
     plt.xlabel("Iteración")
@@ -850,6 +939,7 @@ a.  Ajustar un modelo de regresión logística a los datos de entrenamiento util
     ```
 
     ```{python}
+    # Coeficientes del modelo con el nombre de cada variable.
     pd.Series(beta_log, index=["Término independiente"] + list(X_entrenamiento_prep.columns))
     ```
 
@@ -858,8 +948,10 @@ a.  Ajustar un modelo de regresión logística a los datos de entrenamiento util
     ```{python}
     from sklearn.linear_model import LogisticRegression
 
+    # Encadenamos el preprocesamiento y la regresión logística (C=np.inf para no aplicar regularización).
     modelo_log = make_pipeline(preprocesador, LogisticRegression(C=np.inf, max_iter=1000))
     modelo_log.fit(X_entrenamiento, y_entrenamiento)
+    # Último paso de la tubería: el modelo de regresión logística.
     reg = modelo_log[-1]
     pd.Series(np.r_[reg.intercept_, reg.coef_[0]], index=["Término independiente"] + list(preprocesador.get_feature_names_out()))
     ```
@@ -879,7 +971,9 @@ a.  Usar el modelo de regresión logística ajustado para predecir el riesgo de 
     ## Desde cero
 
     ```{python}
+    # Probabilidad de infarto de cada paciente de test.
     proba = predecir_proba(beta_log, X_test_prep)
+    # Clasificamos como infarto las probabilidades mayores que 0.5.
     pred = (proba > 0.5).astype(int)
     pred[:10]
     ```
@@ -887,6 +981,7 @@ a.  Usar el modelo de regresión logística ajustado para predecir el riesgo de 
     ## scikit-learn
 
     ```{python}
+    # Predicciones del modelo de scikit-learn.
     modelo_log.predict(X_test)[:10]
     ```
     :::
@@ -898,6 +993,7 @@ a.  Añadir al conjunto de test la clase predicha con el modelo de regresión lo
     ## Solución
 
     ```{python}
+    # Añadimos la probabilidad y la clase predichas.
     df_test = df_test.assign(Prob_infarto=proba, Infarto_predicho=np.where(pred == 1, "Sí", "No"))
     df_test[["Infarto", "Infarto_predicho", "Prob_infarto"]].head(10)
     ```
@@ -932,6 +1028,7 @@ a.  Evaluar el rendimiento del modelo de regresión logística en el conjunto de
     ```{python}
     def metricas_clasificacion(y, pred):
         y, pred = np.asarray(y), np.asarray(pred)
+        # Verdaderos positivos, verdaderos negativos, falsos positivos y falsos negativos.
         vp = np.sum((y == 1) & (pred == 1))
         vn = np.sum((y == 0) & (pred == 0))
         fp = np.sum((y == 0) & (pred == 1))
@@ -945,6 +1042,7 @@ a.  Evaluar el rendimiento del modelo de regresión logística en el conjunto de
             "Especificidad": vn / (vn + fp),
             "F1": 2 * precision * sensibilidad / (precision + sensibilidad)})
 
+    # Matriz de confusión.
     print(pd.crosstab(y_test.to_numpy(), pred, rownames=["Real"], colnames=["Predicción"]))
     metricas_clasificacion(y_test, pred)
     ```
@@ -952,6 +1050,7 @@ a.  Evaluar el rendimiento del modelo de regresión logística en el conjunto de
     ## scikit-learn
 
     ```{python}
+    # Matriz de confusión e informe de las métricas de clasificación con scikit-learn.
     pred_sk = modelo_log.predict(X_test)
     print(metrics.confusion_matrix(y_test, pred_sk))
     print(metrics.classification_report(y_test, pred_sk, target_names=["No", "Sí"]))
@@ -977,14 +1076,18 @@ a.  Dibujar la curva ROC del modelo de regresión logística y calcular el área
     ```{python}
     def curva_roc(y, proba):
         y, proba = np.asarray(y), np.asarray(proba)
+        # Umbrales de clasificación: todas las probabilidades predichas de mayor a menor.
         umbrales = np.r_[np.inf, np.sort(np.unique(proba))[::-1]]
+        # Para cada umbral, tasas de verdaderos y falsos positivos.
         tvp = np.array([np.mean(proba[y == 1] >= u) for u in umbrales])  # sensibilidad
         tfp = np.array([np.mean(proba[y == 0] >= u) for u in umbrales])  # 1 - especificidad
         return tfp, tvp
 
     tfp, tvp = curva_roc(y_test, proba)
+    # Área bajo la curva calculada con la regla del trapecio.
     auc = np.trapezoid(tvp, tfp)
     plt.plot(tfp, tvp, label=f"AUC = {auc:.4f}")
+    # Diagonal que corresponde a un clasificador aleatorio.
     plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
     plt.xlabel("1 - Especificidad")
     plt.ylabel("Sensibilidad")
@@ -995,9 +1098,11 @@ a.  Dibujar la curva ROC del modelo de regresión logística y calcular el área
     ## scikit-learn
 
     ```{python}
+    # Dibujamos la curva ROC directamente a partir del modelo.
     metrics.RocCurveDisplay.from_estimator(modelo_log, X_test, y_test)
     plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
     plt.show()
+    # El AUC se calcula con la probabilidad de la clase positiva (segunda columna de predict_proba).
     print(f"AUC: {metrics.roc_auc_score(y_test, modelo_log.predict_proba(X_test)[:, 1]):.4f}")
     ```
     :::
@@ -1013,6 +1118,7 @@ a.  Cargar los datos del archivo [`viviendas.csv`](datos/viviendas.csv) en un da
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/viviendas.csv")
     df.head()
     ```
@@ -1024,6 +1130,7 @@ a.  Dibujar un diagrama de dispersión entre el precio y el area de las vivienda
     ## Solución
 
     ```{python}
+    # Extraemos el área y el precio como arrays.
     x = df["area"].to_numpy(dtype=float)
     y = df["precio"].to_numpy(dtype=float)
     plt.scatter(x, y, alpha=0.5)
@@ -1045,6 +1152,7 @@ a.  Definir un modelo lineal que explique el precio en función del área de las
 
     ```{python}
     def modelo_lineal(theta, x):
+        # Recta con término independiente theta[0] y pendiente theta[1].
         return theta[0] + theta[1] * x
     ```
     :::
@@ -1055,10 +1163,12 @@ a.  Inicializar los parámetros del modelo lineal con valores nulos y dibujar el
     ## Solución
 
     ```{python}
+    # Inicializamos los parámetros a cero.
     theta = np.zeros(2)
-    x_recta = np.linspace(x.min(), x.max(), 100)
+    # Valores del área en los que evaluamos el modelo para dibujar la recta.
+    xs = np.linspace(x.min(), x.max(), 100)
     plt.scatter(x, y, alpha=0.5)
-    plt.plot(x_recta, modelo_lineal(theta, x_recta), color="tab:red")
+    plt.plot(xs, modelo_lineal(theta, xs), color="tab:red")
     plt.xlabel("Área")
     plt.ylabel("Precio (€)")
     plt.show()
@@ -1079,6 +1189,7 @@ a.  Definir una función de coste para el modelo lineal y evaluar el coste para 
 
     ```{python}
     def coste(theta, x, y):
+        # Suma de los errores al cuadrado dividida entre 2n.
         return np.sum((modelo_lineal(theta, x) - y) ** 2) / (2 * len(y))
 
     print(f"Coste inicial: {coste(theta, x, y):.4e}")
@@ -1099,7 +1210,9 @@ a.  ¿En qué dirección debemos modificar los parámetros del modelo para mejor
 
     ```{python}
     def gradiente(theta, x, y):
+        # Errores del modelo con los parámetros actuales.
         residuos = modelo_lineal(theta, x) - y
+        # Derivadas parciales del coste respecto a theta[0] y theta[1].
         return np.array([residuos.mean(), (residuos * x).mean()])
 
     gradiente(theta, x, y)
@@ -1124,13 +1237,15 @@ a.  Crear una función para modificar los pesos del modelo lineal mediante el al
 
     ```{python}
     def descenso_gradiente(theta, x, y, eta):
+        # Movemos los parámetros en la dirección opuesta al gradiente.
         return theta - eta * gradiente(theta, x, y)
 
+    # Aplicamos un paso del descenso del gradiente desde los parámetros nulos.
     theta = descenso_gradiente(np.zeros(2), x, y, eta=1e-8)
     print(f"Parámetros: {theta}")
     print(f"Coste: {coste(theta, x, y):.4e}")
     plt.scatter(x, y, alpha=0.5)
-    plt.plot(x_recta, modelo_lineal(theta, x_recta), color="tab:red")
+    plt.plot(xs, modelo_lineal(theta, xs), color="tab:red")
     plt.xlabel("Área")
     plt.ylabel("Precio (€)")
     plt.show()
@@ -1148,11 +1263,13 @@ a.  Repetir el proceso de actualización de los parámetros del modelo mediante 
     theta = np.zeros(2)
     costes = [coste(theta, x, y)]
     plt.scatter(x, y, alpha=0.3, color="gray")
+    # Un color distinto para cada iteración.
     colores = plt.cm.viridis(np.linspace(0, 1, 10))
     for i in range(10):
+        # Aplicamos un paso del descenso del gradiente y guardamos el coste.
         theta = descenso_gradiente(theta, x, y, eta=1e-8)
         costes.append(coste(theta, x, y))
-        plt.plot(x_recta, modelo_lineal(theta, x_recta), color=colores[i], label=f"Iteración {i + 1}")
+        plt.plot(xs, modelo_lineal(theta, xs), color=colores[i], label=f"Iteración {i + 1}")
     plt.xlabel("Área")
     plt.ylabel("Precio (€)")
     plt.legend(fontsize=7)
@@ -1166,6 +1283,7 @@ a.  Dibujar un gráfico con la evolución del coste del modelo a lo largo de las
     ## Solución
 
     ```{python}
+    # Evolución del coste a lo largo de las iteraciones.
     plt.plot(costes, marker="o")
     plt.xlabel("Iteración")
     plt.ylabel("Coste")
@@ -1186,6 +1304,7 @@ a.  ¿Hasta qué iteración habrá que llegar para conseguir un reducción del c
     while True:
         theta = descenso_gradiente(theta, x, y, eta=1e-8)
         costes.append(coste(theta, x, y))
+        # Paramos cuando la reducción relativa del coste es menor que el 0.0001%.
         if (costes[-2] - costes[-1]) / costes[-2] < 1e-6:
             break
     print(f"Iteraciones: {len(costes) - 1}")
@@ -1196,6 +1315,7 @@ a.  ¿Hasta qué iteración habrá que llegar para conseguir un reducción del c
     Comparamos con los coeficientes de mínimos cuadrados obtenidos con las ecuaciones normales.
 
     ```{python}
+    # Comparamos con los coeficientes exactos de mínimos cuadrados.
     print(f"Mínimos cuadrados: {ajustar_mco(x, y)}")
     ```
 
@@ -1210,6 +1330,7 @@ a.  ¿Qué sucede si se utiliza una tasa de aprendizaje $\eta = 0.0001$? ¿Cómo
     ```{python}
     theta = np.zeros(2)
     for i in range(5):
+        # Con una tasa de aprendizaje demasiado grande el coste crece en cada iteración.
         theta = descenso_gradiente(theta, x, y, eta=1e-4)
         print(f"Iteración {i + 1}: coste = {coste(theta, x, y):.4e}")
     ```

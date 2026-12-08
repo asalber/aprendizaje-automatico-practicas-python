@@ -70,6 +70,7 @@ a.  Crear un data frame con los datos de la tabla.
     ## Solución
 
     ```{python}
+    # Creamos el data frame a partir de un diccionario con los datos de cada columna.
     df = pd.DataFrame({
         "Mes": ["Enero", "Febrero", "Marzo", "Abril"],
         "Ingresos": [45000, 41500, 51200, 49700],
@@ -85,6 +86,7 @@ a.  Crear una nueva columna con los beneficios de cada mes (ingresos - gastos - 
     ## Solución
 
     ```{python}
+    # Calculamos los beneficios restando los gastos y los impuestos a los ingresos.
     df["Beneficios"] = df["Ingresos"] - df["Gastos"] - df["Impuestos"]
     df
     ```
@@ -97,6 +99,7 @@ a.  Crear una nueva columna con la variable `Balance` con dos posibles categorí
     Con la función [`where`](https://numpy.org/doc/stable/reference/generated/numpy.where.html) de `numpy`, que elige entre dos valores según una condición.
 
     ```{python}
+    # Asignamos "positivo" si hay beneficios y "negativo" en caso contrario.
     df["Balance"] = np.where(df["Beneficios"] > 0, "positivo", "negativo")
     df
     ```
@@ -109,6 +112,7 @@ a.  Filtrar el conjunto de datos para quedarse con los nombres de los meses y lo
     Con el atributo [`loc`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html) se pueden seleccionar a la vez filas (con una condición) y columnas (con una lista de nombres).
 
     ```{python}
+    # Seleccionamos las filas con balance positivo y las columnas Mes y Beneficios.
     df.loc[df["Balance"] == "positivo", ["Mes", "Beneficios"]]
     ```
     :::
@@ -134,6 +138,7 @@ a.  Crear un data frame con los datos de todos los pacientes del estudio a parti
     Con el método [`info`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.info.html) podemos ver el tipo de cada columna y el número de valores no perdidos.
 
     ```{python}
+    # Mostramos el tipo de cada columna y el número de valores no perdidos.
     df.info()
     ```
     :::
@@ -152,6 +157,7 @@ a.  Crear una nueva columna con el índice de masa corporal, usando la siguiente
     Las operaciones aritméticas entre columnas de un data frame se aplican elemento a elemento (están _vectorizadas_).
 
     ```{python}
+    # Calculamos el IMC dividiendo el peso entre el cuadrado de la altura y lo redondeamos.
     df["imc"] = (df["peso"] / df["altura"] ** 2).round()
     df.head()
     ```
@@ -160,8 +166,10 @@ a.  Crear una nueva columna con el índice de masa corporal, usando la siguiente
     Cada columna de un data frame es en el fondo un array de `numpy`, de modo que podemos hacer el cálculo directamente con los arrays.
 
     ```{python}
+    # Extraemos las columnas como arrays de numpy.
     peso = df["peso"].to_numpy()
     altura = df["altura"].to_numpy()
+    # Hacemos el cálculo con los arrays elemento a elemento.
     imc = np.round(peso / altura ** 2)
     imc
     ```
@@ -185,6 +193,7 @@ a.  Crear una nueva columna con la variable `obesidad` recodificando la columna 
     Con la función [`cut`](https://pandas.pydata.org/docs/reference/api/pandas.cut.html) de `pandas`, que crea una variable categórica a partir de los intervalos indicados.
 
     ```{python}
+    # Recodificamos el IMC en categorías según los intervalos indicados.
     df["obesidad"] = pd.cut(df["imc"], bins=[0, 18.5, 24.5, 30, np.inf],
         labels=["Bajo peso", "Saludable", "Sobrepeso", "Obeso"])
     df.head()
@@ -194,9 +203,11 @@ a.  Crear una nueva columna con la variable `obesidad` recodificando la columna 
     La función [`digitize`](https://numpy.org/doc/stable/reference/generated/numpy.digitize.html) de `numpy` devuelve el índice del intervalo en el que cae cada valor, que podemos usar para indexar el array de etiquetas.
 
     ```{python}
+    # Etiquetas de cada intervalo (la última para los valores perdidos).
     etiquetas = np.array(["Bajo peso", "Saludable", "Sobrepeso", "Obeso", "Desconocido"])
     # Los valores perdidos (nan) caen en el último intervalo.
     indices = np.digitize(df["imc"], bins=[18.5, 24.5, 30, np.inf])
+    # Usamos los índices de los intervalos para obtener la etiqueta de cada valor.
     etiquetas[indices]
     ```
     :::
@@ -209,6 +220,7 @@ a.  Seleccionar las columnas `nombre`, `sexo` y `edad`.
     Pasando una lista con los nombres de las columnas entre corchetes.
 
     ```{python}
+    # Seleccionamos las columnas con una lista de nombres.
     df[["nombre", "sexo", "edad"]]
     ```
     :::
@@ -220,6 +232,7 @@ a.  Anonimizar los datos eliminando la columna `nombre`.
     Con el método [`drop`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop.html).
 
     ```{python}
+    # Eliminamos la columna nombre.
     df = df.drop(columns="nombre")
     df.head()
     ```
@@ -231,10 +244,12 @@ a.  Reordenar las columnas poniendo la columna `sexo` antes que la columna `edad
     ## Solución
 
     ```{python}
+    # Obtenemos la lista con los nombres de las columnas.
     columnas = list(df.columns)
     # Quitamos la columna sexo y la insertamos en la posición de la columna edad.
     columnas.remove("sexo")
     columnas.insert(columnas.index("edad"), "sexo")
+    # Seleccionamos las columnas en el nuevo orden.
     df = df[columnas]
     df.head()
     ```
@@ -250,6 +265,7 @@ a.  Filtrar el data frame para quedarse con las mujeres.
     Una comparación sobre una columna devuelve una serie de booleanos que puede usarse para seleccionar las filas.
 
     ```{python}
+    # Seleccionamos las filas en las que el sexo es M.
     df[df["sexo"] == "M"]
     ```
 
@@ -257,6 +273,7 @@ a.  Filtrar el data frame para quedarse con las mujeres.
     El método [`query`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.query.html) permite expresar el filtro como una cadena de texto.
 
     ```{python}
+    # Expresamos la condición del filtro como una cadena.
     df.query("sexo == 'M'")
     ```
     :::
@@ -269,6 +286,7 @@ a.  Filtrar el data frame para quedarse con los hombres mayores de 30 años.
     Las condiciones se combinan con los operadores `&` (y), `|` (o) y `~` (no), poniendo cada condición entre paréntesis.
 
     ```{python}
+    # Combinamos las dos condiciones con el operador &.
     df[(df["sexo"] == "H") & (df["edad"] > 30)]
     ```
     :::
@@ -280,6 +298,7 @@ a.  Filtrar el data frame para quedarse con las filas sin valores perdidos.
     Con el método [`dropna`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html).
 
     ```{python}
+    # Eliminamos las filas con algún valor perdido.
     df.dropna()
     ```
     :::
@@ -293,12 +312,14 @@ a.  Filtrar el data frame para eliminar las filas con datos perdidos en la colum
     ## dropna
 
     ```{python}
+    # Eliminamos las filas con valores perdidos solo en la columna colesterol.
     df.dropna(subset=["colesterol"])
     ```
 
     ## Indexación booleana
 
     ```{python}
+    # Seleccionamos las filas en las que el colesterol no es un valor perdido.
     df[df["colesterol"].notna()]
     ```
     :::
@@ -314,6 +335,7 @@ a.  Imputar los valores perdidos en la columna `colesterol` con la media de los 
     Con el método [`fillna`](https://pandas.pydata.org/docs/reference/api/pandas.Series.fillna.html). Por defecto, el método `mean` ignora los valores perdidos.
 
     ```{python}
+    # Sustituimos los valores perdidos por la media de la columna.
     df["colesterol"] = df["colesterol"].fillna(df["colesterol"].mean())
     df
     ```
@@ -323,6 +345,7 @@ a.  Imputar los valores perdidos en la columna `colesterol` con la media de los 
 
     ```{python}
     x = np.array([182, 232, 191, 200, 148, 249, 276, np.nan, 241])
+    # Sustituimos los valores perdidos (nan) por la media de los valores no perdidos.
     np.where(np.isnan(x), np.nanmean(x), x)
     ```
     :::
@@ -344,6 +367,7 @@ a.  Crear una nueva columna con las puntuaciones típicas del colesterol, es dec
     ## pandas
 
     ```{python}
+    # Restamos la media y dividimos entre la desviación típica.
     df["colesterol_tipificado"] = (df["colesterol"] - df["colesterol"].mean()) / df["colesterol"].std()
     df[["colesterol", "colesterol_tipificado"]]
     ```
@@ -353,6 +377,7 @@ a.  Crear una nueva columna con las puntuaciones típicas del colesterol, es dec
 
     ```{python}
     from sklearn.preprocessing import StandardScaler
+    # Ajustamos el escalador a la columna y la transformamos.
     StandardScaler().fit_transform(df[["colesterol"]])[:5]
     ```
     :::
@@ -365,6 +390,7 @@ a.  Ordenar el data frame según la columna `nombre`.
     Como hemos eliminado la columna `nombre` para anonimizar los datos, volvemos a cargar el fichero. Para ordenar se usa el método [`sort_values`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html).
 
     ```{python}
+    # Volvemos a cargar los datos y los ordenamos por el nombre.
     pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/colesterol.csv").sort_values("nombre")
     ```
     :::
@@ -375,6 +401,7 @@ a.  Ordenar el data frame ascendentemente por la columna `sexo` y descendentemen
     ## Solución
 
     ```{python}
+    # Ordenamos por sexo ascendentemente y por edad descendentemente.
     df.sort_values(["sexo", "edad"], ascending=[True, False])
     ```
     :::
@@ -389,6 +416,7 @@ a.  Crear un data frame con los datos del curso a partir del fichero [`notas-cur
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/notas-curso2.csv")
     df.head()
     ```
@@ -401,6 +429,7 @@ a.  Obtener el número de datos perdidos en cada columna.
     El método `isna` devuelve un data frame de booleanos que indica qué valores son perdidos, y al sumarlo por columnas se cuentan los `True`.
 
     ```{python}
+    # Contamos los valores perdidos de cada columna.
     df.isna().sum()
     ```
     :::
@@ -420,7 +449,9 @@ a.  Recodificar la variable `grupo` en una colección de columnas binarias.
     Comparando el vector de grupos con el vector de categorías mediante la difusión (_broadcasting_) se obtiene directamente la matriz binaria.
 
     ```{python}
+    # Obtenemos las categorías distintas de la variable grupo.
     categorias = np.unique(df["grupo"])
+    # Comparamos cada grupo con cada categoría y convertimos los booleanos en 0 y 1.
     one_hot = (df["grupo"].to_numpy()[:, None] == categorias[None, :]).astype(int)
     print(categorias)
     one_hot[:5]
@@ -429,6 +460,7 @@ a.  Recodificar la variable `grupo` en una colección de columnas binarias.
     ## pandas
 
     ```{python}
+    # Creamos una columna binaria por cada grupo.
     pd.get_dummies(df["grupo"], prefix="grupo", dtype=int).head()
     ```
 
@@ -436,7 +468,9 @@ a.  Recodificar la variable `grupo` en una colección de columnas binarias.
 
     ```{python}
     from sklearn.preprocessing import OneHotEncoder
+    # Ajustamos el codificador a la columna grupo.
     codificador = OneHotEncoder(sparse_output=False).fit(df[["grupo"]])
+    # Transformamos la columna y ponemos a las nuevas columnas los nombres de las categorías.
     pd.DataFrame(codificador.transform(df[["grupo"]]), columns=codificador.get_feature_names_out()).head()
     ```
     :::
@@ -449,6 +483,7 @@ a.  Convertir el data frame a formato largo.
     Con el método [`melt`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.melt.html), que convierte las columnas indicadas en pares (variable, valor).
 
     ```{python}
+    # Convertimos las columnas de las asignaturas en pares (asignatura, nota).
     df_largo = df.melt(id_vars=["sexo", "turno", "grupo", "trabaja"],
         var_name="asignatura", value_name="nota")
     df_largo.head()
@@ -461,6 +496,7 @@ a.  Crear una nueva columna con la variable `calificación` que contenga las cal
     ## Solución
 
     ```{python}
+    # Recodificamos las notas en calificaciones según los intervalos indicados.
     df_largo["calificación"] = pd.cut(df_largo["nota"], bins=[0, 4.99, 6.99, 8.99, 10],
         labels=["Suspenso", "Aprobado", "Notable", "Sobresaliente"], include_lowest=True)
     df_largo.head()
@@ -473,6 +509,7 @@ a.  Filtrar el conjunto de datos para obtener las asignaturas y las notas de las
     ## Solución
 
     ```{python}
+    # Filtramos las mujeres del grupo A, seleccionamos las columnas y ordenamos por la nota.
     (df_largo
         .query("sexo == 'Mujer' and grupo == 'A'")
         .loc[:, ["asignatura", "nota"]]
@@ -512,6 +549,7 @@ a.  Crear un data frame con los datos de los pacientes del hospital A del ficher
     Con la función [`read_excel`](https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html) de `pandas` (requiere el paquete `xlrd` para los ficheros `.xls`).
 
     ```{python}
+    # Cargamos los datos del fichero de Excel.
     df_a = pd.read_excel("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/hipertension/datos-hospital-a.xls")
     df_a.info()
     ```
@@ -524,6 +562,7 @@ a.  Crear un data frame con los datos de los pacientes del hospital B del ficher
     Indicamos con el parámetro `parse_dates` qué columnas contienen fechas para que se conviertan al tipo fecha.
 
     ```{python}
+    # Cargamos los datos del fichero csv convirtiendo las columnas de fechas.
     df_b = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/hipertension/datos-hospital-b.csv", parse_dates=["F_NACIM", "F_INCLUS"])
     df_b.info()
     ```
@@ -536,6 +575,7 @@ a.  Fusionar los datos de los dos hospitales en un nuevo data frame.
     Con la función [`concat`](https://pandas.pydata.org/docs/reference/api/pandas.concat.html) de `pandas`, que apila las filas de los data frames.
 
     ```{python}
+    # Apilamos las filas de los dos data frames y renumeramos el índice.
     df = pd.concat([df_a, df_b], ignore_index=True)
     df.shape
     ```
@@ -547,6 +587,7 @@ a.  Crear un data frame con los datos de las claves de aleatorización del fiche
     ## Solución
 
     ```{python}
+    # Cargamos las claves de aleatorización.
     claves = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/hipertension/claves-aleatorizacion.csv")
     claves.head()
     ```
@@ -559,6 +600,7 @@ a.  Fusionar el data frame con los datos clínicos y el data frame con claves de
     Con el método [`merge`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html), indicando la columna clave y el tipo de unión (`how="left"` para conservar todas las filas del primer data frame).
 
     ```{python}
+    # Unimos los datos clínicos con las claves usando la columna CLAVE.
     df = df.merge(claves, on="CLAVE", how="left")
     df.head()
     ```
@@ -571,7 +613,9 @@ a.  Convertir la columna del sexo en un factor con dos niveles: `Hombre` y `Muje
     En `pandas` los factores se representan con el tipo `category`. Primero recodificamos los valores con el método `map` y después convertimos el tipo.
 
     ```{python}
+    # Recodificamos los valores del sexo y convertimos la columna en un factor.
     df["SEXO"] = df["SEXO"].map({0: "Hombre", 1: "Mujer"}).astype("category")
+    # Contamos los pacientes de cada sexo.
     df["SEXO"].value_counts()
     ```
     :::
@@ -583,6 +627,7 @@ a.  Crear una nueva columna con la edad de los pacientes en el momento de inclus
     La diferencia entre dos columnas de fechas es una columna de duraciones (`timedelta`). Con el atributo `dt.days` obtenemos el número de días.
 
     ```{python}
+    # Calculamos la edad en años a partir de los días entre las dos fechas.
     df["EDAD"] = (df["F_INCLUS"] - df["F_NACIM"]).dt.days / 365.25
     df[["F_NACIM", "F_INCLUS", "EDAD"]].head()
     ```
@@ -594,6 +639,7 @@ a.  Crear una nueva columna con el índice de masa corporal (IMC) de los pacient
     ## Solución
 
     ```{python}
+    # Calculamos el IMC pasando antes la altura a metros.
     df["IMC"] = df["PESO"] / (df["ALTURA"] / 100) ** 2
     df[["PESO", "ALTURA", "IMC"]].head()
     ```
@@ -606,6 +652,7 @@ a.  Crear una nueva columna para la evolución de la presión arterial diastóli
     Con el método [`assign`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html) se pueden crear varias columnas a la vez.
 
     ```{python}
+    # Creamos las dos columnas con la diferencia entre la presión final y la inicial.
     df = df.assign(EVOL_PAD = df["PAD_FIN"] - df["PAD_INI"],
                    EVOL_PAS = df["PAS_FIN"] - df["PAS_INI"])
     df[["PAD_INI", "PAD_FIN", "EVOL_PAD", "PAS_INI", "PAS_FIN", "EVOL_PAS"]].head()

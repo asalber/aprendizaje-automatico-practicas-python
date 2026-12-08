@@ -78,6 +78,7 @@ a.  Cargar los datos del archivo [`viviendas.csv`](datos/viviendas.csv) en un da
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/viviendas.csv")
     df.head()
     ```
@@ -89,6 +90,7 @@ a.  Extraer las columnas `area` y `precio` del data frame y convertirlas a tenso
     ## Solución
 
     ```{python}
+    # Convertimos las columnas en tensores de PyTorch.
     area = torch.tensor(df["area"].to_numpy(), dtype=torch.float32)
     precio = torch.tensor(df["precio"].to_numpy() / 1000, dtype=torch.float32)
     area[:5], precio[:5]
@@ -119,19 +121,62 @@ a.  Construir un modelo lineal simple usando un perceptrón como el de la figura
     Con la función identidad como activación, el perceptrón calcula $\hat y = wx + b$, es decir, es un modelo de regresión lineal. Creamos los parámetros como tensores de PyTorch con el argumento `requires_grad=True`, que indica a PyTorch que debe registrar las operaciones que se hagan con ellos para poder calcular después los gradientes.
 
     ```{python}
+    # Peso y sesgo inicializados a cero.
     w = torch.zeros(1, requires_grad=True)
     b = torch.zeros(1, requires_grad=True)
 
     def perceptron(x):
         return w * x + b   # función de activación identidad
 
-    x_recta = torch.linspace(area.min(), area.max(), 100)
+    # Valores del área en los que evaluamos el modelo para dibujar la recta.
+    xs = torch.linspace(area.min(), area.max(), 100)
     plt.scatter(area, precio, alpha=0.5)
+    # Desactivamos el registro de operaciones porque solo queremos dibujar el modelo.
     with torch.no_grad():
-        plt.plot(x_recta, perceptron(x_recta), color="tab:red")
+        plt.plot(xs, perceptron(xs), color="tab:red")
     plt.xlabel("Área")
     plt.ylabel("Precio (miles de €)")
     plt.show()
+    ```
+    :::
+
+a.  Aplicar el modelo solo al primer ejemplo de los datos, calcular el error cuadrático y su gradiente con respecto a los parámetros del modelo. Comprobar que coincide con el gradiente calculado a mano.
+
+    :::{.callout-note collapse="true"}
+    ## Ayuda
+    Para un único ejemplo $(x, y)$, el error cuadrático es $E(w, b) = (wx + b - y)^2$ y sus derivadas parciales son
+    $$
+    \frac{\partial E}{\partial w} = 2(wx + b - y)x, \qquad \frac{\partial E}{\partial b} = 2(wx + b - y).
+    $$
+    En PyTorch, el gradiente se calcula con el método `backward()` del error, y queda guardado en el atributo `grad` de cada parámetro.
+    :::
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    # Extraemos el primer ejemplo de los datos.
+    x0, y0 = area[0], precio[0]
+    # Calculamos la predicción del modelo.
+    y0_pred = perceptron(x0)
+    # Calculamos el error cuadrático.
+    error = (y0_pred - y0) ** 2
+    print(f"Predicción: {y0_pred.item():.2f}, valor real: {y0.item():.2f}, error cuadrático: {error.item():.4e}")
+    # Calculamos el gradiente del error cuadrático respecto a los parámetros del modelo.
+    error.backward()
+    print(f"Gradiente (PyTorch): dE/dw = {w.grad.item():.4e}, dE/db = {b.grad.item():.4e}")
+    # Calculamos el gradiente a mano. Antes desactivamos el registro de operaciones de PyTorch.
+    with torch.no_grad():
+        residuo = y0_pred - y0
+        print(f"Gradiente (a mano):  dE/dw = {(2 * residuo * x0).item():.4e}, dE/db = {(2 * residuo).item():.4e}")
+    ```
+
+    PyTorch acumula los gradientes en el atributo `grad` cada vez que se llama a `backward()`, así que hay que ponerlos a cero antes de calcular un nuevo gradiente.
+
+    ```{python}
+    # Ponemos a cero los gradientes.
+    w.grad.zero_()
+    b.grad.zero_()
     ```
     :::
 
@@ -142,8 +187,10 @@ a.  Aplicar el modelo a los datos y calcular el error cuadrático medio del mode
 
     ```{python}
     def ecm(y_pred, y):
+        # Media de los errores al cuadrado.
         return torch.mean((y_pred - y) ** 2)
 
+    # Aplicamos el modelo a todas las viviendas y calculamos el error cuadrático medio.
     perdida = ecm(perceptron(area), precio)
     perdida
     ```
@@ -164,6 +211,7 @@ a.  ¿En qué dirección deben modificarse los parámetros del modelo para reduc
     ## Solución
 
     ```{python}
+    # Calculamos el gradiente del error cuadrático medio respecto a los parámetros.
     perdida.backward()
     print(f"Gradiente: dE/dw = {w.grad.item():.4e}, dE/db = {b.grad.item():.4e}")
     ```
@@ -171,13 +219,16 @@ a.  ¿En qué dirección deben modificarse los parámetros del modelo para reduc
     Ambas derivadas son negativas, así que hay que aumentar los dos parámetros.
 
     ```{python}
+    # Tasa de aprendizaje.
     eta = 1e-9
     with torch.no_grad():
         w -= eta * w.grad
         b -= eta * b.grad
+        # Ponemos a cero los gradientes para la siguiente iteración.
         w.grad.zero_()
         b.grad.zero_()
         print(f"w = {w.item():.6f}, b = {b.item():.2e}")
+        # Calculamos el error cuadrático medio con los nuevos parámetros.
         print(f"Nuevo error cuadrático medio: {ecm(perceptron(area), precio):.4e}")
     ```
     :::
@@ -191,12 +242,15 @@ a.  Definir una función para entrenar el perceptrón modificando los pesos en l
     def entrenar_perceptron(x, y, eta, iteraciones):
         costes = []
         for _ in range(iteraciones):
+            # Calculamos la pérdida y su gradiente.
             perdida = ecm(perceptron(x), y)
             perdida.backward()
             with torch.no_grad():
+                # Actualizamos cada parámetro en la dirección opuesta al gradiente.
                 for parametro in (w, b):
                     parametro -= eta * parametro.grad
                     parametro.grad.zero_()
+            # Guardamos el error cuadrático medio con los parámetros actualizados.
             costes.append(ecm(perceptron(x), y).item())
         return costes
     ```
@@ -209,15 +263,18 @@ a.  Usar la función anterior para entrenar el perceptrón y repetir el proceso 
 
     ```{python}
     plt.scatter(area, precio, alpha=0.3, color="gray")
+    # Un color distinto para cada iteración.
     colores = plt.cm.viridis(np.linspace(0, 1, 9))
     for i in range(9):
+        # Entrenamos una iteración y dibujamos el modelo resultante.
         coste = entrenar_perceptron(area, precio, eta=1e-9, iteraciones=1)
         with torch.no_grad():
-            plt.plot(x_recta, perceptron(x_recta), color=colores[i], label=f"Iteración {i + 2}: ECM = {coste[0]:.3e}")
+            plt.plot(xs, perceptron(xs), color=colores[i], label=f"Iteración {i + 2}: ECM = {coste[0]:.3e}")
     plt.xlabel("Área")
     plt.ylabel("Precio (miles de €)")
     plt.legend(fontsize=7)
     plt.show()
+    # Guardamos los parámetros finales para compararlos después.
     w_perceptron, b_perceptron = w.item(), b.item()
     ```
     :::
@@ -233,7 +290,9 @@ a.  Definir de nuevo el perceptrón como una red neuronal de una sola capa con u
 
     ```{python}
     torch.manual_seed(123)
+    # Capa lineal con una entrada y una salida.
     modelo_lineal = nn.Linear(1, 1)
+    # Mostramos el peso y el sesgo iniciales.
     list(modelo_lineal.named_parameters())
     ```
 
@@ -242,7 +301,9 @@ a.  Definir de nuevo el perceptrón como una red neuronal de una sola capa con u
 
     ```{python}
     keras.utils.set_random_seed(123)
+    # Red con una capa de entrada de tamaño 1 y una capa densa con una neurona.
     modelo_lineal_keras = keras.Sequential([keras.Input(shape=(1,)), keras.layers.Dense(1)])
+    # Mostramos el peso y el sesgo iniciales.
     modelo_lineal_keras.get_weights()
     ```
     :::
@@ -259,15 +320,18 @@ a.  Calcular las predicciones de los precios de las viviendas con el modelo inic
     ## PyTorch
 
     ```{python}
+    # Las capas lineales esperan una matriz con un ejemplo por fila.
     X_area = area.reshape(-1, 1)
     Y_precio = precio.reshape(-1, 1)
     with torch.no_grad():
+        # Predicciones de las cinco primeras viviendas.
         print(modelo_lineal(X_area)[:5])
     ```
 
     ## Keras 3
 
     ```{python}
+    # Keras trabaja con arrays de numpy.
     X_area_np, Y_precio_np = X_area.numpy(), Y_precio.numpy()
     modelo_lineal_keras.predict(X_area_np, verbose=0)[:5]
     ```
@@ -284,6 +348,7 @@ a.  Definir una función de coste que calcule el error cuadrático medio entre l
     La función [`nn.MSELoss`](https://pytorch.org/docs/stable/generated/torch.nn.MSELoss.html) calcula el error cuadrático medio.
 
     ```{python}
+    # Función de coste del error cuadrático medio.
     coste_ecm = nn.MSELoss()
     with torch.no_grad():
         print(coste_ecm(modelo_lineal(X_area), Y_precio))
@@ -292,6 +357,7 @@ a.  Definir una función de coste que calcule el error cuadrático medio entre l
     ## Keras 3
 
     ```{python}
+    # Función de coste del error cuadrático medio de Keras.
     coste_ecm_keras = keras.losses.MeanSquaredError()
     coste_ecm_keras(Y_precio_np, modelo_lineal_keras.predict(X_area_np, verbose=0))
     ```
@@ -311,15 +377,19 @@ a.  Definir una función para entrenar el modelo y usarla para entrenar el model
     def entrenar_hasta_convergencia(modelo, X, Y, optimizador, tolerancia, max_iter=100000):
         costes = []
         for _ in range(max_iter):
+            # Ponemos los gradientes a cero, calculamos la pérdida y su gradiente.
             optimizador.zero_grad()
             perdida = coste_ecm(modelo(X), Y)
             perdida.backward()
+            # El optimizador actualiza los parámetros con el gradiente.
             optimizador.step()
             costes.append(perdida.item())
+            # Paramos cuando la reducción relativa del coste es menor que la tolerancia.
             if len(costes) > 1 and (costes[-2] - costes[-1]) / costes[-2] < tolerancia:
                 break
         return costes
 
+    # Entrenamos con el descenso del gradiente (SGD) y una tasa de aprendizaje de 1e-9.
     costes = entrenar_hasta_convergencia(modelo_lineal, X_area, Y_precio, 
                                          torch.optim.SGD(modelo_lineal.parameters(), lr=1e-9), tolerancia=1e-4)
     print(f"Iteraciones: {len(costes)}, coste final: {costes[-1]:.4e}")
@@ -333,7 +403,9 @@ a.  Definir una función para entrenar el modelo y usarla para entrenar el model
     El método `fit` no tiene un criterio de parada por reducción relativa del coste, así que entrenamos el mismo número de iteraciones (épocas con un único lote que contiene todos los casos).
 
     ```{python}
+    # Configuramos el optimizador y la función de pérdida.
     modelo_lineal_keras.compile(optimizer=keras.optimizers.SGD(learning_rate=1e-9), loss="mse")
+    # Entrenamos el mismo número de épocas, usando todos los ejemplos en cada lote.
     historial = modelo_lineal_keras.fit(X_area_np, Y_precio_np, epochs=len(costes), batch_size=len(X_area_np), verbose=0)
     print(f"Coste final: {historial.history['loss'][-1]:.4e}")
     plt.plot(historial.history["loss"])
@@ -352,9 +424,10 @@ a.  Mostrar el modelo final en el diagrama de dispersión y compararlo con el ú
     ```{python}
     plt.scatter(area, precio, alpha=0.3, color="gray")
     with torch.no_grad():
-        plt.plot(x_recta, w_perceptron * x_recta + b_perceptron, label="Perceptrón (10 iteraciones)")
-        plt.plot(x_recta, modelo_lineal(x_recta.reshape(-1, 1)).squeeze(), label="nn.Linear")
-    plt.plot(x_recta, modelo_lineal_keras.predict(x_recta.reshape(-1, 1).numpy(), verbose=0), linestyle="--", label="Keras")
+        # Dibujamos los tres modelos.
+        plt.plot(xs, w_perceptron * xs + b_perceptron, label="Perceptrón (10 iteraciones)")
+        plt.plot(xs, modelo_lineal(xs.reshape(-1, 1)).squeeze(), label="nn.Linear")
+    plt.plot(xs, modelo_lineal_keras.predict(xs.reshape(-1, 1).numpy(), verbose=0), linestyle="--", label="Keras")
     plt.xlabel("Área")
     plt.ylabel("Precio (miles de €)")
     plt.legend()
@@ -376,6 +449,7 @@ a.  Crear una red neuronal para predecir el precio de las viviendas usando todas
 
     ```{python}
     torch.manual_seed(123)
+    # Capa lineal con 12 entradas (una por característica) y una salida.
     modelo_multiple = nn.Linear(12, 1)
     modelo_multiple.weight, modelo_multiple.bias
     ```
@@ -384,6 +458,7 @@ a.  Crear una red neuronal para predecir el precio de las viviendas usando todas
 
     ```{python}
     keras.utils.set_random_seed(123)
+    # Red con una capa de entrada de tamaño 12 y una capa densa con una neurona.
     modelo_multiple_keras = keras.Sequential([keras.Input(shape=(12,)), keras.layers.Dense(1)])
     modelo_multiple_keras.get_weights()
     ```
@@ -397,9 +472,12 @@ a.  Extraer las características de entrada del conjunto de datos y convertir la
     Las variables binarias (`si`/`no`) se codifican como 1/0 y la variable `amueblado`, que es ordinal, con los valores 0, 1 y 2.
 
     ```{python}
+    # Todas las columnas salvo el precio son características de entrada.
     caracteristicas = df.drop(columns="precio").copy()
     binarias = ["calleprincipal", "huespedes", "sotano", "calentador", "climatizacion", "centrico"]
+    # Codificamos las variables binarias como 1 (si) y 0 (no).
     caracteristicas[binarias] = (caracteristicas[binarias] == "si").astype(float)
+    # Codificamos el amueblado como variable ordinal.
     caracteristicas["amueblado"] = caracteristicas["amueblado"].map({"no amueblado": 0, "semi-amueblado": 1, "amueblado": 2})
     caracteristicas.head()
     ```
@@ -412,8 +490,10 @@ a.  Convertir el data frame a una matriz y normalizar los datos.
     Cuando se trabaja con variables de entrada de diferentes escalas, es recomendable normalizarlas para que todas tengan la misma importancia en el modelo y para que el descenso del gradiente converja más rápido.
 
     ```{python}
+    # Convertimos el data frame en un tensor y normalizamos cada columna.
     X_viv = torch.tensor(caracteristicas.to_numpy(dtype=float), dtype=torch.float32)
     X_viv = (X_viv - X_viv.mean(dim=0)) / X_viv.std(dim=0)
+    # Comprobamos que las columnas tienen media 0 y desviación típica 1.
     X_viv.mean(dim=0), X_viv.std(dim=0)
     ```
     :::
@@ -429,6 +509,7 @@ a.  Entrenar el modelo hasta que la reducción en el error cuadrático medio sea
     ## PyTorch
 
     ```{python}
+    # Con las entradas normalizadas podemos usar una tasa de aprendizaje mucho mayor.
     costes_multiple = entrenar_hasta_convergencia(modelo_multiple, X_viv, Y_precio,
                                                   torch.optim.SGD(modelo_multiple.parameters(), lr=0.01), tolerancia=1e-4)
     print(f"Iteraciones: {len(costes_multiple)}, coste final: {costes_multiple[-1]:.4e}")
@@ -436,6 +517,7 @@ a.  Entrenar el modelo hasta que la reducción en el error cuadrático medio sea
     plt.plot(costes_multiple)
     plt.xlabel("Iteración")
     plt.ylabel("Error cuadrático medio")
+    # Escala logarítmica para apreciar mejor la evolución del coste.
     plt.yscale("log")
     plt.show()
     ```
@@ -443,6 +525,7 @@ a.  Entrenar el modelo hasta que la reducción en el error cuadrático medio sea
     ## Keras 3
 
     ```{python}
+    # Configuramos el optimizador y entrenamos el mismo número de épocas.
     modelo_multiple_keras.compile(optimizer=keras.optimizers.SGD(learning_rate=0.01), loss="mse")
     historial = modelo_multiple_keras.fit(X_viv.numpy(), Y_precio_np, epochs=len(costes_multiple), 
                                           batch_size=len(Y_precio_np), verbose=0)
@@ -471,6 +554,7 @@ a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un 
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/ping%C3%BCinos.csv")
     df.head()
     ```
@@ -483,6 +567,7 @@ a.  Seleccionar las columnas `Longitud_pico`, `Profundidad_pico`, `Longitud_ala`
 
     ```{python}
     entradas = ["Longitud_pico", "Profundidad_pico", "Longitud_ala"]
+    # Seleccionamos las variables de entrada y la especie.
     df = df[entradas + ["Especie"]]
     ```
     :::
@@ -493,6 +578,7 @@ a.  Hacer un análisis de los datos perdidos en el data frame.
     ## Solución
 
     ```{python}
+    # Contamos los valores perdidos de cada variable.
     df.isna().sum()
     ```
     :::
@@ -503,6 +589,7 @@ a.  Eliminar del data frame los casos con valores perdidos.
     ## Solución
 
     ```{python}
+    # Eliminamos las filas con valores perdidos y renumeramos el índice.
     df = df.dropna().reset_index(drop=True)
     df.shape
     ```
@@ -525,8 +612,10 @@ a.  Convertir las columnas `Longitud_pico`, `Profundidad_pico`, `Longitud_ala` a
     Las redes neuronales trabajan con números reales de 32 bits, y para la variable objetivo necesitamos el índice de cada clase.
 
     ```{python}
+    # PyTorch trabaja por defecto con números reales de 32 bits.
     df[entradas] = df[entradas].astype("float32")
     df["Especie"] = df["Especie"].astype("category")
+    # Nombres de las especies en el orden de sus códigos.
     especies = list(df["Especie"].cat.categories)
     df.dtypes
     ```
@@ -539,6 +628,7 @@ a.  Dividir el data frame en dos partes, una con las variables de entrada y otra
 
     ```{python}
     X_p = df[entradas].to_numpy()
+    # Codificamos cada especie con un entero (0, 1 o 2).
     y_p = df["Especie"].cat.codes.to_numpy().astype("int64")
     X_p[:3], y_p[:3]
     ```
@@ -561,7 +651,9 @@ a.  Crear un modelo de red neuronal con la siguiente estructura.
 
     ```{python}
     torch.manual_seed(123)
+    # Capa oculta de 6 neuronas con activación ReLU y capa de salida con una neurona por especie.
     red_p = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
+    # Optimizador Adam con tasa de aprendizaje 0.01.
     optimizador_p = torch.optim.Adam(red_p.parameters(), lr=0.01)
     red_p
     ```
@@ -570,10 +662,12 @@ a.  Crear un modelo de red neuronal con la siguiente estructura.
 
     ```{python}
     keras.utils.set_random_seed(123)
+    # En Keras la capa de salida aplica directamente la función softmax.
     red_p_keras = keras.Sequential([
         keras.Input(shape=(3,)),
         keras.layers.Dense(6, activation="relu"),
         keras.layers.Dense(3, activation="softmax")])
+    # Entropía cruzada para clases codificadas como enteros.
     red_p_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01),
                         loss="sparse_categorical_crossentropy", metrics=["accuracy"])
     red_p_keras.summary()
@@ -587,6 +681,7 @@ a.  Dividir el conjunto de datos en un conjunto de entrenamiento con el 70% de l
     ## Solución
 
     ```{python}
+    # Estratificamos según la especie.
     Xp_ent, Xp_test, yp_ent, yp_test = train_test_split(X_p, y_p, test_size=0.3, stratify=y_p, random_state=123)
     len(Xp_ent), len(Xp_test)
     ```
@@ -604,15 +699,19 @@ a.  Entrenar el modelo con el conjunto de ejemplos de entrenamiento y predecir l
 
     ```{python}
     def evaluar_pinguinos(proba, y):
+        # La especie predicha es la de mayor probabilidad.
         pred = proba.argmax(axis=1)
+        # Matriz de confusión con los nombres de las especies.
         print(pd.crosstab(np.array(especies)[y], np.array(especies)[pred], rownames=["Real"], colnames=["Predicción"]))
         print(f"Exactitud: {metrics.accuracy_score(y, pred):.4f}")
         print(f"Entropía cruzada: {metrics.log_loss(y, proba, labels=range(3)):.4f}")
 
     def proba_pinguinos(red, X):
         with torch.no_grad():
+            # La red devuelve logits; softmax los convierte en probabilidades.
             return torch.softmax(red(torch.tensor(X)), dim=1).numpy()
 
+    # Evaluamos la red sin entrenar.
     evaluar_pinguinos(proba_pinguinos(red_p, Xp_test), yp_test)
     ```
 
@@ -639,7 +738,9 @@ a.  Entrenar el modelo durante 100 épocas y evaluar de nuevo la precisión del 
     def entrenar_modulo(modelo, X, y, epocas, funcion_perdida, optimizador, tam_lote=32):
         historial = []
         for epoca in range(epocas):
+            # Ponemos el modelo en modo entrenamiento.
             modelo.train()
+            # Barajamos los ejemplos en cada época y los recorremos por lotes.
             permutacion = torch.randperm(len(X))
             for inicio in range(0, len(X), tam_lote):
                 lote = permutacion[inicio:inicio + tam_lote]
@@ -647,11 +748,13 @@ a.  Entrenar el modelo durante 100 épocas y evaluar de nuevo la precisión del 
                 perdida = funcion_perdida(modelo(X[lote]).squeeze(1), y[lote])
                 perdida.backward()                                     # retropropagación
                 optimizador.step()                                     # actualización de los pesos
+            # Ponemos el modelo en modo evaluación y guardamos la pérdida con todos los ejemplos.
             modelo.eval()
             with torch.no_grad():
                 historial.append(funcion_perdida(modelo(X).squeeze(1), y).item())
         return historial
 
+    # Entrenamos 100 épocas con lotes de 10 ejemplos.
     perdidas_p = entrenar_modulo(red_p, torch.tensor(Xp_ent), torch.tensor(yp_ent), epocas=100,
                                  funcion_perdida=nn.CrossEntropyLoss(), optimizador=optimizador_p, tam_lote=10)
     evaluar_pinguinos(proba_pinguinos(red_p, Xp_test), yp_test)
@@ -660,6 +763,7 @@ a.  Entrenar el modelo durante 100 épocas y evaluar de nuevo la precisión del 
     ## Keras 3
 
     ```{python}
+    # Entrenamos 100 épocas con lotes de 10 ejemplos.
     red_p_keras.fit(Xp_ent, yp_ent, epochs=100, batch_size=10, verbose=0)
     evaluar_pinguinos(red_p_keras.predict(Xp_test, verbose=0), yp_test)
     ```
@@ -679,9 +783,11 @@ a.  Estandarizar las variables de entrada y volver a entrenar el modelo una sola
     ## PyTorch
 
     ```{python}
+    # Estandarizamos con la media y la desviación típica del conjunto de entrenamiento.
     media_p, desv_p = Xp_ent.mean(axis=0), Xp_ent.std(axis=0)
     Zp_ent, Zp_test = (Xp_ent - media_p) / desv_p, (Xp_test - media_p) / desv_p
     torch.manual_seed(123)
+    # Creamos una red nueva y la entrenamos una sola época con los datos estandarizados.
     red_p = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
     entrenar_modulo(red_p, torch.tensor(Zp_ent), torch.tensor(yp_ent), epocas=1, funcion_perdida=nn.CrossEntropyLoss(),
                     optimizador=torch.optim.Adam(red_p.parameters(), lr=0.01), tam_lote=10)
@@ -692,6 +798,7 @@ a.  Estandarizar las variables de entrada y volver a entrenar el modelo una sola
 
     ```{python}
     keras.utils.set_random_seed(123)
+    # Creamos una red nueva y la entrenamos una sola época con los datos estandarizados.
     red_p_keras = keras.Sequential([
         keras.Input(shape=(3,)),
         keras.layers.Dense(6, activation="relu"),
@@ -729,6 +836,7 @@ a.  Crear un dataframe con los datos del archivo [`cancer-mama.csv`](datos/cance
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos eliminando la columna ID, que no aporta información.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/cancer-mama.csv").drop(columns="ID")
     df.head()
     ```
@@ -740,10 +848,12 @@ a.  Hacer un análisis exploratorio de los datos.
     ## Solución
 
     ```{python}
+    # Resumen estadístico de todas las variables (traspuesto para verlo mejor).
     df.describe(include="all").T
     ```
 
     ```{python}
+    # Frecuencias de cada diagnóstico.
     df["Diagnostico"].value_counts()
     ```
 
@@ -756,6 +866,7 @@ a.  Dibujar un diagrama de relación entre todos los pares de variables del conj
     ## Solución
 
     ```{python}
+    # Matriz de diagramas de dispersión coloreando los puntos según el diagnóstico.
     sns.pairplot(df, hue="Diagnostico", plot_kws={"alpha": 0.5, "s": 10}, height=1.5)
     plt.show()
     ```
@@ -768,7 +879,9 @@ a.  Dividir el conjunto de datos en un conjunto de entrenamiento y un conjunto d
 
     ```{python}
     X = df.drop(columns="Diagnostico").to_numpy()
+    # Codificamos el diagnóstico como 1 (maligno) y 0 (benigno).
     y = (df["Diagnostico"] == "M").astype(int).to_numpy()
+    # Estratificamos según el diagnóstico.
     X_entrenamiento, X_test, y_entrenamiento, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=123)
     X_entrenamiento.shape, X_test.shape
     ```
@@ -781,9 +894,11 @@ a.  Preprocesar el conjunto de entrenamiento para normalizar las variables numé
     Normalizamos con las medias y desviaciones típicas del conjunto de entrenamiento y convertimos los arrays de `numpy` en tensores de PyTorch con la función [`torch.tensor`](https://pytorch.org/docs/stable/generated/torch.tensor.html). PyTorch trabaja por defecto con números reales de 32 bits (`float32`).
 
     ```{python}
+    # Normalizamos con la media y la desviación típica del conjunto de entrenamiento.
     medias, desviaciones = X_entrenamiento.mean(axis=0), X_entrenamiento.std(axis=0)
     Xe = torch.tensor((X_entrenamiento - medias) / desviaciones, dtype=torch.float32)
     Xt = torch.tensor((X_test - medias) / desviaciones, dtype=torch.float32)
+    # Convertimos el objetivo en tensores de números reales.
     ye = torch.tensor(y_entrenamiento, dtype=torch.float32)
     yt = torch.tensor(y_test, dtype=torch.float32)
     Xe.shape, Xe.dtype
@@ -820,6 +935,7 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
 
     ```{python}
     torch.manual_seed(123)
+    # Número de variables de entrada y de neuronas en la capa oculta.
     n_entradas, n_ocultas = Xe.shape[1], 10
 
     def inicializar_pesos(n_entradas, n_ocultas):
@@ -832,6 +948,7 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
 
     def red(X, pesos):
         """Propagación hacia delante: devuelve el logit z (la probabilidad es sigmoide(z))."""
+        # Desempaquetamos los pesos y sesgos de las dos capas.
         W1, b1, W2, b2 = pesos
         H = torch.relu(X @ W1 + b1)       # capa oculta
         return (H @ W2 + b2).squeeze(1)   # capa de salida (sin activación)
@@ -864,6 +981,7 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
                 historial.append(fila)
         return pd.DataFrame(historial)
 
+    # Inicializamos los pesos y entrenamos dos épocas.
     pesos = inicializar_pesos(n_entradas, n_ocultas)
     entrenar(pesos, Xe, ye, epocas=2)
     ```
@@ -875,11 +993,14 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
 
     ```{python}
     def crear_red(n_entradas, n_ocultas, n_salidas=1):
+        # Capa oculta con activación ReLU y capa de salida sin activación.
         return nn.Sequential(nn.Linear(n_entradas, n_ocultas), nn.ReLU(), nn.Linear(n_ocultas, n_salidas))
 
     torch.manual_seed(123)
+    # Creamos la red y la entrenamos dos épocas.
     modelo = crear_red(n_entradas, 10)
     print(modelo)
+    # BCEWithLogitsLoss aplica la sigmoide a la salida y calcula la entropía cruzada binaria.
     entrenar_modulo(modelo, Xe, ye, epocas=2, funcion_perdida=nn.BCEWithLogitsLoss(),
                     optimizador=torch.optim.SGD(modelo.parameters(), lr=0.1))
     ```
@@ -891,6 +1012,7 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
 
     ```{python}
     keras.utils.set_random_seed(123)
+    # Keras trabaja con arrays de numpy.
     Xe_np, Xt_np = Xe.numpy(), Xt.numpy()
 
     def crear_red_keras(n_entradas, n_ocultas):
@@ -899,15 +1021,18 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
             keras.layers.Dense(int(n_ocultas), activation="relu"),   # capa oculta
             keras.layers.Dense(1, activation="sigmoid")         # capa de salida
         ])
+        # Descenso del gradiente estocástico con la entropía cruzada binaria como pérdida.
         modelo.compile(optimizer=keras.optimizers.SGD(learning_rate=0.1),
                        loss="binary_crossentropy", metrics=["accuracy"])
         return modelo
 
+    # Creamos la red y mostramos un resumen de sus capas y parámetros.
     modelo_keras = crear_red_keras(n_entradas, 10)
     modelo_keras.summary()
     ```
 
     ```{python}
+    # Entrenamos dos épocas con lotes de 32 ejemplos.
     historial_keras = modelo_keras.fit(Xe_np, y_entrenamiento, epochs=2, batch_size=32, verbose=0)
     pd.DataFrame(historial_keras.history)
     ```
@@ -915,6 +1040,7 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
     Con el motor de PyTorch, cada capa `Dense` guarda sus pesos en tensores de PyTorch, que podemos inspeccionar.
 
     ```{python}
+    # Nombre y dimensiones de cada tensor de pesos.
     [(w.path, tuple(w.shape)) for w in modelo_keras.weights]
     ```
     :::
@@ -935,13 +1061,19 @@ a.  Construir una red neuronal con una capa oculta de 10 neuronas para predecir 
     perdida.backward()
     # Gradientes calculados a mano.
     with torch.no_grad():
+        # Propagación hacia delante guardando los valores intermedios.
         Z1 = Xe @ W1 + b1
         H = torch.relu(Z1)
         p = torch.sigmoid(H @ W2 + b2).squeeze(1)
+        # Derivada de la pérdida respecto al logit de salida.
         dz = ((p - ye) / len(ye)).unsqueeze(1)
+        # Gradientes de los pesos y el sesgo de la capa de salida.
         dW2, db2 = H.T @ dz, dz.sum(0)
+        # Retropropagamos el error a la capa oculta (la derivada de ReLU es 1 si z > 0 y 0 en otro caso).
         dZ1 = (dz @ W2.T) * (Z1 > 0)
+        # Gradientes de los pesos y el sesgo de la capa oculta.
         dW1, db1 = Xe.T @ dZ1, dZ1.sum(0)
+    # Comprobamos que coinciden con los de autograd y ponemos los gradientes a cero.
     for nombre, manual, w in [("W1", dW1, W1), ("b1", db1, b1), ("W2", dW2, W2), ("b2", db2, b2)]:
         print(nombre, torch.allclose(manual, w.grad, atol=1e-6))
         w.grad.zero_()
@@ -960,13 +1092,16 @@ a.  Evaluar el modelo con el conjunto de test y calcular la matriz de confusión
     ```{python}
     def evaluar(pesos, X, y):
         with torch.no_grad():
+            # Probabilidad de que el tumor sea maligno.
             proba = torch.sigmoid(red(X, pesos)).numpy()
+        # Clasificamos como maligno si la probabilidad es mayor que 0.5.
         pred = (proba > 0.5).astype(int)
         print(pd.crosstab(y, pred, rownames=["Real"], colnames=["Predicción"]))
         print(f"Exactitud: {metrics.accuracy_score(y, pred):.4f}")
         print(f"AUC: {metrics.roc_auc_score(y, proba):.4f}")
         return proba
 
+    # Evaluamos la red entrenada dos épocas con el conjunto de test.
     proba_2 = evaluar(pesos, Xt, y_test)
     ```
 
@@ -975,6 +1110,7 @@ a.  Evaluar el modelo con el conjunto de test y calcular la matriz de confusión
 
     ```{python}
     def evaluar_keras(modelo, X, y):
+        # Probabilidad de que el tumor sea maligno.
         proba = modelo.predict(X, verbose=0).ravel()
         pred = (proba > 0.5).astype(int)
         print(pd.crosstab(y, pred, rownames=["Real"], colnames=["Predicción"]))
@@ -982,6 +1118,7 @@ a.  Evaluar el modelo con el conjunto de test y calcular la matriz de confusión
         print(f"AUC: {metrics.roc_auc_score(y, proba):.4f}")
         return proba
 
+    # Evaluamos la red entrenada dos épocas con el conjunto de test.
     proba_keras_2 = evaluar_keras(modelo_keras, Xt_np, y_test)
     ```
     :::
@@ -1000,8 +1137,10 @@ a.  Volver a entrenar la red neuronal anterior con 10 iteraciones (épocas) y ev
 
     ```{python}
     torch.manual_seed(123)
+    # Inicializamos los pesos y entrenamos 10 épocas guardando también la pérdida en el conjunto de test.
     pesos = inicializar_pesos(n_entradas, n_ocultas)
     historial = entrenar(pesos, Xe, ye, epocas=10, X_val=Xt, y_val=yt)
+    # Evolución de la pérdida en entrenamiento y test.
     historial.plot(x="época", y=["entrenamiento", "test"], marker="o")
     plt.ylabel("Entropía cruzada")
     plt.show()
@@ -1017,6 +1156,7 @@ a.  Volver a entrenar la red neuronal anterior con 10 iteraciones (épocas) y ev
     ```{python}
     keras.utils.set_random_seed(123)
     modelo_keras = crear_red_keras(n_entradas, 10)
+    # Entrenamos 10 épocas evaluando también la pérdida en el conjunto de test.
     historial_keras = modelo_keras.fit(Xe_np, y_entrenamiento, epochs=10, batch_size=32, 
                                        validation_data=(Xt_np, y_test), verbose=0)
     pd.DataFrame(historial_keras.history)[["loss", "val_loss"]].plot(marker="o")
@@ -1033,6 +1173,7 @@ a.  Volver a entrenar la red neuronal anterior con 10 iteraciones (épocas) y ev
     La pérdida disminuye rápidamente en las primeras épocas y luego se estabiliza. Si siguiésemos entrenando muchas más épocas, la pérdida en entrenamiento seguiría bajando pero la de test podría empezar a subir: es el sobreajuste.
 
     ```{python}
+    # Comparamos las curvas ROC de los cuatro modelos.
     for nombre, p in [("PyTorch, 2 épocas", proba_2), ("PyTorch, 10 épocas", proba_10),
                       ("Keras, 2 épocas", proba_keras_2), ("Keras, 10 épocas", proba_keras_10)]:
         tfp, tvp, _ = metrics.roc_curve(y_test, p)
@@ -1072,6 +1213,7 @@ a.  Crear un data frame con los datos del archivo [`vinos.csv`](datos/vinos.csv)
     ## Solución
 
     ```{python}
+    # Cargamos el conjunto de datos en un data frame.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/vinos.csv")
     df.head()
     ```
@@ -1101,6 +1243,7 @@ a.  Recodificar la variable `calidad` en una variable categórica con las siguie
 
     ```{python}
     categorias = ["Muy malo", "Malo", "Regular", "Bueno", "Muy bueno", "Excelente"]
+    # Recodificamos la calidad en categorías según los intervalos indicados.
     df["calidad"] = pd.cut(df["calidad"], bins=[0, 2, 4, 5, 6, 8, 10], labels=categorias)
     df["calidad"].head()
     ```
@@ -1118,6 +1261,7 @@ a.  Mostrar la tabla de frecuencias de la variable `calidad`.
     No hay ningún vino en la categoría "Muy malo" y solo hay 5 en la categoría "Excelente", así que eliminamos las categorías vacías.
 
     ```{python}
+    # Eliminamos las categorías sin vinos.
     df["calidad"] = df["calidad"].cat.remove_unused_categories()
     clases = list(df["calidad"].cat.categories)
     clases
@@ -1130,6 +1274,7 @@ a.  Dividir el conjunto de datos en un conjunto de entrenamiento (80%) y un conj
     ## Solución
 
     ```{python}
+    # Estratificamos según la calidad.
     df_entrenamiento, df_test = train_test_split(df, test_size=0.2, stratify=df["calidad"], random_state=123)
     df_entrenamiento["calidad"].value_counts(sort=False)
     ```
@@ -1142,16 +1287,22 @@ a.  Establecer la `calidad` como variable objetivo, normalizar las variables pre
     Para clasificación multiclase la variable objetivo se codifica con el índice de cada clase (0, 1, 2, ...), que en PyTorch debe ser un tensor de enteros (`long`).
 
     ```{python}
+    # Variables predictivas numéricas.
     numericas = df.columns.drop(["tipo", "calidad"])
+    # Medias y desviaciones típicas del conjunto de entrenamiento.
     medias, desviaciones = df_entrenamiento[numericas].mean(), df_entrenamiento[numericas].std()
 
     def preparar(d):
+        # Normalizamos las variables numéricas.
         num = (d[numericas] - medias) / desviaciones
+        # Codificamos el tipo como 1 (tinto) y 0 (blanco).
         dummy = (d[["tipo"]] == "tinto").astype(float).rename(columns={"tipo": "tipo_tinto"})
         X = torch.tensor(pd.concat([num, dummy], axis=1).to_numpy(), dtype=torch.float32)
+        # La clase objetivo es el código de cada categoría de calidad.
         y = torch.tensor(d["calidad"].cat.codes.to_numpy(), dtype=torch.long)
         return X, y
 
+    # Preparamos los conjuntos de entrenamiento y test.
     Xe, ye = preparar(df_entrenamiento)
     Xt, yt = preparar(df_test)
     Xe.shape, ye[:10]
@@ -1182,8 +1333,10 @@ a.  Construir una red neuronal para predecir la calidad del vino explorando dist
     def entropia_cruzada(Z, y):
         # log p_{i,y_i} = z_{i,y_i} - log(sum_k exp(z_{i,k}))
         log_p = Z[torch.arange(len(y)), y] - torch.logsumexp(Z, dim=1)
+        # La entropía cruzada es la media de -log p de la clase real.
         return -log_p.mean()
 
+    # Comprobamos con unos logits aleatorios que coincide con la de PyTorch.
     Z = torch.randn(5, len(clases))
     entropia_cruzada(Z, ye[:5]), nn.CrossEntropyLoss()(Z, ye[:5])
     ```
@@ -1193,6 +1346,7 @@ a.  Construir una red neuronal para predecir la calidad del vino explorando dist
     ```{python}
     def entrenar_red(X, y, n_ocultas, epocas=60, semilla=123):
         torch.manual_seed(semilla)
+        # Red con una neurona de salida por clase.
         modelo = crear_red(X.shape[1], n_ocultas, n_salidas=len(clases))
         optimizador = torch.optim.Adam(modelo.parameters(), lr=0.005)
         entrenar_modulo(modelo, X, y, epocas, entropia_cruzada, optimizador, tam_lote=64)
@@ -1204,12 +1358,16 @@ a.  Construir una red neuronal para predecir la calidad del vino explorando dist
 
     def auc_multiclase(y, proba):
         """AUC de cada clase frente al resto, promediado según la frecuencia de cada clase."""
+        # Solo se puede calcular el AUC de las clases presentes en el pliegue.
         presentes = [c for c in range(proba.shape[1]) if 0 < np.sum(y == c) < len(y)]
+        # AUC de cada clase frente al resto.
         aucs = [metrics.roc_auc_score(y == c, proba[:, c]) for c in presentes]
         return np.average(aucs, weights=[np.sum(y == c) for c in presentes])
 
+    # Validación cruzada estratificada con 5 pliegues.
     pliegues = StratifiedKFold(n_splits=5, shuffle=True, random_state=123)
     resultados = []
+    # Para cada número de neuronas, entrenamos con cada pliegue de entrenamiento y evaluamos con el de validación.
     for n_ocultas in [10, 15, 20, 25]:
         for ent, val in pliegues.split(Xe, ye):
             modelo = entrenar_red(Xe[ent], ye[ent], n_ocultas)
@@ -1218,6 +1376,7 @@ a.  Construir una red neuronal para predecir la calidad del vino explorando dist
             resultados.append({"Neuronas": n_ocultas,
                                "Exactitud": metrics.accuracy_score(y_val, proba.argmax(axis=1)),
                                "AUC": auc_multiclase(y_val, proba)})
+    # Media y desviación típica de las métricas para cada número de neuronas.
     resultados = pd.DataFrame(resultados).groupby("Neuronas").agg(["mean", "std"])
     resultados
     ```
@@ -1237,11 +1396,13 @@ a.  Construir una red neuronal para predecir la calidad del vino explorando dist
         ])
         modelo.compile(optimizer=keras.optimizers.Adam(learning_rate=0.005),
                        loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+        # Entrenamos con lotes de 64 ejemplos.
         modelo.fit(X, y, epochs=epocas, batch_size=64, verbose=0)
         return modelo
 
     Xe_np, ye_np, Xt_np, yt_np = Xe.numpy(), ye.numpy(), Xt.numpy(), yt.numpy()
     resultados_keras = []
+    # Para cada número de neuronas, entrenamos con cada pliegue de entrenamiento y evaluamos con el de validación.
     for n_ocultas in [10, 15, 20, 25]:
         for ent, val in pliegues.split(Xe_np, ye_np):
             modelo = entrenar_red_keras(Xe_np[ent], ye_np[ent], n_ocultas)
@@ -1265,14 +1426,17 @@ a.  Seleccionar el mejor modelo según la exactitud y entrenarlo con el conjunto
     ## PyTorch
 
     ```{python}
+    # Número de neuronas con mayor exactitud media.
     mejor = resultados[("Exactitud", "mean")].idxmax()
     print(f"Mejor número de neuronas en la capa oculta: {mejor}")
+    # Entrenamos el mejor modelo con todo el conjunto de entrenamiento.
     modelo_final = entrenar_red(Xe, ye, mejor)
     ```
 
     ## Keras 3
 
     ```{python}
+    # Número de neuronas con mayor exactitud media.
     mejor_keras = int(resultados_keras[("Exactitud", "mean")].idxmax())
     print(f"Mejor número de neuronas en la capa oculta: {mejor_keras}")
     modelo_final_keras = entrenar_red_keras(Xe_np, ye_np, mejor_keras)
@@ -1290,6 +1454,7 @@ a.  Evaluar el modelo con el conjunto de test y la exactitud y el área bajo la 
     ## PyTorch
 
     ```{python}
+    # Probabilidades de cada clase y clase predicha para los vinos de test.
     proba = predecir_proba(modelo_final, Xt)
     pred = proba.argmax(axis=1)
     print(f"Exactitud: {metrics.accuracy_score(yt, pred):.4f}")
@@ -1297,6 +1462,7 @@ a.  Evaluar el modelo con el conjunto de test y la exactitud y el área bajo la 
     ```
 
     ```{python}
+    # Matriz de confusión con los nombres de las clases.
     metrics.ConfusionMatrixDisplay.from_predictions(yt.numpy(), pred, labels=range(len(clases)), display_labels=clases)
     plt.show()
     ```
@@ -1304,6 +1470,7 @@ a.  Evaluar el modelo con el conjunto de test y la exactitud y el área bajo la 
     ## Keras 3
 
     ```{python}
+    # Probabilidades de cada clase y clase predicha para los vinos de test.
     proba_keras = modelo_final_keras.predict(Xt_np, verbose=0)
     pred_keras = proba_keras.argmax(axis=1)
     print(f"Exactitud: {metrics.accuracy_score(yt_np, pred_keras):.4f}")
