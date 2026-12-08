@@ -11539,7 +11539,9 @@ cero con tensores de PyTorch y después usaremos la capa
 \href{https://pytorch.org/docs/stable/generated/torch.nn.RNN.html}{\texttt{nn.RNN}}
 de PyTorch y la capa
 \href{https://keras.io/api/layers/recurrent_layers/simple_rnn/}{\texttt{SimpleRNN}}
-de Keras 3.
+de Keras 3. Por último, usaremos las capas LSTM y GRU, capaces de
+recordar información durante muchos más pasos de la secuencia, para
+predecir la volatilidad del índice bursátil S\&P 500.
 
 \section{Ejercicios Resueltos}\label{ejercicios-resueltos-6}
 
@@ -11556,6 +11558,9 @@ paquetes:
 \ImportTok{import}\NormalTok{ os}
 \NormalTok{os.environ[}\StringTok{"KERAS\_BACKEND"}\NormalTok{] }\OperatorTok{=} \StringTok{"torch"}  \CommentTok{\# Keras 3 usará PyTorch como motor de cálculo.}
 \ImportTok{import}\NormalTok{ keras                     }\CommentTok{\# para definir y entrenar redes neuronales con una API de alto nivel.}
+\ImportTok{import}\NormalTok{ copy                      }\CommentTok{\# para guardar una copia de los pesos de una red.}
+\ImportTok{from}\NormalTok{ sklearn.preprocessing }\ImportTok{import}\NormalTok{ StandardScaler   }\CommentTok{\# para normalizar los datos.}
+\ImportTok{from}\NormalTok{ sklearn.linear\_model }\ImportTok{import}\NormalTok{ LinearRegression  }\CommentTok{\# para el modelo de referencia HAR.}
 \end{Highlighting}
 \end{Shaded}
 
@@ -12193,6 +12198,646 @@ RMSE del modelo ingenuo: 1.683 €
 
 \end{exercise}
 
+\begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-recurrentes-volatilidad}{}\label{exr-redes-neuronales-recurrentes-volatilidad}
+
+La \emph{volatilidad} de un activo financiero mide la intensidad de las
+variaciones de su precio, y es una magnitud clave para la gestión del
+riesgo y la valoración de opciones. A diferencia del precio, la
+volatilidad tiene \emph{memoria}: los periodos de alta volatilidad
+suelen ir seguidos de periodos de alta volatilidad, y los de calma, de
+calma. Por eso tiene sentido intentar predecirla.
+
+El fichero \href{datos/sp500-vix.csv}{\texttt{sp500-vix.csv}} contiene
+los precios diarios al cierre del índice S\&P 500 (\texttt{spx}) y del
+índice de volatilidad VIX (\texttt{vix}) entre 2005 y 2025, descargados
+de Yahoo Finance. El objetivo es predecir la volatilidad realizada del
+S\&P 500 en los 21 días bursátiles siguientes (aproximadamente un mes) a
+partir de los datos de los 60 días anteriores, y comparar las redes
+recurrentes LSTM y GRU con modelos de referencia más sencillos.
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi}.}
+\item
+  Cargar el conjunto de datos y comprobar el rango de fechas, si hay
+  valores ausentes y si aparecen días no bursátiles.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Los datos se han descargado con la librería
+  \href{https://pypi.org/project/yfinance/}{\texttt{yfinance}} mediante
+  el siguiente código (no es necesario ejecutarlo):
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{import}\NormalTok{ yfinance }\ImportTok{as}\NormalTok{ yf}
+\NormalTok{datos }\OperatorTok{=}\NormalTok{ yf.download([}\StringTok{"\^{}GSPC"}\NormalTok{, }\StringTok{"\^{}VIX"}\NormalTok{], start}\OperatorTok{=}\StringTok{"2005{-}01{-}01"}\NormalTok{,}
+\NormalTok{                    end}\OperatorTok{=}\StringTok{"2025{-}12{-}31"}\NormalTok{, auto\_adjust}\OperatorTok{=}\VariableTok{True}\NormalTok{)[}\StringTok{"Close"}\NormalTok{]}
+\NormalTok{datos.columns }\OperatorTok{=}\NormalTok{ [}\StringTok{"spx"}\NormalTok{, }\StringTok{"vix"}\NormalTok{]}
+\NormalTok{datos.to\_csv(}\StringTok{"sp500{-}vix.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+  Usamos la fecha como índice del data frame para poder seleccionar los
+  datos por fechas.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{datos }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"datos/sp500{-}vix.csv"}\NormalTok{, index\_col}\OperatorTok{=}\StringTok{"fecha"}\NormalTok{,}
+\NormalTok{                    parse\_dates}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+\NormalTok{datos.info()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+<class 'pandas.core.frame.DataFrame'>
+DatetimeIndex: 5282 entries, 2005-01-03 to 2025-12-30
+Data columns (total 2 columns):
+ #   Column  Non-Null Count  Dtype  
+---  ------  --------------  -----  
+ 0   spx     5282 non-null   float64
+ 1   vix     5282 non-null   float64
+dtypes: float64(2)
+memory usage: 123.8 KB
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\BuiltInTok{print}\NormalTok{(datos.index.}\BuiltInTok{min}\NormalTok{(), datos.index.}\BuiltInTok{max}\NormalTok{())}
+\BuiltInTok{print}\NormalTok{(datos.isna().}\BuiltInTok{sum}\NormalTok{())}
+\NormalTok{datos.index.dayofweek.value\_counts().sort\_index()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+2005-01-03 00:00:00 2025-12-30 00:00:00
+spx    0
+vix    0
+dtype: int64
+\end{verbatim}
+
+\begin{verbatim}
+fecha
+0     989
+1    1085
+2    1084
+3    1064
+4    1060
+Name: count, dtype: int64
+\end{verbatim}
+
+  No hay valores ausentes y solo aparecen días de lunes (0) a viernes
+  (4), ya que la bolsa no abre los fines de semana. Tampoco hay datos
+  los días festivos, por lo que cada año tiene unos 252 días bursátiles.
+
+  \end{tcolorbox}
+\item
+  Calcular los rendimientos logarítmicos diarios
+  \(r_t = \ln(P_t/P_{t-1})\), sus valores absolutos y la volatilidad
+  realizada anualizada en ventanas de 5 y 21 días, \[
+  RV^{(k)}_t = \sqrt{\frac{252}{k} \sum_{i=0}^{k-1} r_{t-i}^2}.
+  \] Expresar también el VIX en tanto por uno.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{datos[}\StringTok{"r"}\NormalTok{] }\OperatorTok{=}\NormalTok{ np.log(datos[}\StringTok{"spx"}\NormalTok{]).diff()}
+\NormalTok{datos[}\StringTok{"abs\_r"}\NormalTok{] }\OperatorTok{=}\NormalTok{ datos[}\StringTok{"r"}\NormalTok{].}\BuiltInTok{abs}\NormalTok{()}
+\NormalTok{datos[}\StringTok{"rv5"}\NormalTok{] }\OperatorTok{=}\NormalTok{ np.sqrt(}\DecValTok{252} \OperatorTok{/} \DecValTok{5} \OperatorTok{*}\NormalTok{ (datos[}\StringTok{"r"}\NormalTok{] }\OperatorTok{**} \DecValTok{2}\NormalTok{).rolling(}\DecValTok{5}\NormalTok{).}\BuiltInTok{sum}\NormalTok{())}
+\NormalTok{datos[}\StringTok{"rv21"}\NormalTok{] }\OperatorTok{=}\NormalTok{ np.sqrt(}\DecValTok{252} \OperatorTok{/} \DecValTok{21} \OperatorTok{*}\NormalTok{ (datos[}\StringTok{"r"}\NormalTok{] }\OperatorTok{**} \DecValTok{2}\NormalTok{).rolling(}\DecValTok{21}\NormalTok{).}\BuiltInTok{sum}\NormalTok{())}
+\NormalTok{datos[}\StringTok{"vix"}\NormalTok{] }\OperatorTok{=}\NormalTok{ datos[}\StringTok{"vix"}\NormalTok{] }\OperatorTok{/} \DecValTok{100}
+\NormalTok{datos.head(}\DecValTok{25}\NormalTok{).tail()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+                spx     vix         r     abs_r       rv5      rv21
+fecha                                                              
+2005-02-01  1189.41  0.1203  0.006867  0.006867  0.086673       NaN
+2005-02-02  1193.19  0.1166  0.003173  0.003173  0.082720  0.098886
+2005-02-03  1189.89  0.1179 -0.002770  0.002770  0.084975  0.090645
+2005-02-04  1203.03  0.1121  0.010983  0.010983  0.113697  0.097496
+2005-02-07  1201.72  0.1173 -0.001090  0.001090  0.097003  0.096813
+\end{verbatim}
+
+  Las primeras filas tienen valores ausentes, porque para calcularlas
+  faltan días anteriores.
+
+  \end{tcolorbox}
+\item
+  Dibujar la volatilidad realizada a 21 días y localizar en el gráfico
+  la crisis financiera de 2008, la pandemia de 2020 y la caída de la
+  bolsa de 2022.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{plt.figure(figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{10}\NormalTok{, }\DecValTok{4}\NormalTok{))}
+\NormalTok{plt.plot(datos[}\StringTok{"rv21"}\NormalTok{], label}\OperatorTok{=}\StringTok{"Volatilidad realizada (21 días)"}\NormalTok{)}
+\NormalTok{plt.plot(datos[}\StringTok{"vix"}\NormalTok{], alpha}\OperatorTok{=}\FloatTok{0.5}\NormalTok{, label}\OperatorTok{=}\StringTok{"VIX"}\NormalTok{)}
+\ControlFlowTok{for}\NormalTok{ inicio, fin }\KeywordTok{in}\NormalTok{ [(}\StringTok{"2008{-}09"}\NormalTok{, }\StringTok{"2009{-}03"}\NormalTok{), (}\StringTok{"2020{-}02"}\NormalTok{, }\StringTok{"2020{-}05"}\NormalTok{),}
+\NormalTok{                    (}\StringTok{"2022{-}01"}\NormalTok{, }\StringTok{"2022{-}10"}\NormalTok{)]:}
+\NormalTok{    plt.axvspan(pd.Timestamp(inicio), pd.Timestamp(fin),}
+\NormalTok{                color}\OperatorTok{=}\StringTok{"red"}\NormalTok{, alpha}\OperatorTok{=}\FloatTok{0.15}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Volatilidad anualizada"}\NormalTok{)}
+\NormalTok{plt.legend()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-30-output-1.pdf}}
+
+  La volatilidad se mantiene baja la mayor parte del tiempo y se dispara
+  en las crisis. La de 2008 y la de 2020 son las más intensas, mientras
+  que en 2022 la volatilidad es moderada pero se prolonga durante todo
+  el año. El VIX, que mide la volatilidad que espera el mercado para los
+  próximos 30 días, sigue de cerca a la volatilidad realizada.
+
+  \end{tcolorbox}
+\item
+  Calcular y dibujar las autocorrelaciones de los rendimientos \(r_t\) y
+  de sus valores absolutos \(|r_t|\) para los primeros 50 retardos. ¿Qué
+  se puede concluir?
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{retardos }\OperatorTok{=} \BuiltInTok{range}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{51}\NormalTok{)}
+\NormalTok{acf }\OperatorTok{=}\NormalTok{ pd.DataFrame(\{}
+    \StringTok{"r"}\NormalTok{: [datos[}\StringTok{"r"}\NormalTok{].autocorr(k) }\ControlFlowTok{for}\NormalTok{ k }\KeywordTok{in}\NormalTok{ retardos],}
+    \StringTok{"|r|"}\NormalTok{: [datos[}\StringTok{"abs\_r"}\NormalTok{].autocorr(k) }\ControlFlowTok{for}\NormalTok{ k }\KeywordTok{in}\NormalTok{ retardos]\},}
+\NormalTok{    index}\OperatorTok{=}\NormalTok{retardos)}
+\NormalTok{acf.plot.bar(figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{10}\NormalTok{, }\DecValTok{4}\NormalTok{), width}\OperatorTok{=}\FloatTok{0.8}\NormalTok{)}
+\NormalTok{plt.xticks(}\BuiltInTok{range}\NormalTok{(}\DecValTok{4}\NormalTok{, }\DecValTok{50}\NormalTok{, }\DecValTok{5}\NormalTok{), }\BuiltInTok{range}\NormalTok{(}\DecValTok{5}\NormalTok{, }\DecValTok{51}\NormalTok{, }\DecValTok{5}\NormalTok{), rotation}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Retardo (días)"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Autocorrelación"}\NormalTok{)}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-31-output-1.pdf}}
+
+  Las autocorrelaciones de los rendimientos son prácticamente nulas: el
+  rendimiento de hoy apenas dice nada sobre el de mañana, por lo que es
+  muy difícil predecir el precio. En cambio, las de los valores
+  absolutos son altas y disminuyen muy lentamente con el retardo: la
+  magnitud de los movimientos sí tiene memoria. Esto es lo que intentará
+  aprovechar la red recurrente.
+
+  \end{tcolorbox}
+\item
+  Definir como variable objetivo el logaritmo de la volatilidad
+  realizada de los 21 días \textbf{siguientes}, es decir,
+  \(y_t = \ln RV^{(21)}_{t+21}\), y eliminar las filas con valores
+  ausentes. Dividir después los datos en un conjunto de entrenamiento
+  (hasta 2018), otro de validación (2019 a 2021) y otro de test (desde
+  2022), dejando un hueco de un mes entre ellos. Finalmente, normalizar
+  las variables de entrada \texttt{r}, \texttt{abs\_r}, \texttt{rv5},
+  \texttt{rv21} y \texttt{vix}.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Usamos el logaritmo porque la volatilidad es siempre positiva y muy
+  asimétrica, y en escala logarítmica su distribución es mucho más
+  parecida a una normal.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{datos[}\StringTok{"y"}\NormalTok{] }\OperatorTok{=}\NormalTok{ np.log(datos[}\StringTok{"rv21"}\NormalTok{].shift(}\OperatorTok{{-}}\DecValTok{21}\NormalTok{))}
+\CommentTok{\# Último día del periodo cuya volatilidad se predice.}
+\NormalTok{datos[}\StringTok{"fecha\_objetivo"}\NormalTok{] }\OperatorTok{=}\NormalTok{ datos.index.to\_series().shift(}\OperatorTok{{-}}\DecValTok{21}\NormalTok{)}
+\NormalTok{datos }\OperatorTok{=}\NormalTok{ datos.dropna()}
+\NormalTok{variables }\OperatorTok{=}\NormalTok{ [}\StringTok{"r"}\NormalTok{, }\StringTok{"abs\_r"}\NormalTok{, }\StringTok{"rv5"}\NormalTok{, }\StringTok{"rv21"}\NormalTok{, }\StringTok{"vix"}\NormalTok{]}
+
+\NormalTok{entrenamiento }\OperatorTok{=}\NormalTok{ datos.loc[:}\StringTok{"2018{-}12{-}31"}\NormalTok{]}
+\NormalTok{validacion }\OperatorTok{=}\NormalTok{ datos.loc[}\StringTok{"2019{-}02{-}01"}\NormalTok{:}\StringTok{"2021{-}12{-}31"}\NormalTok{]}
+\NormalTok{test }\OperatorTok{=}\NormalTok{ datos.loc[}\StringTok{"2022{-}02{-}01"}\NormalTok{:]}
+\BuiltInTok{len}\NormalTok{(entrenamiento), }\BuiltInTok{len}\NormalTok{(validacion), }\BuiltInTok{len}\NormalTok{(test)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+(3502, 736, 961)
+\end{verbatim}
+
+  Como en las series temporales, los conjuntos no se barajan: entrenamos
+  con el pasado y evaluamos con el futuro. El hueco entre los conjuntos
+  es necesario porque el objetivo de los últimos días de un conjunto se
+  calcula con los rendimientos de los 21 días siguientes, que caen ya en
+  el conjunto siguiente. Sin el hueco, el modelo vería durante el
+  entrenamiento información del periodo de validación.
+
+  La media y la desviación típica de la normalización se calculan
+  \textbf{solo} con el conjunto de entrenamiento, para no usar
+  información del futuro.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{escalador }\OperatorTok{=}\NormalTok{ StandardScaler().fit(entrenamiento[variables])}
+\end{Highlighting}
+\end{Shaded}
+
+  \end{tcolorbox}
+\item
+  Construir, para cada conjunto, las ventanas de entrada con las
+  variables normalizadas de los 60 días anteriores y su correspondiente
+  valor objetivo.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  La ventana que termina el día \(t\) contiene los días
+  \(t-59, \ldots, t\), y su objetivo es la volatilidad de los 21 días
+  posteriores a \(t\).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ crear\_ventanas(X, y, longitud}\OperatorTok{=}\DecValTok{60}\NormalTok{):}
+\NormalTok{    n }\OperatorTok{=} \BuiltInTok{len}\NormalTok{(X) }\OperatorTok{{-}}\NormalTok{ longitud }\OperatorTok{+} \DecValTok{1}
+\NormalTok{    Xs }\OperatorTok{=}\NormalTok{ np.stack([X[i:i }\OperatorTok{+}\NormalTok{ longitud] }\ControlFlowTok{for}\NormalTok{ i }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(n)])}
+\NormalTok{    ys }\OperatorTok{=}\NormalTok{ y[longitud }\OperatorTok{{-}} \DecValTok{1}\NormalTok{:]}
+    \ControlFlowTok{return}\NormalTok{ Xs.astype(np.float32), ys.astype(np.float32)}
+
+\KeywordTok{def}\NormalTok{ ventanas(conjunto):}
+\NormalTok{    X }\OperatorTok{=}\NormalTok{ escalador.transform(conjunto[variables])}
+    \ControlFlowTok{return}\NormalTok{ crear\_ventanas(X, conjunto[}\StringTok{"y"}\NormalTok{].to\_numpy())}
+
+\NormalTok{X\_ent, y\_ent }\OperatorTok{=}\NormalTok{ ventanas(entrenamiento)}
+\NormalTok{X\_val, y\_val }\OperatorTok{=}\NormalTok{ ventanas(validacion)}
+\NormalTok{X\_test, y\_test }\OperatorTok{=}\NormalTok{ ventanas(test)}
+\NormalTok{X\_ent.shape, X\_val.shape, X\_test.shape}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+((3443, 60, 5), (677, 60, 5), (902, 60, 5))
+\end{verbatim}
+
+  Las entradas tienen dimensiones (ventanas, pasos, variables). Cada
+  conjunto pierde sus primeros 59 días, que solo sirven como historia de
+  la primera ventana.
+
+  \end{tcolorbox}
+\item
+  Calcular las predicciones en el conjunto de test de los siguientes
+  modelos de referencia:
+
+  \begin{itemize}
+  \tightlist
+  \item
+    Paseo aleatorio: la volatilidad del próximo mes será igual a la del
+    último mes, \(\widehat{RV}_{t+21} = RV^{(21)}_t\).
+  \item
+    Media histórica: la media del objetivo en el conjunto de
+    entrenamiento.
+  \item
+    Modelo HAR\footnote{Corsi, F. (2009). A Simple Approximate
+      Long-Memory Model of Realized Volatility. \emph{Journal of
+      Financial Econometrics}, 7(2), 174--196.}: una regresión lineal
+    sobre los logaritmos de la volatilidad diaria, semanal y mensual, \[
+    \ln RV^{(21)}_{t+21} = \beta_0 + \beta_d \ln RV^{(1)}_t + \beta_w \ln RV^{(5)}_t + \beta_m \ln RV^{(21)}_t + \varepsilon_t.
+    \]
+  \end{itemize}
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Para comparar todos los modelos con los mismos datos, las predicciones
+  se calculan sobre los días de test que tienen ventana, es decir, a
+  partir del día 60.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{test\_v }\OperatorTok{=}\NormalTok{ test.iloc[}\DecValTok{59}\NormalTok{:]}
+\NormalTok{predicciones }\OperatorTok{=}\NormalTok{ \{}
+    \StringTok{"Paseo aleatorio"}\NormalTok{: np.log(test\_v[}\StringTok{"rv21"}\NormalTok{]).to\_numpy(),}
+    \StringTok{"Media histórica"}\NormalTok{: np.full(}\BuiltInTok{len}\NormalTok{(test\_v), entrenamiento[}\StringTok{"y"}\NormalTok{].mean())}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+  La volatilidad diaria es \(RV^{(1)}_t = \sqrt{252}\,|r_t|\). Como
+  algún rendimiento puede ser exactamente cero, le ponemos un valor
+  mínimo antes de tomar el logaritmo.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ variables\_har(conjunto):}
+\NormalTok{    rv1 }\OperatorTok{=}\NormalTok{ np.sqrt(}\DecValTok{252}\NormalTok{) }\OperatorTok{*}\NormalTok{ conjunto[}\StringTok{"abs\_r"}\NormalTok{].clip(lower}\OperatorTok{=}\FloatTok{1e{-}4}\NormalTok{)}
+    \ControlFlowTok{return}\NormalTok{ pd.DataFrame(\{}\StringTok{"diaria"}\NormalTok{: np.log(rv1),}
+                         \StringTok{"semanal"}\NormalTok{: np.log(conjunto[}\StringTok{"rv5"}\NormalTok{]),}
+                         \StringTok{"mensual"}\NormalTok{: np.log(conjunto[}\StringTok{"rv21"}\NormalTok{])\})}
+
+\NormalTok{har }\OperatorTok{=}\NormalTok{ LinearRegression()}
+\NormalTok{har.fit(variables\_har(entrenamiento), entrenamiento[}\StringTok{"y"}\NormalTok{])}
+\NormalTok{predicciones[}\StringTok{"HAR"}\NormalTok{] }\OperatorTok{=}\NormalTok{ har.predict(variables\_har(test\_v))}
+\NormalTok{pd.Series(har.coef\_, index}\OperatorTok{=}\NormalTok{[}\StringTok{"diaria"}\NormalTok{, }\StringTok{"semanal"}\NormalTok{, }\StringTok{"mensual"}\NormalTok{])}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+diaria     0.008093
+semanal    0.189173
+mensual    0.497064
+dtype: float64
+\end{verbatim}
+
+  La mayor parte del peso recae en la volatilidad mensual y en la
+  semanal. A pesar de su sencillez, el modelo HAR es difícil de batir en
+  la predicción de la volatilidad.
+
+  \end{tcolorbox}
+\item
+  Definir una red neuronal con una capa LSTM con un estado oculto de
+  tamaño 32 y \emph{dropout} del 10 \% en las entradas, seguida de una
+  neurona densa de salida. Entrenarla con el algoritmo \texttt{Adam} con
+  tasa de aprendizaje 0.001, lotes de 64 ventanas y un máximo de 100
+  épocas, deteniendo el entrenamiento cuando el error cuadrático medio
+  en el conjunto de validación no mejore durante 10 épocas (\emph{early
+  stopping}) y quedándose con los pesos de la mejor época.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  La capa LSTM (\emph{Long Short-Term Memory}) añade a la neurona
+  recurrente una \emph{memoria de celda} y unas \emph{puertas} que
+  deciden qué información se olvida, cuál se añade y cuál se pasa a la
+  salida en cada paso. Esto evita en gran medida que el gradiente se
+  desvanezca al retropropagarse a través de muchos pasos, por lo que
+  puede aprender dependencias mucho más largas que la neurona recurrente
+  simple.
+
+  \section{PyTorch}
+
+  Definimos una clase en la que el tipo de capa recurrente es un
+  parámetro, para poder reutilizarla después con la capa GRU. La capa
+  \texttt{nn.Dropout} pone a cero aleatoriamente el 10 \% de las
+  entradas durante el entrenamiento.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{class}\NormalTok{ RedVolatilidad(nn.Module):}
+    \KeywordTok{def} \FunctionTok{\_\_init\_\_}\NormalTok{(}\VariableTok{self}\NormalTok{, capa, n\_ocultas}\OperatorTok{=}\DecValTok{32}\NormalTok{, n\_variables}\OperatorTok{=}\DecValTok{5}\NormalTok{):}
+        \BuiltInTok{super}\NormalTok{().}\FunctionTok{\_\_init\_\_}\NormalTok{()}
+        \VariableTok{self}\NormalTok{.dropout }\OperatorTok{=}\NormalTok{ nn.Dropout(}\FloatTok{0.1}\NormalTok{)}
+        \VariableTok{self}\NormalTok{.recurrente }\OperatorTok{=}\NormalTok{ capa(input\_size}\OperatorTok{=}\NormalTok{n\_variables,}
+\NormalTok{                               hidden\_size}\OperatorTok{=}\NormalTok{n\_ocultas, batch\_first}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+        \VariableTok{self}\NormalTok{.densa }\OperatorTok{=}\NormalTok{ nn.Linear(n\_ocultas, }\DecValTok{1}\NormalTok{)}
+
+    \KeywordTok{def}\NormalTok{ forward(}\VariableTok{self}\NormalTok{, X):}
+\NormalTok{        estados, \_ }\OperatorTok{=} \VariableTok{self}\NormalTok{.recurrente(}\VariableTok{self}\NormalTok{.dropout(X))}
+        \ControlFlowTok{return} \VariableTok{self}\NormalTok{.densa(estados[:, }\OperatorTok{{-}}\DecValTok{1}\NormalTok{, :]).squeeze(}\OperatorTok{{-}}\DecValTok{1}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+  El bucle de entrenamiento recorre en cada época los lotes en orden
+  aleatorio y, al terminar la época, calcula el error en validación. El
+  método \texttt{train()} activa el \emph{dropout} y el método
+  \texttt{eval()} lo desactiva.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ entrenar\_red\_volatilidad(capa, semilla}\OperatorTok{=}\DecValTok{42}\NormalTok{, epocas}\OperatorTok{=}\DecValTok{100}\NormalTok{,}
+\NormalTok{                             paciencia}\OperatorTok{=}\DecValTok{10}\NormalTok{):}
+\NormalTok{    torch.manual\_seed(semilla)}
+\NormalTok{    red }\OperatorTok{=}\NormalTok{ RedVolatilidad(capa)}
+\NormalTok{    optimizador }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red.parameters(), lr}\OperatorTok{=}\FloatTok{0.001}\NormalTok{)}
+\NormalTok{    coste }\OperatorTok{=}\NormalTok{ nn.MSELoss()}
+\NormalTok{    Xe, ye }\OperatorTok{=}\NormalTok{ torch.tensor(X\_ent), torch.tensor(y\_ent)}
+\NormalTok{    Xv, yv }\OperatorTok{=}\NormalTok{ torch.tensor(X\_val), torch.tensor(y\_val)}
+\NormalTok{    mejor, sin\_mejora, costes\_val }\OperatorTok{=}\NormalTok{ np.inf, }\DecValTok{0}\NormalTok{, []}
+    \ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(epocas):}
+\NormalTok{        red.train()}
+        \ControlFlowTok{for}\NormalTok{ lote }\KeywordTok{in}\NormalTok{ torch.randperm(}\BuiltInTok{len}\NormalTok{(Xe)).split(}\DecValTok{64}\NormalTok{):}
+\NormalTok{            optimizador.zero\_grad()}
+\NormalTok{            perdida }\OperatorTok{=}\NormalTok{ coste(red(Xe[lote]), ye[lote])}
+\NormalTok{            perdida.backward()}
+\NormalTok{            optimizador.step()}
+\NormalTok{        red.}\BuiltInTok{eval}\NormalTok{()}
+        \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{            costes\_val.append(coste(red(Xv), yv).item())}
+        \ControlFlowTok{if}\NormalTok{ costes\_val[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{] }\OperatorTok{\textless{}}\NormalTok{ mejor:}
+\NormalTok{            mejor, sin\_mejora }\OperatorTok{=}\NormalTok{ costes\_val[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{], }\DecValTok{0}
+\NormalTok{            mejores\_pesos }\OperatorTok{=}\NormalTok{ copy.deepcopy(red.state\_dict())}
+        \ControlFlowTok{else}\NormalTok{:}
+\NormalTok{            sin\_mejora }\OperatorTok{+=} \DecValTok{1}
+            \ControlFlowTok{if}\NormalTok{ sin\_mejora }\OperatorTok{==}\NormalTok{ paciencia:}
+                \ControlFlowTok{break}
+\NormalTok{    red.load\_state\_dict(mejores\_pesos)}
+    \ControlFlowTok{return}\NormalTok{ red, costes\_val}
+
+\NormalTok{lstm, costes\_lstm }\OperatorTok{=}\NormalTok{ entrenar\_red\_volatilidad(nn.LSTM)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Épocas: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes\_lstm)}\SpecialCharTok{\}}\SpecialStringTok{, mejor coste en validación: "}
+      \SpecialStringTok{f"}\SpecialCharTok{\{}\BuiltInTok{min}\NormalTok{(costes\_lstm)}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Épocas: 21, mejor coste en validación: 0.1954
+\end{verbatim}
+
+  \section{Keras 3}
+
+  En Keras el parámetro \texttt{dropout} de la capa recurrente aplica el
+  \emph{dropout} a las entradas, y la parada temprana se consigue con el
+  \emph{callback} \texttt{EarlyStopping}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{def}\NormalTok{ crear\_red\_volatilidad(capa, semilla}\OperatorTok{=}\DecValTok{42}\NormalTok{):}
+\NormalTok{    keras.utils.set\_random\_seed(semilla)}
+\NormalTok{    modelo }\OperatorTok{=}\NormalTok{ keras.Sequential([}
+\NormalTok{        keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{60}\NormalTok{, }\DecValTok{5}\NormalTok{)),}
+\NormalTok{        capa(}\DecValTok{32}\NormalTok{, dropout}\OperatorTok{=}\FloatTok{0.1}\NormalTok{),}
+\NormalTok{        keras.layers.Dense(}\DecValTok{1}\NormalTok{)])}
+\NormalTok{    modelo.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(}\FloatTok{0.001}\NormalTok{),}
+\NormalTok{                   loss}\OperatorTok{=}\StringTok{"mse"}\NormalTok{)}
+    \ControlFlowTok{return}\NormalTok{ modelo}
+
+\KeywordTok{def}\NormalTok{ entrenar\_red\_volatilidad\_keras(capa, semilla}\OperatorTok{=}\DecValTok{42}\NormalTok{):}
+\NormalTok{    modelo }\OperatorTok{=}\NormalTok{ crear\_red\_volatilidad(capa, semilla)}
+\NormalTok{    parada }\OperatorTok{=}\NormalTok{ keras.callbacks.EarlyStopping(}
+\NormalTok{        patience}\OperatorTok{=}\DecValTok{10}\NormalTok{, restore\_best\_weights}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
+\NormalTok{    historial }\OperatorTok{=}\NormalTok{ modelo.fit(X\_ent, y\_ent,}
+\NormalTok{                           validation\_data}\OperatorTok{=}\NormalTok{(X\_val, y\_val),}
+\NormalTok{                           epochs}\OperatorTok{=}\DecValTok{100}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{64}\NormalTok{,}
+\NormalTok{                           callbacks}\OperatorTok{=}\NormalTok{[parada], verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+    \ControlFlowTok{return}\NormalTok{ modelo, historial.history[}\StringTok{"val\_loss"}\NormalTok{]}
+
+\NormalTok{lstm\_keras, costes\_lstm\_keras }\OperatorTok{=}\NormalTok{ entrenar\_red\_volatilidad\_keras(}
+\NormalTok{    keras.layers.LSTM)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Épocas: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes\_lstm\_keras)}\SpecialCharTok{\}}\SpecialStringTok{, mejor coste en validación: "}
+      \SpecialStringTok{f"}\SpecialCharTok{\{}\BuiltInTok{min}\NormalTok{(costes\_lstm\_keras)}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Épocas: 18, mejor coste en validación: 0.1941
+\end{verbatim}
+
+  El entrenamiento se detiene tras pocas épocas porque el error en
+  validación deja de mejorar enseguida: con tan pocos datos y una señal
+  tan ruidosa, la red empieza a sobreajustar muy pronto.
+
+  \end{tcolorbox}
+\item
+  Repetir el apartado anterior sustituyendo la capa LSTM por una capa
+  GRU.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  La capa GRU (\emph{Gated Recurrent Unit}) es una simplificación de la
+  LSTM con solo dos puertas y sin memoria de celda, por lo que tiene
+  menos parámetros y se entrena más rápido, y suele dar resultados
+  parecidos.
+
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{gru, costes\_gru }\OperatorTok{=}\NormalTok{ entrenar\_red\_volatilidad(nn.GRU)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Épocas: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes\_gru)}\SpecialCharTok{\}}\SpecialStringTok{, mejor coste en validación: "}
+      \SpecialStringTok{f"}\SpecialCharTok{\{}\BuiltInTok{min}\NormalTok{(costes\_gru)}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Épocas: 15, mejor coste en validación: 0.1964
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{gru\_keras, costes\_gru\_keras }\OperatorTok{=}\NormalTok{ entrenar\_red\_volatilidad\_keras(}
+\NormalTok{    keras.layers.GRU)}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Épocas: }\SpecialCharTok{\{}\BuiltInTok{len}\NormalTok{(costes\_gru\_keras)}\SpecialCharTok{\}}\SpecialStringTok{, mejor coste en validación: "}
+      \SpecialStringTok{f"}\SpecialCharTok{\{}\BuiltInTok{min}\NormalTok{(costes\_gru\_keras)}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Épocas: 31, mejor coste en validación: 0.1918
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Evaluar todos los modelos en el conjunto de test con la raíz del error
+  cuadrático medio (RMSE) y el error absoluto medio (MAE) sobre
+  \(\ln RV\), y con la pérdida QLIKE, la más habitual para comparar
+  predicciones de volatilidad\footnote{Patton, A. J. (2011). Volatility
+    forecast comparison using imperfect volatility proxies.
+    \emph{Journal of Econometrics}, 160(1), 246--256.}, \[
+  \text{QLIKE} = \frac{1}{N}\sum_t \left( \frac{\sigma_t^2}{\hat{\sigma}_t^2} - \ln \frac{\sigma_t^2}{\hat{\sigma}_t^2} - 1 \right),
+  \] donde \(\sigma_t^2\) es la varianza observada y \(\hat\sigma_t^2\)
+  la predicha.
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  El conjunto de test solo se usa una vez, al final, para evaluar los
+  modelos ya elegidos.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+\NormalTok{    Xt }\OperatorTok{=}\NormalTok{ torch.tensor(X\_test)}
+\NormalTok{    predicciones[}\StringTok{"LSTM PyTorch"}\NormalTok{] }\OperatorTok{=}\NormalTok{ lstm.}\BuiltInTok{eval}\NormalTok{()(Xt).numpy()}
+\NormalTok{    predicciones[}\StringTok{"GRU PyTorch"}\NormalTok{] }\OperatorTok{=}\NormalTok{ gru.}\BuiltInTok{eval}\NormalTok{()(Xt).numpy()}
+\ControlFlowTok{for}\NormalTok{ nombre, red }\KeywordTok{in}\NormalTok{ [(}\StringTok{"LSTM Keras"}\NormalTok{, lstm\_keras), (}\StringTok{"GRU Keras"}\NormalTok{, gru\_keras)]:}
+\NormalTok{    predicciones[nombre] }\OperatorTok{=}\NormalTok{ red.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{).ravel()}
+
+\KeywordTok{def}\NormalTok{ qlike(y, pred):}
+    \CommentTok{\# La varianza es el cuadrado de la volatilidad: exp(2 ln RV).}
+\NormalTok{    cociente }\OperatorTok{=}\NormalTok{ np.exp(}\DecValTok{2} \OperatorTok{*}\NormalTok{ y) }\OperatorTok{/}\NormalTok{ np.exp(}\DecValTok{2} \OperatorTok{*}\NormalTok{ pred)}
+    \ControlFlowTok{return}\NormalTok{ np.mean(cociente }\OperatorTok{{-}}\NormalTok{ np.log(cociente) }\OperatorTok{{-}} \DecValTok{1}\NormalTok{)}
+
+\NormalTok{resultados }\OperatorTok{=}\NormalTok{ pd.DataFrame(\{}
+    \StringTok{"RMSE"}\NormalTok{: \{m: np.sqrt(np.mean((p }\OperatorTok{{-}}\NormalTok{ y\_test) }\OperatorTok{**} \DecValTok{2}\NormalTok{))}
+             \ControlFlowTok{for}\NormalTok{ m, p }\KeywordTok{in}\NormalTok{ predicciones.items()\},}
+    \StringTok{"MAE"}\NormalTok{: \{m: np.mean(np.}\BuiltInTok{abs}\NormalTok{(p }\OperatorTok{{-}}\NormalTok{ y\_test))}
+            \ControlFlowTok{for}\NormalTok{ m, p }\KeywordTok{in}\NormalTok{ predicciones.items()\},}
+    \StringTok{"QLIKE"}\NormalTok{: \{m: qlike(y\_test, p) }\ControlFlowTok{for}\NormalTok{ m, p }\KeywordTok{in}\NormalTok{ predicciones.items()\}\})}
+\NormalTok{resultados.}\BuiltInTok{round}\NormalTok{(}\DecValTok{4}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+                   RMSE     MAE   QLIKE
+Paseo aleatorio  0.3656  0.2764  0.3293
+Media histórica  0.4095  0.3107  0.5597
+HAR              0.3189  0.2474  0.2611
+LSTM PyTorch     0.3033  0.2245  0.2782
+GRU PyTorch      0.2973  0.2195  0.2520
+LSTM Keras       0.2999  0.2213  0.2641
+GRU Keras        0.3009  0.2248  0.2618
+\end{verbatim}
+
+  \end{tcolorbox}
+\item
+  Dibujar la volatilidad observada en el conjunto de test frente a la
+  predicha por el modelo HAR y por las redes LSTM y GRU de PyTorch.
+  ¿Dónde se equivocan más los modelos?
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  Deshacemos el logaritmo para representar la volatilidad anualizada.
+  Cada predicción se dibuja en la fecha a la que se refiere, es decir,
+  21 días bursátiles después del día en que se hace.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fechas }\OperatorTok{=}\NormalTok{ test\_v[}\StringTok{"fecha\_objetivo"}\NormalTok{]}
+\NormalTok{plt.figure(figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{10}\NormalTok{, }\DecValTok{4}\NormalTok{))}
+\NormalTok{plt.plot(fechas, np.exp(y\_test), color}\OperatorTok{=}\StringTok{"black"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Observada"}\NormalTok{)}
+\ControlFlowTok{for}\NormalTok{ modelo }\KeywordTok{in}\NormalTok{ [}\StringTok{"HAR"}\NormalTok{, }\StringTok{"LSTM PyTorch"}\NormalTok{, }\StringTok{"GRU PyTorch"}\NormalTok{]:}
+\NormalTok{    plt.plot(fechas, np.exp(predicciones[modelo]), label}\OperatorTok{=}\NormalTok{modelo)}
+\NormalTok{plt.ylabel(}\StringTok{"Volatilidad anualizada (21 días)"}\NormalTok{)}
+\NormalTok{plt.legend()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-43-output-1.pdf}}
+
+  Todos los modelos siguen bien la tendencia general de la volatilidad,
+  pero no son capaces de anticipar los picos, como el de abril de 2025
+  provocado por el anuncio de nuevos aranceles en EE. UU.: la subida
+  llega por sorpresa y los modelos solo reaccionan cuando ya ha
+  ocurrido. Por eso los mayores errores se concentran en los picos, en
+  los que todos los modelos infravaloran la volatilidad, y justo
+  después, cuando la sobrevaloran.
+
+  \end{tcolorbox}
+\item
+  ¿Mejoran las redes recurrentes al modelo HAR? ¿Hasta qué punto son
+  fiables estas conclusiones?
+
+  \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
+
+  En esta ejecución las cuatro redes mejoran ligeramente al modelo HAR
+  en RMSE y MAE, pero en QLIKE las diferencias son muy pequeñas y no
+  siempre a favor de las redes. Todos los modelos mejoran claramente al
+  paseo aleatorio y a la media histórica, lo que confirma que la
+  volatilidad tiene una memoria aprovechable.
+
+  Sin embargo, la mejora sobre el modelo HAR, una regresión lineal con
+  solo cuatro parámetros, es pequeña en comparación con la complejidad
+  de las redes, y cambia con la semilla aleatoria, con la longitud de la
+  ventana o con el número de neuronas. Para afirmar que una red es mejor
+  habría que repetir el entrenamiento con varias semillas y aplicar un
+  contraste estadístico de igualdad de capacidad predictiva, como el de
+  Diebold y Mariano\footnotemark{}. Una mejora pequeña o nula sobre un
+  buen modelo de referencia es también un resultado válido, y muy
+  frecuente en finanzas.
+
+  \end{tcolorbox}
+
+  \footnotetext{Diebold, F. X. y Mariano, R. S. (1995). Comparing
+  Predictive Accuracy. \emph{Journal of Business \& Economic
+  Statistics}, 13(3), 253--263.}
+\end{enumerate}
+
+\end{exercise}
+
 \section{Ejercicios Propuestos}\label{ejercicios-propuestos-6}
 
 \begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-recurrentes-propuesto}{}\label{exr-redes-neuronales-recurrentes-propuesto}
@@ -12217,6 +12862,42 @@ siguientes cambios y comparar los resultados.
   día a partir de los datos reales y, a partir de ahí, usar las propias
   predicciones como entradas para predecir los días siguientes. ¿Qué
   ocurre con el error a medida que nos alejamos de los datos reales?
+\end{enumerate}
+
+\end{exercise}
+
+\begin{exercise}[]\protect\hypertarget{exr-redes-neuronales-recurrentes-volatilidad-propuesto}{}\label{exr-redes-neuronales-recurrentes-volatilidad-propuesto}
+
+Ampliar el ejercicio de la volatilidad del S\&P 500 con los siguientes
+cambios.
+
+\begin{enumerate}
+\def\labelenumi{\alph{enumi}.}
+\tightlist
+\item
+  Entrenar las redes LSTM y GRU con 10 semillas distintas y estudiar la
+  variabilidad de sus errores en el conjunto de test. ¿Sigue siendo la
+  mejora sobre el modelo HAR tan clara?
+\item
+  Probar distintos números de neuronas en la capa recurrente, longitudes
+  de la ventana y tasas de \emph{dropout}, eligiendo la mejor
+  combinación con el conjunto de validación.
+\item
+  Aplicar el contraste de Diebold y Mariano para comparar las pérdidas
+  de la mejor red y del modelo HAR en el conjunto de test.
+\item
+  Añadir como modelo de referencia un modelo GARCH(1,1), que puede
+  ajustarse con la librería
+  \href{https://arch.readthedocs.io/}{\texttt{arch}}.
+\item
+  Predecir la volatilidad a otros horizontes (5 y 63 días) y evaluar los
+  modelos con validación \emph{walk-forward}, reentrenándolos cada año
+  con todos los datos anteriores.
+\item
+  Como contraste, entrenar una red LSTM para predecir la dirección
+  (subida o bajada) del rendimiento del día siguiente. ¿Qué porcentaje
+  de aciertos se obtiene? ¿Por qué el resultado es tan distinto al de la
+  volatilidad?
 \end{enumerate}
 
 \end{exercise}

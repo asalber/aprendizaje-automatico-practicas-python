@@ -11,7 +11,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 $$
 donde $W_x$ son los pesos de la entrada, $W_h$ los pesos del estado (la conexión recurrente), $b$ el término independiente y $f$ la función de activación (normalmente la tangente hiperbólica). El estado inicial $h_0$ suele ser cero. Los mismos pesos se usan en todos los pasos de la secuencia, y el último estado $h_T$ resume toda la secuencia, por lo que se puede usar para predecir el siguiente valor.
 
-En esta práctica implementaremos primero una neurona recurrente desde cero con tensores de PyTorch y después usaremos la capa [`nn.RNN`](https://pytorch.org/docs/stable/generated/torch.nn.RNN.html) de PyTorch y la capa [`SimpleRNN`](https://keras.io/api/layers/recurrent_layers/simple_rnn/) de Keras 3.
+En esta práctica implementaremos primero una neurona recurrente desde cero con tensores de PyTorch y después usaremos la capa [`nn.RNN`](https://pytorch.org/docs/stable/generated/torch.nn.RNN.html) de PyTorch y la capa [`SimpleRNN`](https://keras.io/api/layers/recurrent_layers/simple_rnn/) de Keras 3. Por último, usaremos las capas LSTM y GRU, capaces de recordar información durante muchos más pasos de la secuencia, para predecir la volatilidad del índice bursátil S&P 500.
 
 ## Ejercicios Resueltos
 
@@ -26,6 +26,9 @@ from torch import nn             # para definir redes neuronales.
 import os
 os.environ["KERAS_BACKEND"] = "torch"  # Keras 3 usará PyTorch como motor de cálculo.
 import keras                     # para definir y entrenar redes neuronales con una API de alto nivel.
+import copy                      # para guardar una copia de los pesos de una red.
+from sklearn.preprocessing import StandardScaler   # para normalizar los datos.
+from sklearn.linear_model import LinearRegression  # para el modelo de referencia HAR.
 ```
 
 ```{python}
@@ -39,6 +42,9 @@ from torch import nn
 import os
 os.environ["KERAS_BACKEND"] = "torch"
 import keras
+import copy
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LinearRegression
 sns.set_theme(style="whitegrid")
 torch.set_num_threads(2)
 # Solo en PDF: mostrar los data frames como texto ajustado al ancho de la página.
@@ -444,6 +450,384 @@ a.  Predecir el precio de las acciones de los próximos 50 días usando el conju
     :::
 :::
 
+:::{#exr-redes-neuronales-recurrentes-volatilidad}
+La _volatilidad_ de un activo financiero mide la intensidad de las variaciones de su precio, y es una magnitud clave para la gestión del riesgo y la valoración de opciones. A diferencia del precio, la volatilidad tiene _memoria_: los periodos de alta volatilidad suelen ir seguidos de periodos de alta volatilidad, y los de calma, de calma. Por eso tiene sentido intentar predecirla.
+
+El fichero [`sp500-vix.csv`](datos/sp500-vix.csv) contiene los precios diarios al cierre del índice S&P 500 (`spx`) y del índice de volatilidad VIX (`vix`) entre 2005 y 2025, descargados de Yahoo Finance. El objetivo es predecir la volatilidad realizada del S&P 500 en los 21 días bursátiles siguientes (aproximadamente un mes) a partir de los datos de los 60 días anteriores, y comparar las redes recurrentes LSTM y GRU con modelos de referencia más sencillos.
+
+a.  Cargar el conjunto de datos y comprobar el rango de fechas, si hay valores ausentes y si aparecen días no bursátiles.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Los datos se han descargado con la librería [`yfinance`](https://pypi.org/project/yfinance/) mediante el siguiente código (no es necesario ejecutarlo):
+
+    ```python
+    import yfinance as yf
+    datos = yf.download(["^GSPC", "^VIX"], start="2005-01-01",
+                        end="2025-12-31", auto_adjust=True)["Close"]
+    datos.columns = ["spx", "vix"]
+    datos.to_csv("sp500-vix.csv")
+    ```
+
+    Usamos la fecha como índice del data frame para poder seleccionar los datos por fechas.
+
+    ```{python}
+    datos = pd.read_csv("datos/sp500-vix.csv", index_col="fecha",
+                        parse_dates=True)
+    datos.info()
+    ```
+
+    ```{python}
+    print(datos.index.min(), datos.index.max())
+    print(datos.isna().sum())
+    datos.index.dayofweek.value_counts().sort_index()
+    ```
+
+    No hay valores ausentes y solo aparecen días de lunes (0) a viernes (4), ya que la bolsa no abre los fines de semana. Tampoco hay datos los días festivos, por lo que cada año tiene unos 252 días bursátiles.
+    :::
+
+a.  Calcular los rendimientos logarítmicos diarios $r_t = \ln(P_t/P_{t-1})$, sus valores absolutos y la volatilidad realizada anualizada en ventanas de 5 y 21 días,
+    $$
+    RV^{(k)}_t = \sqrt{\frac{252}{k} \sum_{i=0}^{k-1} r_{t-i}^2}.
+    $$
+    Expresar también el VIX en tanto por uno.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    datos["r"] = np.log(datos["spx"]).diff()
+    datos["abs_r"] = datos["r"].abs()
+    datos["rv5"] = np.sqrt(252 / 5 * (datos["r"] ** 2).rolling(5).sum())
+    datos["rv21"] = np.sqrt(252 / 21 * (datos["r"] ** 2).rolling(21).sum())
+    datos["vix"] = datos["vix"] / 100
+    datos.head(25).tail()
+    ```
+
+    Las primeras filas tienen valores ausentes, porque para calcularlas faltan días anteriores.
+    :::
+
+a.  Dibujar la volatilidad realizada a 21 días y localizar en el gráfico la crisis financiera de 2008, la pandemia de 2020 y la caída de la bolsa de 2022.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    plt.figure(figsize=(10, 4))
+    plt.plot(datos["rv21"], label="Volatilidad realizada (21 días)")
+    plt.plot(datos["vix"], alpha=0.5, label="VIX")
+    for inicio, fin in [("2008-09", "2009-03"), ("2020-02", "2020-05"),
+                        ("2022-01", "2022-10")]:
+        plt.axvspan(pd.Timestamp(inicio), pd.Timestamp(fin),
+                    color="red", alpha=0.15)
+    plt.ylabel("Volatilidad anualizada")
+    plt.legend()
+    plt.show()
+    ```
+
+    La volatilidad se mantiene baja la mayor parte del tiempo y se dispara en las crisis. La de 2008 y la de 2020 son las más intensas, mientras que en 2022 la volatilidad es moderada pero se prolonga durante todo el año. El VIX, que mide la volatilidad que espera el mercado para los próximos 30 días, sigue de cerca a la volatilidad realizada.
+    :::
+
+a.  Calcular y dibujar las autocorrelaciones de los rendimientos $r_t$ y de sus valores absolutos $|r_t|$ para los primeros 50 retardos. ¿Qué se puede concluir?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+
+    ```{python}
+    retardos = range(1, 51)
+    acf = pd.DataFrame({
+        "r": [datos["r"].autocorr(k) for k in retardos],
+        "|r|": [datos["abs_r"].autocorr(k) for k in retardos]},
+        index=retardos)
+    acf.plot.bar(figsize=(10, 4), width=0.8)
+    plt.xticks(range(4, 50, 5), range(5, 51, 5), rotation=0)
+    plt.xlabel("Retardo (días)")
+    plt.ylabel("Autocorrelación")
+    plt.show()
+    ```
+
+    Las autocorrelaciones de los rendimientos son prácticamente nulas: el rendimiento de hoy apenas dice nada sobre el de mañana, por lo que es muy difícil predecir el precio. En cambio, las de los valores absolutos son altas y disminuyen muy lentamente con el retardo: la magnitud de los movimientos sí tiene memoria. Esto es lo que intentará aprovechar la red recurrente.
+    :::
+
+a.  Definir como variable objetivo el logaritmo de la volatilidad realizada de los 21 días **siguientes**, es decir, $y_t = \ln RV^{(21)}_{t+21}$, y eliminar las filas con valores ausentes. Dividir después los datos en un conjunto de entrenamiento (hasta 2018), otro de validación (2019 a 2021) y otro de test (desde 2022), dejando un hueco de un mes entre ellos. Finalmente, normalizar las variables de entrada `r`, `abs_r`, `rv5`, `rv21` y `vix`.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Usamos el logaritmo porque la volatilidad es siempre positiva y muy asimétrica, y en escala logarítmica su distribución es mucho más parecida a una normal.
+
+    ```{python}
+    datos["y"] = np.log(datos["rv21"].shift(-21))
+    # Último día del periodo cuya volatilidad se predice.
+    datos["fecha_objetivo"] = datos.index.to_series().shift(-21)
+    datos = datos.dropna()
+    variables = ["r", "abs_r", "rv5", "rv21", "vix"]
+
+    entrenamiento = datos.loc[:"2018-12-31"]
+    validacion = datos.loc["2019-02-01":"2021-12-31"]
+    test = datos.loc["2022-02-01":]
+    len(entrenamiento), len(validacion), len(test)
+    ```
+
+    Como en las series temporales, los conjuntos no se barajan: entrenamos con el pasado y evaluamos con el futuro. El hueco entre los conjuntos es necesario porque el objetivo de los últimos días de un conjunto se calcula con los rendimientos de los 21 días siguientes, que caen ya en el conjunto siguiente. Sin el hueco, el modelo vería durante el entrenamiento información del periodo de validación.
+
+    La media y la desviación típica de la normalización se calculan **solo** con el conjunto de entrenamiento, para no usar información del futuro.
+
+    ```{python}
+    escalador = StandardScaler().fit(entrenamiento[variables])
+    ```
+    :::
+
+a.  Construir, para cada conjunto, las ventanas de entrada con las variables normalizadas de los 60 días anteriores y su correspondiente valor objetivo.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    La ventana que termina el día $t$ contiene los días $t-59, \ldots, t$, y su objetivo es la volatilidad de los 21 días posteriores a $t$.
+
+    ```{python}
+    def crear_ventanas(X, y, longitud=60):
+        n = len(X) - longitud + 1
+        Xs = np.stack([X[i:i + longitud] for i in range(n)])
+        ys = y[longitud - 1:]
+        return Xs.astype(np.float32), ys.astype(np.float32)
+
+    def ventanas(conjunto):
+        X = escalador.transform(conjunto[variables])
+        return crear_ventanas(X, conjunto["y"].to_numpy())
+
+    X_ent, y_ent = ventanas(entrenamiento)
+    X_val, y_val = ventanas(validacion)
+    X_test, y_test = ventanas(test)
+    X_ent.shape, X_val.shape, X_test.shape
+    ```
+
+    Las entradas tienen dimensiones (ventanas, pasos, variables). Cada conjunto pierde sus primeros 59 días, que solo sirven como historia de la primera ventana.
+    :::
+
+a.  Calcular las predicciones en el conjunto de test de los siguientes modelos de referencia:
+
+    - Paseo aleatorio: la volatilidad del próximo mes será igual a la del último mes, $\widehat{RV}_{t+21} = RV^{(21)}_t$.
+    - Media histórica: la media del objetivo en el conjunto de entrenamiento.
+    - Modelo HAR^[Corsi, F. (2009). A Simple Approximate Long-Memory Model of Realized Volatility. _Journal of Financial Econometrics_, 7(2), 174–196.]: una regresión lineal sobre los logaritmos de la volatilidad diaria, semanal y mensual,
+      $$
+      \ln RV^{(21)}_{t+21} = \beta_0 + \beta_d \ln RV^{(1)}_t + \beta_w \ln RV^{(5)}_t + \beta_m \ln RV^{(21)}_t + \varepsilon_t.
+      $$
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Para comparar todos los modelos con los mismos datos, las predicciones se calculan sobre los días de test que tienen ventana, es decir, a partir del día 60.
+
+    ```{python}
+    test_v = test.iloc[59:]
+    predicciones = {
+        "Paseo aleatorio": np.log(test_v["rv21"]).to_numpy(),
+        "Media histórica": np.full(len(test_v), entrenamiento["y"].mean())
+    }
+    ```
+
+    La volatilidad diaria es $RV^{(1)}_t = \sqrt{252}\,|r_t|$. Como algún rendimiento puede ser exactamente cero, le ponemos un valor mínimo antes de tomar el logaritmo.
+
+    ```{python}
+    def variables_har(conjunto):
+        rv1 = np.sqrt(252) * conjunto["abs_r"].clip(lower=1e-4)
+        return pd.DataFrame({"diaria": np.log(rv1),
+                             "semanal": np.log(conjunto["rv5"]),
+                             "mensual": np.log(conjunto["rv21"])})
+
+    har = LinearRegression()
+    har.fit(variables_har(entrenamiento), entrenamiento["y"])
+    predicciones["HAR"] = har.predict(variables_har(test_v))
+    pd.Series(har.coef_, index=["diaria", "semanal", "mensual"])
+    ```
+
+    La mayor parte del peso recae en la volatilidad mensual y en la semanal. A pesar de su sencillez, el modelo HAR es difícil de batir en la predicción de la volatilidad.
+    :::
+
+a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 32 y _dropout_ del 10 % en las entradas, seguida de una neurona densa de salida. Entrenarla con el algoritmo `Adam` con tasa de aprendizaje 0.001, lotes de 64 ventanas y un máximo de 100 épocas, deteniendo el entrenamiento cuando el error cuadrático medio en el conjunto de validación no mejore durante 10 épocas (_early stopping_) y quedándose con los pesos de la mejor época.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    La capa LSTM (_Long Short-Term Memory_) añade a la neurona recurrente una _memoria de celda_ y unas _puertas_ que deciden qué información se olvida, cuál se añade y cuál se pasa a la salida en cada paso. Esto evita en gran medida que el gradiente se desvanezca al retropropagarse a través de muchos pasos, por lo que puede aprender dependencias mucho más largas que la neurona recurrente simple.
+
+    :::{.panel-tabset}
+
+    ## PyTorch
+    Definimos una clase en la que el tipo de capa recurrente es un parámetro, para poder reutilizarla después con la capa GRU. La capa `nn.Dropout` pone a cero aleatoriamente el 10 % de las entradas durante el entrenamiento.
+
+    ```{python}
+    class RedVolatilidad(nn.Module):
+        def __init__(self, capa, n_ocultas=32, n_variables=5):
+            super().__init__()
+            self.dropout = nn.Dropout(0.1)
+            self.recurrente = capa(input_size=n_variables,
+                                   hidden_size=n_ocultas, batch_first=True)
+            self.densa = nn.Linear(n_ocultas, 1)
+
+        def forward(self, X):
+            estados, _ = self.recurrente(self.dropout(X))
+            return self.densa(estados[:, -1, :]).squeeze(-1)
+    ```
+
+    El bucle de entrenamiento recorre en cada época los lotes en orden aleatorio y, al terminar la época, calcula el error en validación. El método `train()` activa el _dropout_ y el método `eval()` lo desactiva.
+
+    ```{python}
+    def entrenar_red_volatilidad(capa, semilla=42, epocas=100,
+                                 paciencia=10):
+        torch.manual_seed(semilla)
+        red = RedVolatilidad(capa)
+        optimizador = torch.optim.Adam(red.parameters(), lr=0.001)
+        coste = nn.MSELoss()
+        Xe, ye = torch.tensor(X_ent), torch.tensor(y_ent)
+        Xv, yv = torch.tensor(X_val), torch.tensor(y_val)
+        mejor, sin_mejora, costes_val = np.inf, 0, []
+        for epoca in range(epocas):
+            red.train()
+            for lote in torch.randperm(len(Xe)).split(64):
+                optimizador.zero_grad()
+                perdida = coste(red(Xe[lote]), ye[lote])
+                perdida.backward()
+                optimizador.step()
+            red.eval()
+            with torch.no_grad():
+                costes_val.append(coste(red(Xv), yv).item())
+            if costes_val[-1] < mejor:
+                mejor, sin_mejora = costes_val[-1], 0
+                mejores_pesos = copy.deepcopy(red.state_dict())
+            else:
+                sin_mejora += 1
+                if sin_mejora == paciencia:
+                    break
+        red.load_state_dict(mejores_pesos)
+        return red, costes_val
+
+    lstm, costes_lstm = entrenar_red_volatilidad(nn.LSTM)
+    print(f"Épocas: {len(costes_lstm)}, mejor coste en validación: "
+          f"{min(costes_lstm):.4f}")
+    ```
+
+    ## Keras 3
+    En Keras el parámetro `dropout` de la capa recurrente aplica el _dropout_ a las entradas, y la parada temprana se consigue con el _callback_ `EarlyStopping`.
+
+    ```{python}
+    def crear_red_volatilidad(capa, semilla=42):
+        keras.utils.set_random_seed(semilla)
+        modelo = keras.Sequential([
+            keras.Input(shape=(60, 5)),
+            capa(32, dropout=0.1),
+            keras.layers.Dense(1)])
+        modelo.compile(optimizer=keras.optimizers.Adam(0.001),
+                       loss="mse")
+        return modelo
+
+    def entrenar_red_volatilidad_keras(capa, semilla=42):
+        modelo = crear_red_volatilidad(capa, semilla)
+        parada = keras.callbacks.EarlyStopping(
+            patience=10, restore_best_weights=True)
+        historial = modelo.fit(X_ent, y_ent,
+                               validation_data=(X_val, y_val),
+                               epochs=100, batch_size=64,
+                               callbacks=[parada], verbose=0)
+        return modelo, historial.history["val_loss"]
+
+    lstm_keras, costes_lstm_keras = entrenar_red_volatilidad_keras(
+        keras.layers.LSTM)
+    print(f"Épocas: {len(costes_lstm_keras)}, mejor coste en validación: "
+          f"{min(costes_lstm_keras):.4f}")
+    ```
+    :::
+
+    El entrenamiento se detiene tras pocas épocas porque el error en validación deja de mejorar enseguida: con tan pocos datos y una señal tan ruidosa, la red empieza a sobreajustar muy pronto.
+    :::
+
+a.  Repetir el apartado anterior sustituyendo la capa LSTM por una capa GRU.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    La capa GRU (_Gated Recurrent Unit_) es una simplificación de la LSTM con solo dos puertas y sin memoria de celda, por lo que tiene menos parámetros y se entrena más rápido, y suele dar resultados parecidos.
+
+    :::{.panel-tabset}
+
+    ## PyTorch
+
+    ```{python}
+    gru, costes_gru = entrenar_red_volatilidad(nn.GRU)
+    print(f"Épocas: {len(costes_gru)}, mejor coste en validación: "
+          f"{min(costes_gru):.4f}")
+    ```
+
+    ## Keras 3
+
+    ```{python}
+    gru_keras, costes_gru_keras = entrenar_red_volatilidad_keras(
+        keras.layers.GRU)
+    print(f"Épocas: {len(costes_gru_keras)}, mejor coste en validación: "
+          f"{min(costes_gru_keras):.4f}")
+    ```
+    :::
+    :::
+
+a.  Evaluar todos los modelos en el conjunto de test con la raíz del error cuadrático medio (RMSE) y el error absoluto medio (MAE) sobre $\ln RV$, y con la pérdida QLIKE, la más habitual para comparar predicciones de volatilidad^[Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. _Journal of Econometrics_, 160(1), 246–256.],
+    $$
+    \text{QLIKE} = \frac{1}{N}\sum_t \left( \frac{\sigma_t^2}{\hat{\sigma}_t^2} - \ln \frac{\sigma_t^2}{\hat{\sigma}_t^2} - 1 \right),
+    $$
+    donde $\sigma_t^2$ es la varianza observada y $\hat\sigma_t^2$ la predicha.
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    El conjunto de test solo se usa una vez, al final, para evaluar los modelos ya elegidos.
+
+    ```{python}
+    with torch.no_grad():
+        Xt = torch.tensor(X_test)
+        predicciones["LSTM PyTorch"] = lstm.eval()(Xt).numpy()
+        predicciones["GRU PyTorch"] = gru.eval()(Xt).numpy()
+    for nombre, red in [("LSTM Keras", lstm_keras), ("GRU Keras", gru_keras)]:
+        predicciones[nombre] = red.predict(X_test, verbose=0).ravel()
+
+    def qlike(y, pred):
+        # La varianza es el cuadrado de la volatilidad: exp(2 ln RV).
+        cociente = np.exp(2 * y) / np.exp(2 * pred)
+        return np.mean(cociente - np.log(cociente) - 1)
+
+    resultados = pd.DataFrame({
+        "RMSE": {m: np.sqrt(np.mean((p - y_test) ** 2))
+                 for m, p in predicciones.items()},
+        "MAE": {m: np.mean(np.abs(p - y_test))
+                for m, p in predicciones.items()},
+        "QLIKE": {m: qlike(y_test, p) for m, p in predicciones.items()}})
+    resultados.round(4)
+    ```
+    :::
+
+a.  Dibujar la volatilidad observada en el conjunto de test frente a la predicha por el modelo HAR y por las redes LSTM y GRU de PyTorch. ¿Dónde se equivocan más los modelos?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    Deshacemos el logaritmo para representar la volatilidad anualizada. Cada predicción se dibuja en la fecha a la que se refiere, es decir, 21 días bursátiles después del día en que se hace.
+
+    ```{python}
+    fechas = test_v["fecha_objetivo"]
+    plt.figure(figsize=(10, 4))
+    plt.plot(fechas, np.exp(y_test), color="black", label="Observada")
+    for modelo in ["HAR", "LSTM PyTorch", "GRU PyTorch"]:
+        plt.plot(fechas, np.exp(predicciones[modelo]), label=modelo)
+    plt.ylabel("Volatilidad anualizada (21 días)")
+    plt.legend()
+    plt.show()
+    ```
+
+    Todos los modelos siguen bien la tendencia general de la volatilidad, pero no son capaces de anticipar los picos, como el de abril de 2025 provocado por el anuncio de nuevos aranceles en EE. UU.: la subida llega por sorpresa y los modelos solo reaccionan cuando ya ha ocurrido. Por eso los mayores errores se concentran en los picos, en los que todos los modelos infravaloran la volatilidad, y justo después, cuando la sobrevaloran.
+    :::
+
+a.  ¿Mejoran las redes recurrentes al modelo HAR? ¿Hasta qué punto son fiables estas conclusiones?
+
+    :::{.callout-tip collapse="true"}
+    ## Solución
+    En esta ejecución las cuatro redes mejoran ligeramente al modelo HAR en RMSE y MAE, pero en QLIKE las diferencias son muy pequeñas y no siempre a favor de las redes. Todos los modelos mejoran claramente al paseo aleatorio y a la media histórica, lo que confirma que la volatilidad tiene una memoria aprovechable.
+
+    Sin embargo, la mejora sobre el modelo HAR, una regresión lineal con solo cuatro parámetros, es pequeña en comparación con la complejidad de las redes, y cambia con la semilla aleatoria, con la longitud de la ventana o con el número de neuronas. Para afirmar que una red es mejor habría que repetir el entrenamiento con varias semillas y aplicar un contraste estadístico de igualdad de capacidad predictiva, como el de Diebold y Mariano^[Diebold, F. X. y Mariano, R. S. (1995). Comparing Predictive Accuracy. _Journal of Business & Economic Statistics_, 13(3), 253–263.]. Una mejora pequeña o nula sobre un buen modelo de referencia es también un resultado válido, y muy frecuente en finanzas.
+    :::
+:::
+
 ## Ejercicios Propuestos
 
 :::{#exr-redes-neuronales-recurrentes-propuesto}
@@ -452,4 +836,15 @@ Volver a resolver el ejercicio de las acciones en bolsa con los siguientes cambi
 a.  Sustituir la capa recurrente simple por una capa LSTM ([`nn.LSTM`](https://pytorch.org/docs/stable/generated/torch.nn.LSTM.html) en PyTorch y [`keras.layers.LSTM`](https://keras.io/api/layers/recurrent_layers/lstm/) en Keras), que está diseñada para recordar información durante más pasos de la secuencia.
 a.  Usar secuencias de 20 términos en lugar de 50.
 a.  Predecir los 50 últimos días de forma recursiva: predecir el primer día a partir de los datos reales y, a partir de ahí, usar las propias predicciones como entradas para predecir los días siguientes. ¿Qué ocurre con el error a medida que nos alejamos de los datos reales?
+:::
+
+:::{#exr-redes-neuronales-recurrentes-volatilidad-propuesto}
+Ampliar el ejercicio de la volatilidad del S&P 500 con los siguientes cambios.
+
+a.  Entrenar las redes LSTM y GRU con 10 semillas distintas y estudiar la variabilidad de sus errores en el conjunto de test. ¿Sigue siendo la mejora sobre el modelo HAR tan clara?
+a.  Probar distintos números de neuronas en la capa recurrente, longitudes de la ventana y tasas de _dropout_, eligiendo la mejor combinación con el conjunto de validación.
+a.  Aplicar el contraste de Diebold y Mariano para comparar las pérdidas de la mejor red y del modelo HAR en el conjunto de test.
+a.  Añadir como modelo de referencia un modelo GARCH(1,1), que puede ajustarse con la librería [`arch`](https://arch.readthedocs.io/).
+a.  Predecir la volatilidad a otros horizontes (5 y 63 días) y evaluar los modelos con validación _walk-forward_, reentrenándolos cada año con todos los datos anteriores.
+a.  Como contraste, entrenar una red LSTM para predecir la dirección (subida o bajada) del rendimiento del día siguiente. ¿Qué porcentaje de aciertos se obtiene? ¿Por qué el resultado es tan distinto al de la volatilidad?
 :::
