@@ -34,19 +34,19 @@ Por defecto el entorno de trabajo de Python es en línea de comandos, lo que sig
 
 -   [Jupyter Lab](https://jupyter.org/). Es un entorno de desarrollo interactivo que permite la creación de documentos que contienen código, texto, gráficos. Está muy extendido entre los científicos de datos y los investigadores en general, ya que permite combinar código, resultados y documentación en un mismo documento. Es el entorno que utilizan algunos servicios en la nube como [Google Colab](https://colab.research.google.com/) o [Kaggle](https://www.kaggle.com/).
 
-    ![Entorno de desarrollo Jupyter Lab](img/introduccion/jupyter-python.png){width=800}
+    ![Entorno de desarrollo Jupyter Lab](img/introduccion/jupyter-python.png){width=100%}
 
 -   [Visual Studio Code](https://code.visualstudio.com/). Es un entorno de desarrollo de propósito general ampliamente extendido y uno de los más utilizados para el desarrollo en Python. Incluye multitud de extensiones para facilitar la escritura, depuración y ejecución de código Python, así como para la gestión de proyectos.
 
-    ![Entorno de desarrollo Visual Studio Code](img/introduccion/vscode-python.png){width=800}
+    ![Entorno de desarrollo Visual Studio Code](img/introduccion/vscode-python.png){width=100%}
 
 -   [PyCharm](https://www.jetbrains.com/pycharm/). Es uno de los entornos de desarrollo más completos y potentes para Python. Incluye multitud de herramientas para facilitar la escritura, depuración y ejecución de código Python, así como para la gestión de proyectos.
 
-    ![Entorno de desarrollo PyCharm](img/introduccion/pycharm.png){width=800}
+    ![Entorno de desarrollo PyCharm](img/introduccion/pycharm.png){width=100%}
 
 -   [RStudio](https://www.rstudio.com/). Es el entorno de desarrollo más extendido entre los usuarios de R, pero también permite el desarrollo en otros lenguajes como Python.
 
-    ![Entorno de desarrollo RStudio](img/introduccion/rstudio-python.jpg){width=800}
+    ![Entorno de desarrollo RStudio](img/introduccion/rstudio-python.jpg){width=100%}
 
 ## Gestión de paquetes
 
