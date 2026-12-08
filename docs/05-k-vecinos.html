@@ -521,7 +521,7 @@ window.Quarto = {
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="edb4495b" class="cell" data-execution_count="2">
+<div id="6cb50053" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargamos el conjunto de datos en un data frame.</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/ping%C3%BCinos.csv"</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -615,7 +615,7 @@ window.Quarto = {
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="7147c42f" class="cell" data-execution_count="3">
+<div id="38abd4fb" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Resumen estadístico de todas las variables (traspuesto para verlo mejor).</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
@@ -744,7 +744,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div id="79b8aa86" class="cell" data-execution_count="4">
+<div id="c7d8cf8b" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Contamos los valores perdidos de cada variable.</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>df.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
@@ -774,7 +774,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="05ce476e" class="cell" data-execution_count="5">
+<div id="be230a6e" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Eliminamos las columnas, las filas con valores perdidos y renumeramos el índice.</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.drop(columns<span class="op">=</span>[<span class="st">"Isla"</span>, <span class="st">"Sexo"</span>, <span class="st">"Peso"</span>]).dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Variables predictivas del modelo.</span></span>
@@ -800,7 +800,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="c8d0f91f" class="cell" data-execution_count="6">
+<div id="25b31c02" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creamos unos ejes tridimensionales.</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plt.figure(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">6</span>)).add_subplot(projection<span class="op">=</span><span class="st">"3d"</span>)</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Dibujamos los puntos de cada especie con un color distinto.</span></span>
@@ -837,14 +837,14 @@ dtype: int64</code></pre>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Estratificamos por la especie para que las proporciones de cada especie sean las mismas en ambos conjuntos.</p>
-<div id="f9bdd7f3" class="cell" data-execution_count="7">
+<div id="fa5e42b4" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Estratificamos según la especie para mantener la misma proporción de cada especie en los dos conjuntos.</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>df_entrenamiento, df_test <span class="op">=</span> train_test_split(df, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>df[<span class="st">"Especie"</span>], random_state<span class="op">=</span><span class="dv">123</span>)</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Separamos las variables predictivas de la especie y las convertimos en arrays.</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>X_entrenamiento, y_entrenamiento <span class="op">=</span> df_entrenamiento[variables].to_numpy(), df_entrenamiento[<span class="st">"Especie"</span>].to_numpy()</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>X_test, y_test <span class="op">=</span> df_test[variables].to_numpy(), df_test[<span class="st">"Especie"</span>].to_numpy()</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(X_entrenamiento), <span class="bu">len</span>(X_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>X_entr, Y_entr <span class="op">=</span> df_entrenamiento[variables].to_numpy(), df_entrenamiento[<span class="st">"Especie"</span>].to_numpy()</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>X_test, Y_test <span class="op">=</span> df_test[variables].to_numpy(), df_test[<span class="st">"Especie"</span>].to_numpy()</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">len</span>(X_entr), <span class="bu">len</span>(X_test)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
 <pre><code>(273, 69)</code></pre>
 </div>
@@ -886,15 +886,15 @@ dtype: int64</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div id="55711c5c" class="cell" data-execution_count="8">
+<div id="bebcc318" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Medias y desviaciones típicas de cada variable en el conjunto de entrenamiento.</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>medias <span class="op">=</span> X_entrenamiento.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>desviaciones <span class="op">=</span> X_entrenamiento.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>medias <span class="op">=</span> X_entr.mean(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>desviaciones <span class="op">=</span> X_entr.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Normalizamos el conjunto de entrenamiento.</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>Z_entrenamiento <span class="op">=</span> (X_entrenamiento <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>Z_entr <span class="op">=</span> (X_entr <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
 <span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co"># El conjunto de test se normaliza con las medias y desviaciones del conjunto de entrenamiento.</span></span>
 <span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>Z_test <span class="op">=</span> (X_test <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>Z_entrenamiento[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>Z_entr[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
 <pre><code>array([[-0.62111837,  0.00553581, -0.98725451],
        [-0.36470074,  1.51681068, -0.77669164],
@@ -905,11 +905,11 @@ dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div id="67d790a9" class="cell" data-execution_count="9">
+<div id="889a399d" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Ajustamos el normalizador con el conjunto de entrenamiento y lo aplicamos.</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>normalizador <span class="op">=</span> StandardScaler().fit(X_entrenamiento)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>normalizador.transform(X_entrenamiento)[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>normalizador <span class="op">=</span> StandardScaler().fit(X_entr)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>normalizador.transform(X_entr)[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="9">
 <pre><code>array([[-0.62111837,  0.00553581, -0.98725451],
        [-0.36470074,  1.51681068, -0.77669164],
@@ -963,7 +963,7 @@ dtype: int64</code></pre>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <p>Calculamos de una vez la matriz de distancias entre todos los casos nuevos y todos los de entrenamiento, ordenamos cada fila con <code>argsort</code> y hacemos la votación. Para calcular las distancias sin bucles usamos la identidad <span class="math inline">\(\|a-b\|^2 = \|a\|^2 + \|b\|^2 - 2a\cdot b\)</span>, que permite obtener todas las distancias con un único producto de matrices.</p>
-<div id="8ef58a94" class="cell" data-execution_count="10">
+<div id="d4d336e6" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> distancias(A, B):</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Matriz de distancias euclídeas entre las filas de A y las filas de B."""</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Usamos que ||a - b||^2 = ||a||^2 + ||b||^2 - 2 a·b para calcular todas las distancias a la vez.</span></span>
@@ -977,16 +977,16 @@ dtype: int64</code></pre>
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    valores, frecuencias <span class="op">=</span> np.unique(etiquetas, return_counts<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> valores[frecuencias.argmax()]</span>
 <span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> knn_clasificar(X_ent, y_ent, X_nuevos, k):</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> knn_clasificar(X_entr, Y_entr, X_nuevos, k):</span>
 <span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Distancias de cada caso nuevo a todos los casos de entrenamiento.</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> distancias(X_nuevos, X_ent)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    D <span class="op">=</span> distancias(X_nuevos, X_entr)</span>
 <span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Índices de los k vecinos más cercanos de cada caso nuevo.</span></span>
 <span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    vecinos <span class="op">=</span> np.argsort(D, axis<span class="op">=</span><span class="dv">1</span>)[:, :k]</span>
 <span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Votación por mayoría entre las clases de los vecinos.</span></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([votacion(y_ent[v]) <span class="cf">for</span> v <span class="kw">in</span> vecinos])</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([votacion(Y_entr[v]) <span class="cf">for</span> v <span class="kw">in</span> vecinos])</span>
 <span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a><span class="co"># Clasificamos los pingüinos del conjunto de test con 11 vecinos.</span></span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> knn_clasificar(Z_entrenamiento, y_entrenamiento, Z_test, k<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> knn_clasificar(Z_entr, Y_entr, Z_test, k<span class="op">=</span><span class="dv">11</span>)</span>
 <span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>pred[:<span class="dv">10</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="10">
 <pre><code>array(['Chinstrap', 'Adelie', 'Chinstrap', 'Gentoo', 'Adelie', 'Gentoo',
@@ -995,13 +995,13 @@ dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div id="980c9f43" class="cell" data-execution_count="11">
+<div id="da8e7011" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Encadenamos la normalización y el clasificador, de modo que la normalización se ajusta solo con los datos de entrenamiento.</span></span>
 <span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>modelo <span class="op">=</span> make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors<span class="op">=</span><span class="dv">11</span>))</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>modelo.fit(X_entrenamiento, y_entrenamiento)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>modelo.fit(X_entr, Y_entr)</span>
 <span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Clasificamos los pingüinos del conjunto de test.</span></span>
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>pred_sk <span class="op">=</span> modelo.predict(X_test)</span>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>pred_sk[:<span class="dv">10</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1010,7 +1010,7 @@ dtype: int64</code></pre>
        'Adelie', 'Chinstrap', 'Adelie', 'Gentoo'], dtype=object)</code></pre>
 </div>
 </div>
-<div id="1280405b" class="cell" data-execution_count="12">
+<div id="0b7590e3" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Comprobamos que ambas implementaciones dan las mismas predicciones.</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>np.mean(pred <span class="op">==</span> pred_sk)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
@@ -1056,11 +1056,11 @@ dtype: int64</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
-<div id="f91769af" class="cell" data-execution_count="13">
+<div id="a37fefda" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Matriz de confusión.</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(y_test, pred, rownames<span class="op">=</span>[<span class="st">"Real"</span>], colnames<span class="op">=</span>[<span class="st">"Predicción"</span>]))</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(Y_test, pred, rownames<span class="op">=</span>[<span class="st">"Real"</span>], colnames<span class="op">=</span>[<span class="st">"Predicción"</span>]))</span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co"># La exactitud es la proporción de predicciones correctas.</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pred <span class="op">==</span> y_test)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>np<span class="sc">.</span>mean(pred <span class="op">==</span> Y_test)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Predicción  Adelie  Chinstrap  Gentoo
 Real                                 
@@ -1072,12 +1072,12 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<div id="ae5a488b" class="cell" data-execution_count="14">
+<div id="819b2ed0" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn <span class="im">import</span> metrics</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Dibujamos la matriz de confusión.</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>metrics.ConfusionMatrixDisplay.from_predictions(y_test, pred_sk)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>metrics.ConfusionMatrixDisplay.from_predictions(Y_test, pred_sk)</span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(y_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud: </span><span class="sc">{</span>metrics<span class="sc">.</span>accuracy_score(Y_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -1135,8 +1135,8 @@ Exactitud: 0.9855</code></pre>
 <div class="tab-content">
 <div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
 <p>En cada pliegue normalizamos con las medias y desviaciones del resto de pliegues, para no filtrar información del pliegue de validación. Como los vecinos más cercanos son los mismos para todos los valores de <span class="math inline">\(K\)</span>, ordenamos las distancias una sola vez por pliegue y evaluamos todos los valores de <span class="math inline">\(K\)</span> a la vez.</p>
-<div id="54e1a8c1" class="cell" data-execution_count="15">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_knn(X, y, ks, n_pliegues<span class="op">=</span><span class="dv">5</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<div id="dce611ee" class="cell" data-execution_count="15">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_knn(X, Y, ks, n_pliegues<span class="op">=</span><span class="dv">5</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
 <span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Barajamos los índices y los repartimos en pliegues.</span></span>
 <span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    pliegues <span class="op">=</span> np.array_split(rng.permutation(<span class="bu">len</span>(X)), n_pliegues)</span>
@@ -1146,19 +1146,19 @@ Exactitud: 0.9855</code></pre>
 <span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>        ent <span class="op">=</span> np.concatenate([p <span class="cf">for</span> j, p <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues) <span class="cf">if</span> j <span class="op">!=</span> i])</span>
 <span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Normalizamos con la media y la desviación típica de los datos de entrenamiento del pliegue.</span></span>
 <span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>        media, desv <span class="op">=</span> X[ent].mean(axis<span class="op">=</span><span class="dv">0</span>), X[ent].std(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>        Z_ent, Z_val <span class="op">=</span> (X[ent] <span class="op">-</span> media) <span class="op">/</span> desv, (X[val] <span class="op">-</span> media) <span class="op">/</span> desv</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>        Z_entr, Z_val <span class="op">=</span> (X[ent] <span class="op">-</span> media) <span class="op">/</span> desv, (X[val] <span class="op">-</span> media) <span class="op">/</span> desv</span>
 <span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Ordenamos los casos de entrenamiento por distancia a cada caso de validación (solo una vez para todos los K).</span></span>
-<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>        vecinos <span class="op">=</span> np.argsort(distancias(Z_val, Z_ent), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>        vecinos <span class="op">=</span> np.argsort(distancias(Z_val, Z_entr), axis<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j, k <span class="kw">in</span> <span class="bu">enumerate</span>(ks):</span>
 <span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Clasificamos con los k vecinos más cercanos y calculamos la exactitud.</span></span>
-<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>            pred <span class="op">=</span> np.array([votacion(y[ent][v]) <span class="cf">for</span> v <span class="kw">in</span> vecinos[:, :k]])</span>
-<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>            exactitudes[i, j] <span class="op">=</span> np.mean(pred <span class="op">==</span> y[val])</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>            pred <span class="op">=</span> np.array([votacion(Y[ent][v]) <span class="cf">for</span> v <span class="kw">in</span> vecinos[:, :k]])</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>            exactitudes[i, j] <span class="op">=</span> np.mean(pred <span class="op">==</span> Y[val])</span>
 <span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Media y desviación típica de la exactitud en los pliegues para cada K.</span></span>
 <span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({<span class="st">"K"</span>: ks, <span class="st">"Exactitud"</span>: exactitudes.mean(axis<span class="op">=</span><span class="dv">0</span>), <span class="st">"Desv. típica"</span>: exactitudes.std(axis<span class="op">=</span><span class="dv">0</span>)})</span>
 <span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Valores de K que vamos a probar.</span></span>
 <span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>ks <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">7</span>, <span class="dv">9</span>, <span class="dv">11</span>, <span class="dv">13</span>, <span class="dv">15</span>]</span>
-<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn(X_entrenamiento, y_entrenamiento, ks)</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn(X_entr, Y_entr, ks)</span>
 <span id="cb25-24"><a href="#cb25-24" aria-hidden="true" tabindex="-1"></a>resultados</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
 <div>
@@ -1228,7 +1228,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 </div>
-<div id="f471e778" class="cell" data-execution_count="16">
+<div id="37e1b7c8" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Exactitud media para cada K con barras de error de una desviación típica.</span></span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>plt.errorbar(resultados[<span class="st">"K"</span>], resultados[<span class="st">"Exactitud"</span>], yerr<span class="op">=</span>resultados[<span class="st">"Desv. típica"</span>], marker<span class="op">=</span><span class="st">"o"</span>, capsize<span class="op">=</span><span class="dv">3</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Número de vecinos (K)"</span>)</span>
@@ -1244,7 +1244,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div id="9a17cc40" class="cell" data-execution_count="17">
+<div id="b42b3898" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GridSearchCV, StratifiedKFold</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Búsqueda en rejilla del número de vecinos con validación cruzada estratificada de 5 pliegues.</span></span>
@@ -1254,7 +1254,7 @@ Exactitud: 0.9855</code></pre>
 <span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span>StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
 <span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">"accuracy"</span>)</span>
 <span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Ajustamos un modelo para cada valor de K y pliegue.</span></span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>busqueda.fit(X_entrenamiento, y_entrenamiento)</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>busqueda.fit(X_entr, Y_entr)</span>
 <span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(busqueda.cv_results_)[[<span class="st">"param_kneighborsclassifier__n_neighbors"</span>, <span class="st">"mean_test_score"</span>, <span class="st">"std_test_score"</span>]]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="17">
 <div>
@@ -1324,7 +1324,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 </div>
-<div id="54b0be24" class="cell" data-execution_count="18">
+<div id="0881a855" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Número de vecinos con mayor exactitud media.</span></span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>busqueda.best_params_</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
@@ -1356,11 +1356,11 @@ Exactitud: 0.9855</code></pre>
 <div class="tab-content">
 <div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
 <p>Hay que normalizar el nuevo pingüino con las medias y desviaciones del conjunto de entrenamiento.</p>
-<div id="b845e1e3" class="cell" data-execution_count="19">
+<div id="6917482f" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># El nuevo pingüino debe ser una matriz con una fila.</span></span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>nuevo <span class="op">=</span> np.array([[<span class="dv">40</span>, <span class="dv">20</span>, <span class="dv">200</span>]])</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Normalizamos el nuevo caso con las medias y desviaciones del conjunto de entrenamiento.</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>knn_clasificar(Z_entrenamiento, y_entrenamiento, (nuevo <span class="op">-</span> medias) <span class="op">/</span> desviaciones, k<span class="op">=</span><span class="dv">11</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>knn_clasificar(Z_entr, Y_entr, (nuevo <span class="op">-</span> medias) <span class="op">/</span> desviaciones, k<span class="op">=</span><span class="dv">11</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="19">
 <pre><code>array(['Adelie'], dtype='&lt;U6')</code></pre>
 </div>
@@ -1368,7 +1368,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
 <p>El objeto <code>GridSearchCV</code> reentrena automáticamente el mejor modelo con todo el conjunto de entrenamiento, y el <em>pipeline</em> se encarga de normalizar el nuevo caso.</p>
-<div id="292d9d52" class="cell" data-execution_count="20">
+<div id="3e6da5b4" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># La búsqueda en rejilla se reajusta con el mejor K y todo el conjunto de entrenamiento.</span></span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>busqueda.predict(nuevo)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
@@ -1376,7 +1376,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 <p>También podemos obtener la proporción de vecinos de cada especie, que se interpreta como la probabilidad estimada de cada clase.</p>
-<div id="d7963ea4" class="cell" data-execution_count="21">
+<div id="184f7240" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Proporción de vecinos de cada especie.</span></span>
 <span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(busqueda.predict_proba(nuevo), columns<span class="op">=</span>busqueda.classes_)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="21">
@@ -1515,7 +1515,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 <div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="f1c34a66" class="cell" data-execution_count="22">
+<div id="3e4a57d3" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargamos el conjunto de datos en un data frame.</span></span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/vinos.csv"</span>)</span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1651,7 +1651,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 <div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="24ffb883" class="cell" data-execution_count="23">
+<div id="f825d13b" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>df.describe(include<span class="op">=</span><span class="st">"all"</span>).T</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="23">
 <div>
@@ -1877,7 +1877,7 @@ Exactitud: 0.9855</code></pre>
 </div>
 </div>
 </div>
-<div id="e74751a3" class="cell" data-execution_count="24">
+<div id="9b00d114" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frecuencias de cada tipo de vino.</span></span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"tipo"</span>].value_counts()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
@@ -1903,13 +1903,13 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="cc80041c" class="cell" data-execution_count="25">
+<div id="44706917" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Variables físico-químicas.</span></span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>quimicas <span class="op">=</span> [<span class="st">"acided_fija"</span>, <span class="st">"acided_volatil"</span>, <span class="st">"acido_citrico"</span>, <span class="st">"azucar_residual"</span>, <span class="st">"cloruro_sodico"</span>,</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">"dioxido_azufre_libre"</span>, <span class="st">"dioxido_azufre_total"</span>, <span class="st">"densidad"</span>, <span class="st">"ph"</span>, <span class="st">"sulfatos"</span>, <span class="st">"alcohol"</span>]</span>
 <span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Estratificamos según el tipo de vino.</span></span>
 <span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>df_entrenamiento, df_test <span class="op">=</span> train_test_split(df, test_size<span class="op">=</span><span class="fl">0.2</span>, stratify<span class="op">=</span>df[<span class="st">"tipo"</span>], random_state<span class="op">=</span><span class="dv">123</span>)</span>
-<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>X_entrenamiento, X_test <span class="op">=</span> df_entrenamiento[quimicas].to_numpy(), df_test[quimicas].to_numpy()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>X_entr, X_test <span class="op">=</span> df_entrenamiento[quimicas].to_numpy(), df_test[quimicas].to_numpy()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </div>
@@ -1927,13 +1927,13 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="be8db5c2" class="cell" data-execution_count="26">
+<div id="0bde9c05" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normalizamos los dos conjuntos con las medias y desviaciones del conjunto de entrenamiento.</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>medias, desviaciones <span class="op">=</span> X_entrenamiento.mean(axis<span class="op">=</span><span class="dv">0</span>), X_entrenamiento.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>Z_entrenamiento <span class="op">=</span> (X_entrenamiento <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>medias, desviaciones <span class="op">=</span> X_entr.mean(axis<span class="op">=</span><span class="dv">0</span>), X_entr.std(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>Z_entr <span class="op">=</span> (X_entr <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
 <span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>Z_test <span class="op">=</span> (X_test <span class="op">-</span> medias) <span class="op">/</span> desviaciones</span>
 <span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Comprobamos que las variables normalizadas tienen media 0 y desviación típica 1.</span></span>
-<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(Z_entrenamiento, columns<span class="op">=</span>quimicas).describe().loc[[<span class="st">"mean"</span>, <span class="st">"std"</span>]].<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(Z_entr, columns<span class="op">=</span>quimicas).describe().loc[[<span class="st">"mean"</span>, <span class="st">"std"</span>]].<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="26">
 <div>
 
@@ -2012,12 +2012,12 @@ Name: count, dtype: int64</code></pre>
 <div class="tab-content">
 <div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
 <p>Reutilizamos la función <code>cv_knn</code> del ejercicio anterior.</p>
-<div id="fda8ec0a" class="cell" data-execution_count="27">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>y_entrenamiento, y_test <span class="op">=</span> df_entrenamiento[<span class="st">"tipo"</span>].to_numpy(), df_test[<span class="st">"tipo"</span>].to_numpy()</span>
+<div id="38d890f5" class="cell" data-execution_count="27">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>Y_entr, Y_test <span class="op">=</span> df_entrenamiento[<span class="st">"tipo"</span>].to_numpy(), df_test[<span class="st">"tipo"</span>].to_numpy()</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Valores impares de K de 1 a 15, para evitar empates en la votación entre dos clases.</span></span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>ks <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">16</span>, <span class="dv">2</span>))</span>
 <span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Validación cruzada con 10 pliegues.</span></span>
-<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn(X_entrenamiento, y_entrenamiento, ks, n_pliegues<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn(X_entr, Y_entr, ks, n_pliegues<span class="op">=</span><span class="dv">10</span>)</span>
 <span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>resultados</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="27">
 <div>
@@ -2089,14 +2089,14 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div id="6fdf0ee2" class="cell" data-execution_count="28">
+<div id="da627a93" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Búsqueda en rejilla del número de vecinos con validación cruzada estratificada de 10 pliegues.</span></span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>busqueda_tipo <span class="op">=</span> GridSearchCV(</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    make_pipeline(StandardScaler(), KNeighborsClassifier()),</span>
 <span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    param_grid<span class="op">=</span>{<span class="st">"kneighborsclassifier__n_neighbors"</span>: ks},</span>
 <span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span>StratifiedKFold(n_splits<span class="op">=</span><span class="dv">10</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
 <span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">"accuracy"</span>)</span>
-<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>busqueda_tipo.fit(X_entrenamiento, y_entrenamiento)</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>busqueda_tipo.fit(X_entr, Y_entr)</span>
 <span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(busqueda_tipo.cv_results_)[[<span class="st">"param_kneighborsclassifier__n_neighbors"</span>, <span class="st">"mean_test_score"</span>, <span class="st">"std_test_score"</span>]]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="28">
 <div>
@@ -2170,10 +2170,10 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 <p>La exactitud supera el 99% para cualquier valor de <span class="math inline">\(K\)</span>: el tipo de vino es muy fácil de distinguir a partir de su composición química. Evaluamos el mejor modelo en el conjunto de test.</p>
-<div id="53e71771" class="cell" data-execution_count="29">
+<div id="66d011f2" class="cell" data-execution_count="29">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(busqueda_tipo.best_params_)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Evaluamos el modelo con el mejor K en el conjunto de test.</span></span>
-<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud en test: </span><span class="sc">{</span>busqueda_tipo<span class="sc">.</span>score(X_test, y_test)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Exactitud en test: </span><span class="sc">{</span>busqueda_tipo<span class="sc">.</span>score(X_test, Y_test)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>{'kneighborsclassifier__n_neighbors': 1}
 Exactitud en test: 0.9897</code></pre>
@@ -2216,8 +2216,8 @@ Exactitud en test: 0.9897</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-7-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-1" role="tab" aria-controls="tabset-7-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-7-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-7-2" role="tab" aria-controls="tabset-7-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
-<div id="a58b29b9" class="cell" data-execution_count="30">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_knn_regresion(X, y, ks, n_pliegues<span class="op">=</span><span class="dv">10</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
+<div id="a8d1a265" class="cell" data-execution_count="30">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cv_knn_regresion(X, Y, ks, n_pliegues<span class="op">=</span><span class="dv">10</span>, semilla<span class="op">=</span><span class="dv">123</span>):</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(semilla)</span>
 <span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    pliegues <span class="op">=</span> np.array_split(rng.permutation(<span class="bu">len</span>(X)), n_pliegues)</span>
 <span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Matriz con el RMSE de cada pliegue (filas) y cada K (columnas).</span></span>
@@ -2225,20 +2225,20 @@ Exactitud en test: 0.9897</code></pre>
 <span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i, val <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues):</span>
 <span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>        ent <span class="op">=</span> np.concatenate([p <span class="cf">for</span> j, p <span class="kw">in</span> <span class="bu">enumerate</span>(pliegues) <span class="cf">if</span> j <span class="op">!=</span> i])</span>
 <span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>        media, desv <span class="op">=</span> X[ent].mean(axis<span class="op">=</span><span class="dv">0</span>), X[ent].std(axis<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>        Z_ent, Z_val <span class="op">=</span> (X[ent] <span class="op">-</span> media) <span class="op">/</span> desv, (X[val] <span class="op">-</span> media) <span class="op">/</span> desv</span>
-<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>        vecinos <span class="op">=</span> np.argsort(distancias(Z_val, Z_ent), axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>        Z_entr, Z_val <span class="op">=</span> (X[ent] <span class="op">-</span> media) <span class="op">/</span> desv, (X[val] <span class="op">-</span> media) <span class="op">/</span> desv</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>        vecinos <span class="op">=</span> np.argsort(distancias(Z_val, Z_entr), axis<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> j, k <span class="kw">in</span> <span class="bu">enumerate</span>(ks):</span>
 <span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>            <span class="co"># La predicción es la media de la respuesta de los k vecinos.</span></span>
-<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>            pred <span class="op">=</span> y[ent][vecinos[:, :k]].mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>            pred <span class="op">=</span> Y[ent][vecinos[:, :k]].mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>            <span class="co"># RMSE de las predicciones del pliegue de validación.</span></span>
-<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>            errores[i, j] <span class="op">=</span> np.sqrt(np.mean((pred <span class="op">-</span> y[val]) <span class="op">**</span> <span class="dv">2</span>))</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>            errores[i, j] <span class="op">=</span> np.sqrt(np.mean((pred <span class="op">-</span> Y[val]) <span class="op">**</span> <span class="dv">2</span>))</span>
 <span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame({<span class="st">"K"</span>: ks, <span class="st">"RMSE"</span>: errores.mean(axis<span class="op">=</span><span class="dv">0</span>), <span class="st">"Desv. típica"</span>: errores.std(axis<span class="op">=</span><span class="dv">0</span>)})</span>
 <span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a><span class="co"># La calidad es ahora la variable objetivo.</span></span>
-<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>yc_entrenamiento, yc_test <span class="op">=</span> df_entrenamiento[<span class="st">"calidad"</span>].to_numpy(), df_test[<span class="st">"calidad"</span>].to_numpy()</span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>Yc_entr, Yc_test <span class="op">=</span> df_entrenamiento[<span class="st">"calidad"</span>].to_numpy(), df_test[<span class="st">"calidad"</span>].to_numpy()</span>
 <span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>ks <span class="op">=</span> <span class="bu">list</span>(<span class="bu">range</span>(<span class="dv">10</span>, <span class="dv">31</span>))</span>
 <span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a><span class="co"># Validación cruzada para K de 10 a 30 y gráfico del RMSE para cada K.</span></span>
-<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn_regresion(X_entrenamiento, yc_entrenamiento, ks)</span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>resultados <span class="op">=</span> cv_knn_regresion(X_entr, Yc_entr, ks)</span>
 <span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a>plt.plot(resultados[<span class="st">"K"</span>], resultados[<span class="st">"RMSE"</span>], marker<span class="op">=</span><span class="st">"o"</span>)</span>
 <span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Número de vecinos (K)"</span>)</span>
 <span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"RMSE (validación cruzada)"</span>)</span>
@@ -2253,7 +2253,7 @@ Exactitud en test: 0.9897</code></pre>
 </div>
 </div>
 <div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
-<div id="c7b85e77" class="cell" data-execution_count="31">
+<div id="d66dbdcd" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsRegressor</span>
 <span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold</span>
 <span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2263,7 +2263,7 @@ Exactitud en test: 0.9897</code></pre>
 <span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    param_grid<span class="op">=</span>{<span class="st">"kneighborsregressor__n_neighbors"</span>: ks},</span>
 <span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>    cv<span class="op">=</span>KFold(n_splits<span class="op">=</span><span class="dv">10</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">123</span>),</span>
 <span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>    scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
-<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>busqueda_calidad.fit(X_entrenamiento, yc_entrenamiento)</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>busqueda_calidad.fit(X_entr, Yc_entr)</span>
 <span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a><span class="co"># scikit-learn devuelve el RMSE con signo negativo, así que le cambiamos el signo.</span></span>
 <span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>rmse_cv <span class="op">=</span> <span class="op">-</span>busqueda_calidad.cv_results_[<span class="st">"mean_test_score"</span>]</span>
 <span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>plt.plot(ks, rmse_cv, marker<span class="op">=</span><span class="st">"o"</span>)</span>
@@ -2301,20 +2301,20 @@ Exactitud en test: 0.9897</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-8-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-1" role="tab" aria-controls="tabset-8-1" aria-selected="true" href="">Desde cero</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-8-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-8-2" role="tab" aria-controls="tabset-8-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-8-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-8-1-tab">
-<div id="de17f682" class="cell" data-execution_count="32">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> knn_regresion(X_ent, y_ent, X_nuevos, k):</span>
+<div id="c5aeeebf" class="cell" data-execution_count="32">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> knn_regresion(X_entr, Y_entr, X_nuevos, k):</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Índices de los k vecinos más cercanos de cada caso nuevo.</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    vecinos <span class="op">=</span> np.argsort(distancias(X_nuevos, X_ent), axis<span class="op">=</span><span class="dv">1</span>)[:, :k]</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    vecinos <span class="op">=</span> np.argsort(distancias(X_nuevos, X_entr), axis<span class="op">=</span><span class="dv">1</span>)[:, :k]</span>
 <span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># La predicción es la media de la respuesta de los vecinos.</span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> y_ent[vecinos].mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Y_entr[vecinos].mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="co"># K con menor RMSE en la validación cruzada.</span></span>
 <span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>k_mejor <span class="op">=</span> <span class="bu">int</span>(resultados.loc[resultados[<span class="st">"RMSE"</span>].idxmin(), <span class="st">"K"</span>])</span>
 <span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Predecimos la calidad de los vinos de test y calculamos el RMSE y el R2.</span></span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> knn_regresion(Z_entrenamiento, yc_entrenamiento, Z_test, k_mejor)</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>pred <span class="op">=</span> knn_regresion(Z_entr, Yc_entr, Z_test, k_mejor)</span>
 <span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mejor K: </span><span class="sc">{</span>k_mejor<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE en test: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((pred <span class="op">-</span> yc_test) <span class="op">**</span> <span class="dv">2</span>))<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R2 en test: </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> np<span class="sc">.</span><span class="bu">sum</span>((yc_test <span class="op">-</span> pred) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> np<span class="sc">.</span><span class="bu">sum</span>((yc_test <span class="op">-</span> yc_test.mean()) <span class="op">**</span> <span class="dv">2</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE en test: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((pred <span class="op">-</span> Yc_test) <span class="op">**</span> <span class="dv">2</span>))<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R2 en test: </span><span class="sc">{</span><span class="dv">1</span> <span class="op">-</span> np<span class="sc">.</span><span class="bu">sum</span>((Yc_test <span class="op">-</span> pred) <span class="op">**</span> <span class="dv">2</span>) <span class="op">/</span> np<span class="sc">.</span><span class="bu">sum</span>((Yc_test <span class="op">-</span> Yc_test.mean()) <span class="op">**</span> <span class="dv">2</span>)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Mejor K: 25
 RMSE en test: 0.7201
@@ -2323,12 +2323,12 @@ R2 en test: 0.3029</code></pre>
 </div>
 </div>
 <div id="tabset-8-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-8-2-tab">
-<div id="7b6f9a34" class="cell" data-execution_count="33">
+<div id="9f4de72c" class="cell" data-execution_count="33">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Predecimos con el mejor modelo de la búsqueda en rejilla y lo evaluamos.</span></span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>pred_sk <span class="op">=</span> busqueda_calidad.predict(X_test)</span>
 <span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mejor K: </span><span class="sc">{</span>busqueda_calidad<span class="sc">.</span>best_params_<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE en test: </span><span class="sc">{</span>metrics<span class="sc">.</span>root_mean_squared_error(yc_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R2 en test: </span><span class="sc">{</span>metrics<span class="sc">.</span>r2_score(yc_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE en test: </span><span class="sc">{</span>metrics<span class="sc">.</span>root_mean_squared_error(Yc_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R2 en test: </span><span class="sc">{</span>metrics<span class="sc">.</span>r2_score(Yc_test, pred_sk)<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Mejor K: {'kneighborsregressor__n_neighbors': 25}
 RMSE en test: 0.7201

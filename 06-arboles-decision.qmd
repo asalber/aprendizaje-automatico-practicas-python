@@ -139,10 +139,10 @@ a.  Dividir el conjunto de datos en dos subconjuntos, uno de entrenamiento y otr
     # Creamos variables indicadoras para las variables cualitativas.
     X = pd.get_dummies(df.drop(columns="Infarto"), columns=cualitativas, dtype=float)
     # Codificamos el objetivo como 1 (Sí) y 0 (No).
-    y = (df["Infarto"] == "Sí").astype(int)
+    Y = (df["Infarto"] == "Sí").astype(int)
     # Estratificamos según el infarto para mantener la misma proporción de cada clase en los dos conjuntos.
-    X_entrenamiento, X_test, y_entrenamiento, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=123)
-    X_entrenamiento.shape, X_test.shape
+    X_entr, X_test, Y_entr, Y_test = train_test_split(X, Y, test_size=0.2, stratify=Y, random_state=123)
+    X_entr.shape, X_test.shape
     ```
     :::
 
@@ -182,18 +182,18 @@ a.  Construir un árbol de decisión para predecir el riesgo de infarto.
         p = n_positivos / n
         return 2 * p * (1 - p)  # = 1 - p^2 - (1-p)^2
 
-    def mejor_division(X, y, variables):
+    def mejor_division(X, Y, variables):
         """Busca la variable y el umbral que minimizan la impureza de Gini ponderada."""
-        n = len(y)
-        mejor = (None, None, gini(y.sum(), n))  # (variable, umbral, impureza)
+        n = len(Y)
+        mejor = (None, None, gini(Y.sum(), n))  # (variable, umbral, impureza)
         # Probamos todas las divisiones posibles de cada variable candidata.
         for j in variables:
             # Ordenamos los casos según la variable.
             orden = np.argsort(X[:, j])
-            x_ord, y_ord = X[orden, j], y[orden]
+            x_ord, Y_ord = X[orden, j], Y[orden]
             n_izq = np.arange(1, n)                  # casos a la izquierda si cortamos tras cada posición
-            pos_izq = np.cumsum(y_ord)[:-1]          # positivos a la izquierda
-            pos_der = y.sum() - pos_izq              # positivos a la derecha
+            pos_izq = np.cumsum(Y_ord)[:-1]          # positivos a la izquierda
+            pos_der = Y.sum() - pos_izq              # positivos a la derecha
             # Impureza ponderada de los dos nodos hijos para cada posible corte.
             impureza = (n_izq * gini(pos_izq, n_izq) + (n - n_izq) * gini(pos_der, n - n_izq)) / n
             # Solo se puede cortar entre dos valores distintos de la variable.
@@ -204,32 +204,32 @@ a.  Construir un árbol de decisión para predecir el riesgo de infarto.
                 mejor = (j, (x_ord[i] + x_ord[i + 1]) / 2, impureza[i])
         return mejor
 
-    def construir_arbol(X, y, max_profundidad=5, min_casos_division=2, max_variables=None,
+    def construir_arbol(X, Y, max_profundidad=5, min_casos_division=2, max_variables=None,
                         rng=None, profundidad=0, importancias=None):
         """Construye recursivamente un árbol de clasificación binaria (algoritmo CART)."""
         n, p = X.shape
         # Cada nodo guarda el número de casos y la proporción de casos de la clase 1.
-        nodo = {"n": n, "prob": y.mean()}
+        nodo = {"n": n, "prob": Y.mean()}
         # Criterios de parada.
-        if profundidad >= max_profundidad or n < min_casos_division or y.min() == y.max():
+        if profundidad >= max_profundidad or n < min_casos_division or Y.min() == Y.max():
             return nodo
         # Variables candidatas: todas, o una muestra aleatoria (para los bosques aleatorios).
         variables = range(p) if max_variables is None else rng.choice(p, size=max_variables, replace=False)
         # Buscamos la mejor división del nodo.
-        j, umbral, impureza = mejor_division(X, y, variables)
+        j, umbral, impureza = mejor_division(X, Y, variables)
         if j is None:  # ninguna división reduce la impureza
             return nodo
         # Acumulamos la reducción de impureza de la variable para calcular su importancia.
         if importancias is not None:
-            importancias[j] += n * (gini(y.sum(), n) - impureza)
+            importancias[j] += n * (gini(Y.sum(), n) - impureza)
         # Casos que van al nodo izquierdo.
         izq = X[:, j] <= umbral
         argumentos = dict(max_profundidad=max_profundidad, min_casos_division=min_casos_division,
                           max_variables=max_variables, rng=rng, profundidad=profundidad + 1, importancias=importancias)
         # Guardamos la división y construimos recursivamente los dos subárboles.
         nodo.update(variable=j, umbral=umbral,
-                    izq=construir_arbol(X[izq], y[izq], **argumentos),
-                    der=construir_arbol(X[~izq], y[~izq], **argumentos))
+                    izq=construir_arbol(X[izq], Y[izq], **argumentos),
+                    der=construir_arbol(X[~izq], Y[~izq], **argumentos))
         return nodo
 
     def predecir_proba_arbol(nodo, x):
@@ -240,12 +240,12 @@ a.  Construir un árbol de decisión para predecir el riesgo de infarto.
         return nodo["prob"]
 
     # Convertimos los data frames en arrays.
-    Xe, ye = X_entrenamiento.to_numpy(), y_entrenamiento.to_numpy()
-    Xt, yt = X_test.to_numpy(), y_test.to_numpy()
+    X_entr_np, Y_entr_np = X_entr.to_numpy(), Y_entr.to_numpy()
+    X_test_np, Y_test_np = X_test.to_numpy(), Y_test.to_numpy()
     # Construimos el árbol con profundidad máxima 5.
-    arbol = construir_arbol(Xe, ye, max_profundidad=5)
+    arbol = construir_arbol(X_entr_np, Y_entr_np, max_profundidad=5)
     # Probabilidad de infarto de cada paciente de test.
-    proba = np.array([predecir_proba_arbol(arbol, x) for x in Xt])
+    proba = np.array([predecir_proba_arbol(arbol, x) for x in X_test_np])
     # Clasificamos como infarto las probabilidades mayores que 0.5.
     pred = (proba > 0.5).astype(int)
     pred[:20]
@@ -256,7 +256,7 @@ a.  Construir un árbol de decisión para predecir el riesgo de infarto.
     ```{python}
     from sklearn.tree import DecisionTreeClassifier
     # Ajustamos un árbol de clasificación con profundidad máxima 5.
-    modelo_arbol = DecisionTreeClassifier(max_depth=5, random_state=123).fit(X_entrenamiento, y_entrenamiento)
+    modelo_arbol = DecisionTreeClassifier(max_depth=5, random_state=123).fit(X_entr, Y_entr)
     pred_sk = modelo_arbol.predict(X_test)
     pred_sk[:20]
     ```
@@ -311,15 +311,15 @@ a.  Evaluar el modelo de árbol de decisión con el conjunto de test. Calcular l
     ## Desde cero
 
     ```{python}
-    def evaluar(y, pred):
+    def evaluar(Y, pred):
         # Verdaderos positivos y negativos, y falsos positivos y negativos.
-        vp = np.sum((y == 1) & (pred == 1)); vn = np.sum((y == 0) & (pred == 0))
-        fp = np.sum((y == 0) & (pred == 1)); fn = np.sum((y == 1) & (pred == 0))
+        vp = np.sum((Y == 1) & (pred == 1)); vn = np.sum((Y == 0) & (pred == 0))
+        fp = np.sum((Y == 0) & (pred == 1)); fn = np.sum((Y == 1) & (pred == 0))
         # Matriz de confusión.
         print(pd.DataFrame([[vn, fp], [fn, vp]], index=["Real No", "Real Sí"], columns=["Pred. No", "Pred. Sí"]))
-        return pd.Series({"Exactitud": (vp + vn) / len(y), "Sensibilidad": vp / (vp + fn), "Especificidad": vn / (vn + fp)})
+        return pd.Series({"Exactitud": (vp + vn) / len(Y), "Sensibilidad": vp / (vp + fn), "Especificidad": vn / (vn + fp)})
 
-    evaluar(yt, pred)
+    evaluar(Y_test_np, pred)
     ```
 
     ## scikit-learn
@@ -327,11 +327,11 @@ a.  Evaluar el modelo de árbol de decisión con el conjunto de test. Calcular l
     ```{python}
     from sklearn import metrics
     # Matriz de confusión y métricas con scikit-learn.
-    print(metrics.confusion_matrix(y_test, pred_sk))
-    print(f"Exactitud: {metrics.accuracy_score(y_test, pred_sk):.4f}")
-    print(f"Sensibilidad: {metrics.recall_score(y_test, pred_sk):.4f}")
+    print(metrics.confusion_matrix(Y_test, pred_sk))
+    print(f"Exactitud: {metrics.accuracy_score(Y_test, pred_sk):.4f}")
+    print(f"Sensibilidad: {metrics.recall_score(Y_test, pred_sk):.4f}")
     # La especificidad es la sensibilidad de la clase 0.
-    print(f"Especificidad: {metrics.recall_score(y_test, pred_sk, pos_label=0):.4f}")
+    print(f"Especificidad: {metrics.recall_score(Y_test, pred_sk, pos_label=0):.4f}")
     ```
     :::
 
@@ -355,20 +355,20 @@ a.  Explorar para qué parámetros del árbol se obtiene el mejor modelo. En par
     Con nuestra implementación podemos explorar la profundidad máxima y el número mínimo de casos para dividir un nodo (no hemos implementado la poda por coste-complejidad).
 
     ```{python}
-    def cv_arbol(X, y, max_profundidad, min_casos_division, n_pliegues=5, semilla=123):
+    def cv_arbol(X, Y, max_profundidad, min_casos_division, n_pliegues=5, semilla=123):
         rng = np.random.default_rng(semilla)
         pliegues = np.array_split(rng.permutation(len(X)), n_pliegues)
         exactitudes = []
         for i, val in enumerate(pliegues):
             ent = np.concatenate([p for j, p in enumerate(pliegues) if j != i])
             # Construimos el árbol con los pliegues de entrenamiento y lo evaluamos con el de validación.
-            a = construir_arbol(X[ent], y[ent], max_profundidad, min_casos_division)
+            a = construir_arbol(X[ent], Y[ent], max_profundidad, min_casos_division)
             pred = np.array([predecir_proba_arbol(a, x) for x in X[val]]) > 0.5
-            exactitudes.append(np.mean(pred == y[val]))
+            exactitudes.append(np.mean(pred == Y[val]))
         return np.mean(exactitudes)
 
     # Exactitud de validación cruzada para cada combinación de profundidad y mínimo de casos para dividir un nodo.
-    resultados = pd.DataFrame([(d, m, cv_arbol(Xe, ye, d, m)) for d in range(2, 9) for m in [2, 10, 20, 40]],
+    resultados = pd.DataFrame([(d, m, cv_arbol(X_entr_np, Y_entr_np, d, m)) for d in range(2, 9) for m in [2, 10, 20, 40]],
                               columns=["Profundidad", "Mín. casos", "Exactitud"])
     sns.lineplot(data=resultados, x="Profundidad", y="Exactitud", hue="Mín. casos", marker="o", palette="viridis")
     plt.show()
@@ -392,7 +392,7 @@ a.  Explorar para qué parámetros del árbol se obtiene el mejor modelo. En par
                     "ccp_alpha": [0, 0.002, 0.005, 0.01, 0.02, 0.05],
                     "min_samples_split": [2, 10, 20, 40]},
         cv=pliegues, scoring="accuracy")
-    busqueda_arbol.fit(X_entrenamiento, y_entrenamiento)
+    busqueda_arbol.fit(X_entr, Y_entr)
     # Mostramos las mejores combinaciones de parámetros.
     resultados_sk = pd.DataFrame(busqueda_arbol.cv_results_)
     resultados_sk[["param_max_depth", "param_ccp_alpha", "param_min_samples_split", "mean_test_score"]] \
@@ -421,7 +421,7 @@ a.  Construir el árbol de decisión con los parámetros óptimos obtenidos en e
     # Árbol con los mejores parámetros, reajustado con todo el conjunto de entrenamiento.
     arbol_final = busqueda_arbol.best_estimator_
     pred_final = arbol_final.predict(X_test)
-    evaluar(yt, pred_final)
+    evaluar(Y_test_np, pred_final)
     ```
     :::
 
@@ -461,8 +461,8 @@ a.  Dibujar un diagrama con la importancia de las variables del árbol de decisi
 
     ```{python}
     # Vector donde se acumula la reducción de impureza de cada variable al construir el árbol.
-    importancias = np.zeros(Xe.shape[1])
-    construir_arbol(Xe, ye, max_profundidad=busqueda_arbol.best_params_["max_depth"], importancias=importancias)
+    importancias = np.zeros(X_entr_np.shape[1])
+    construir_arbol(X_entr_np, Y_entr_np, max_profundidad=busqueda_arbol.best_params_["max_depth"], importancias=importancias)
     # Normalizamos las importancias para que sumen 1.
     importancias = pd.Series(importancias / importancias.sum(), index=X.columns).sort_values()
     importancias[importancias > 0].plot.barh()
@@ -510,14 +510,14 @@ a.  Construir bosques aleatorios para predecir el riesgo de infarto, explorando 
     Reutilizamos la función `construir_arbol`, que ya admite elegir un subconjunto aleatorio de variables en cada división.
 
     ```{python}
-    def construir_bosque(X, y, n_arboles=100, max_variables=4, min_casos_division=2, semilla=123):
+    def construir_bosque(X, Y, n_arboles=100, max_variables=4, min_casos_division=2, semilla=123):
         rng = np.random.default_rng(semilla)
         bosque = []
         for _ in range(n_arboles):
             # Muestra bootstrap: n casos elegidos al azar con reemplazamiento.
             muestra = rng.integers(0, len(X), size=len(X))
             # Árbol sin límite de profundidad que en cada división solo considera max_variables variables elegidas al azar.
-            bosque.append(construir_arbol(X[muestra], y[muestra], max_profundidad=np.inf,
+            bosque.append(construir_arbol(X[muestra], Y[muestra], max_profundidad=np.inf,
                                           min_casos_division=min_casos_division, max_variables=max_variables, rng=rng))
         return bosque
 
@@ -525,22 +525,22 @@ a.  Construir bosques aleatorios para predecir el riesgo de infarto, explorando 
         # Media de las probabilidades predichas por todos los árboles.
         return np.mean([[predecir_proba_arbol(arbol, x) for x in X] for arbol in bosque], axis=0)
 
-    def cv_bosque(X, y, max_variables, min_casos_division, n_pliegues=5, semilla=123):
+    def cv_bosque(X, Y, max_variables, min_casos_division, n_pliegues=5, semilla=123):
         rng = np.random.default_rng(semilla)
         pliegues = np.array_split(rng.permutation(len(X)), n_pliegues)
         exactitudes, aucs = [], []
         for i, val in enumerate(pliegues):
             ent = np.concatenate([p for j, p in enumerate(pliegues) if j != i])
             # Construimos el bosque con los pliegues de entrenamiento y lo evaluamos con el de validación.
-            bosque = construir_bosque(X[ent], y[ent], n_arboles=50, max_variables=max_variables,
+            bosque = construir_bosque(X[ent], Y[ent], n_arboles=50, max_variables=max_variables,
                                       min_casos_division=min_casos_division)
             proba = predecir_proba_bosque(bosque, X[val])
-            exactitudes.append(np.mean((proba > 0.5) == y[val]))
-            aucs.append(metrics.roc_auc_score(y[val], proba))
+            exactitudes.append(np.mean((proba > 0.5) == Y[val]))
+            aucs.append(metrics.roc_auc_score(Y[val], proba))
         return np.mean(exactitudes), np.mean(aucs)
 
     # Exactitud y AUC de validación cruzada para cada combinación de parámetros.
-    resultados = pd.DataFrame([(m, n, *cv_bosque(Xe, ye, m, n)) for m in [2, 4, 8] for n in [2, 10, 20]],
+    resultados = pd.DataFrame([(m, n, *cv_bosque(X_entr_np, Y_entr_np, m, n)) for m in [2, 4, 8] for n in [2, 10, 20]],
                               columns=["Variables por división", "Mín. casos", "Exactitud", "AUC"])
     resultados.sort_values("Exactitud", ascending=False)
     ```
@@ -554,7 +554,7 @@ a.  Construir bosques aleatorios para predecir el riesgo de infarto, explorando 
         RandomForestClassifier(n_estimators=500, random_state=123),
         param_grid={"max_features": [1, 2, 3, 4, 6, 8, 12], "min_samples_split": [2, 5, 10, 20, 40]},
         cv=pliegues, scoring=["accuracy", "roc_auc"], refit="accuracy", n_jobs=-1)
-    busqueda_bosque.fit(X_entrenamiento, y_entrenamiento)
+    busqueda_bosque.fit(X_entr, Y_entr)
     resultados_sk = pd.DataFrame(busqueda_bosque.cv_results_)
     resultados_sk[["param_max_features", "param_min_samples_split", "mean_test_accuracy", "mean_test_roc_auc"]] \
         .sort_values("mean_test_accuracy", ascending=False).head()
@@ -586,11 +586,11 @@ a.  Construir el bosque aleatorio con los parámetros óptimos obtenidos en el a
     # Parámetros con mayor exactitud en la validación cruzada.
     mejor = resultados.loc[resultados["Exactitud"].idxmax()]
     # Construimos el bosque con todo el conjunto de entrenamiento y lo evaluamos con el de test.
-    bosque = construir_bosque(Xe, ye, n_arboles=200, max_variables=int(mejor["Variables por división"]),
+    bosque = construir_bosque(X_entr_np, Y_entr_np, n_arboles=200, max_variables=int(mejor["Variables por división"]),
                               min_casos_division=int(mejor["Mín. casos"]))
-    proba_bosque = predecir_proba_bosque(bosque, Xt)
-    print(f"Exactitud: {np.mean((proba_bosque > 0.5) == yt):.4f}")
-    print(f"AUC: {metrics.roc_auc_score(yt, proba_bosque):.4f}")
+    proba_bosque = predecir_proba_bosque(bosque, X_test_np)
+    print(f"Exactitud: {np.mean((proba_bosque > 0.5) == Y_test_np):.4f}")
+    print(f"AUC: {metrics.roc_auc_score(Y_test_np, proba_bosque):.4f}")
     ```
 
     ## scikit-learn
@@ -600,8 +600,8 @@ a.  Construir el bosque aleatorio con los parámetros óptimos obtenidos en el a
     # Probabilidad de la clase positiva (segunda columna).
     proba_sk = bosque_final.predict_proba(X_test)[:, 1]
     print(busqueda_bosque.best_params_)
-    print(f"Exactitud: {metrics.accuracy_score(y_test, bosque_final.predict(X_test)):.4f}")
-    print(f"AUC: {metrics.roc_auc_score(y_test, proba_sk):.4f}")
+    print(f"Exactitud: {metrics.accuracy_score(Y_test, bosque_final.predict(X_test)):.4f}")
+    print(f"AUC: {metrics.roc_auc_score(Y_test, proba_sk):.4f}")
     ```
     :::
 
@@ -611,8 +611,8 @@ a.  Construir el bosque aleatorio con los parámetros óptimos obtenidos en el a
     # Dibujamos la curva ROC de cada modelo.
     for nombre, p in [("Bosque (desde cero)", proba_bosque), ("Bosque (scikit-learn)", proba_sk),
                       ("Árbol (scikit-learn)", arbol_final.predict_proba(X_test)[:, 1])]:
-        tfp, tvp, _ = metrics.roc_curve(y_test, p)
-        plt.plot(tfp, tvp, label=f"{nombre}, AUC = {metrics.roc_auc_score(y_test, p):.3f}")
+        tfp, tvp, _ = metrics.roc_curve(Y_test, p)
+        plt.plot(tfp, tvp, label=f"{nombre}, AUC = {metrics.roc_auc_score(Y_test, p):.3f}")
     plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
     plt.xlabel("1 - Especificidad")
     plt.ylabel("Sensibilidad")
@@ -746,9 +746,9 @@ a.  Construir un árbol de decisión que explique si se puede jugar al tenis en 
     ```{python}
     # Creamos variables indicadoras para las variables meteorológicas.
     X_tenis = pd.get_dummies(df[meteorologicas], dtype=float)
-    y_tenis = (df["Tenis"] == "Sí").astype(int)
+    Y_tenis = (df["Tenis"] == "Sí").astype(int)
     # Construimos el árbol sin limitar prácticamente su profundidad.
-    arbol_tenis = construir_arbol(X_tenis.to_numpy(), y_tenis.to_numpy(), max_profundidad=10)
+    arbol_tenis = construir_arbol(X_tenis.to_numpy(), Y_tenis.to_numpy(), max_profundidad=10)
     imprimir_arbol(arbol_tenis, X_tenis.columns, clase="Tenis")
     ```
 
@@ -924,11 +924,11 @@ a.  Construir un árbol de decisión con el conjunto de entrenamiento sin tener 
         return pd.get_dummies(d[numericas_p + ["Sexo"]], columns=["Sexo"], drop_first=True, dtype=float)
 
     # Variables predictivas sin la isla y con el sexo codificado como variable indicadora.
-    X_ent_p, X_test_p = predictoras_pinguinos(df_entrenamiento), predictoras_pinguinos(df_test)
+    X_entr_p, X_test_p = predictoras_pinguinos(df_entrenamiento), predictoras_pinguinos(df_test)
     # Ajustamos el árbol sin limitar su profundidad.
-    arbol_p = DecisionTreeClassifier(random_state=123).fit(X_ent_p, df_entrenamiento["Especie"])
+    arbol_p = DecisionTreeClassifier(random_state=123).fit(X_entr_p, df_entrenamiento["Especie"])
     plt.figure(figsize=(16, 8))
-    plot_tree(arbol_p, feature_names=X_ent_p.columns, class_names=arbol_p.classes_, filled=True, fontsize=8)
+    plot_tree(arbol_p, feature_names=X_entr_p.columns, class_names=arbol_p.classes_, filled=True, fontsize=8)
     plt.show()
     ```
     :::
@@ -1027,7 +1027,7 @@ a.  Dividir el data frame en un data frame con las variables predictivas y un ve
     ```{python}
     # Separamos las variables predictivas del objetivo.
     X = df.drop(columns=["calidad", "bueno"])
-    y = df["bueno"]
+    Y = df["bueno"]
     X.shape
     ```
     :::
@@ -1061,9 +1061,9 @@ a.  Evaluar el modelo tomando un 70% de ejemplos en el conjunto de entrenamiento
 
     ```{python}
     # Dividimos estratificando según el objetivo, ajustamos el árbol y lo evaluamos con el conjunto de test.
-    X_ent, X_tst, y_ent, y_tst = train_test_split(X, y, test_size=0.3, stratify=y, random_state=123)
-    modelo_vino.fit(X_ent, y_ent)
-    print(f"Exactitud en test: {metrics.accuracy_score(y_tst, modelo_vino.predict(X_tst)):.4f}")
+    X_entr, X_test, Y_entr, Y_test = train_test_split(X, Y, test_size=0.3, stratify=Y, random_state=123)
+    modelo_vino.fit(X_entr, Y_entr)
+    print(f"Exactitud en test: {metrics.accuracy_score(Y_test, modelo_vino.predict(X_test)):.4f}")
     ```
 
     Hay que tener en cuenta que un modelo que dijese que ningún vino es bueno ya acertaría en torno al 81% de los casos, así que esta exactitud no es tan buena como parece.
@@ -1088,18 +1088,18 @@ a.  Evaluar el modelo mediante validación cruzada estratificada usando las mét
     from sklearn.model_selection import cross_val_predict
     pliegues = StratifiedKFold(n_splits=5, shuffle=True, random_state=123)
     # Probabilidades predichas para cada vino por el modelo entrenado sin el pliegue que lo contiene.
-    proba_cv = cross_val_predict(modelo_vino, X, y, cv=pliegues, method="predict_proba")[:, 1]
+    proba_cv = cross_val_predict(modelo_vino, X, Y, cv=pliegues, method="predict_proba")[:, 1]
     pred_cv = (proba_cv > 0.5).astype(int)
     # Extraemos los cuatro valores de la matriz de confusión.
-    vn, fp, fn, vp = metrics.confusion_matrix(y, pred_cv).ravel()
-    print(metrics.confusion_matrix(y, pred_cv))
+    vn, fp, fn, vp = metrics.confusion_matrix(Y, pred_cv).ravel()
+    print(metrics.confusion_matrix(Y, pred_cv))
     pd.Series({
-        "Entropía cruzada": metrics.log_loss(y, proba_cv),
+        "Entropía cruzada": metrics.log_loss(Y, proba_cv),
         "Tasa de verdaderos positivos": vp / (vp + fn),
         "Tasa de verdaderos negativos": vn / (vn + fp),
         "Valor predictivo positivo": vp / (vp + fp),
         "Valor predictivo negativo": vn / (vn + fn),
-        "Exactitud": (vp + vn) / len(y)})
+        "Exactitud": (vp + vn) / len(Y)})
     ```
 
     No es un buen modelo: aunque la exactitud parece alta, la tasa de verdaderos positivos es baja, es decir, el modelo no detecta la mayoría de los vinos buenos.
@@ -1114,7 +1114,7 @@ a.  Construir árboles de decisión con profundidades máximas de 2 a 10 y evalu
     # Búsqueda de la profundidad máxima entre 2 y 10.
     busqueda_prof = GridSearchCV(DecisionTreeClassifier(random_state=123), {"max_depth": range(2, 11)}, 
                                  cv=pliegues, scoring="accuracy")
-    busqueda_prof.fit(X, y)
+    busqueda_prof.fit(X, Y)
     print(busqueda_prof.best_params_)
     pd.DataFrame(busqueda_prof.cv_results_)[["param_max_depth", "mean_test_score", "std_test_score"]]
     ```
@@ -1134,7 +1134,7 @@ a.  Dibujar la curva de aprendizaje del modelo en función de la profundidad del
     from sklearn.model_selection import validation_curve
     profundidades = np.arange(2, 21)
     # Exactitud en los pliegues de entrenamiento y de validación para cada profundidad.
-    exact_ent, exact_val = validation_curve(DecisionTreeClassifier(random_state=123), X, y, param_name="max_depth",
+    exact_ent, exact_val = validation_curve(DecisionTreeClassifier(random_state=123), X, Y, param_name="max_depth",
                                             param_range=profundidades, cv=pliegues, scoring="accuracy")
     # Comparamos la exactitud media en entrenamiento y en validación.
     plt.plot(profundidades, exact_ent.mean(axis=1), marker="o", label="Entrenamiento")
@@ -1187,7 +1187,7 @@ a.  Predecir la calidad de los 10 primeros vinos del conjunto de ejemplos.
     pd.DataFrame({"P(no bueno)": arbol_vino.predict_proba(X.head(10))[:, 0],
                   "P(bueno)": arbol_vino.predict_proba(X.head(10))[:, 1],
                   "Predicción": arbol_vino.predict(X.head(10)),
-                  "Real": y.head(10)})
+                  "Real": Y.head(10)})
     ```
     :::
 :::

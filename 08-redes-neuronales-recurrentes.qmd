@@ -107,9 +107,9 @@ a.  Dividir la secuencia de los 25 primeros términos de la sucesión de Fibonac
     fib = fibonacci(25)
     tamaño = 4
     # Creamos las subsecuencias de 4 términos y el término siguiente de cada una.
-    X_fib, Y_fib = crear_secuencias(fib, tamaño)
-    print(X_fib.shape, Y_fib.shape)
-    print(X_fib[0].ravel(), Y_fib[0])
+    X, Y = crear_secuencias(fib, tamaño)
+    print(X.shape, Y.shape)
+    print(X[0].ravel(), Y[0])
     ```
     :::
 
@@ -166,13 +166,13 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
 
     ```{python}
     # Convertimos los datos en tensores de PyTorch.
-    Xt_fib, Yt_fib = torch.tensor(X_fib), torch.tensor(Y_fib)
+    X_t, Y_t = torch.tensor(X), torch.tensor(Y)
 
     def coste(X, Y):
         # Error cuadrático medio entre el último estado oculto y el término siguiente.
         return torch.mean((rnn(X) - Y) ** 2)
 
-    coste(Xt_fib, Yt_fib)
+    coste(X_t, Y_t)
     ```
 
     ## Keras 3
@@ -180,7 +180,7 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ```{python}
     # Configuramos el optimizador y la función de coste, y evaluamos el coste inicial.
     rnn_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.1), loss="mse")
-    rnn_keras.evaluate(X_fib, Y_fib, verbose=0)
+    rnn_keras.evaluate(X, Y, verbose=0)
     ```
     :::
     :::
@@ -203,7 +203,7 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     for epoca in range(200):
         # Ponemos los gradientes a cero, calculamos el coste y su gradiente, y actualizamos los pesos.
         optimizador.zero_grad()
-        perdida = coste(Xt_fib, Yt_fib)
+        perdida = coste(X_t, Y_t)
         perdida.backward()
         optimizador.step()
         costes.append(perdida.item())
@@ -214,7 +214,7 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
 
     ```{python}
     # Entrenamos 200 épocas usando todas las secuencias en cada lote.
-    historial = rnn_keras.fit(X_fib, Y_fib, epochs=200, batch_size=len(X_fib), verbose=0)
+    historial = rnn_keras.fit(X, Y, epochs=200, batch_size=len(X), verbose=0)
     print(f"Coste final: {historial.history['loss'][-1]:.4f}")
     ```
     :::
@@ -309,8 +309,8 @@ a.  Dividir la serie de los precios en secuencias de 50 términos. Para cada una
 
     ```{python}
     # Secuencias de 50 precios y el precio siguiente de cada una.
-    X_s, Y_s = crear_secuencias(serie, 50)
-    X_s.shape, Y_s.shape
+    X, Y = crear_secuencias(serie, 50)
+    X.shape, Y.shape
     ```
     :::
 
@@ -322,9 +322,9 @@ a.  Dividir el conjunto de secuencias en un conjunto de entrenamiento con las 20
 
     ```{python}
     # En las series temporales no barajamos: las primeras secuencias son de entrenamiento y las últimas de test.
-    X_ent, Y_ent = X_s[:200], Y_s[:200]
-    X_test, Y_test = X_s[200:], Y_s[200:]
-    X_ent.shape, X_test.shape
+    X_entr, Y_entr = X[:200], Y[:200]
+    X_test, Y_test = X[200:], Y[200:]
+    X_entr.shape, X_test.shape
     ```
     :::
 
@@ -383,12 +383,12 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
 
     ```{python}
     # Convertimos los datos en tensores de PyTorch.
-    Xt_ent, Yt_ent = torch.tensor(X_ent), torch.tensor(Y_ent)
-    Xt_test, Yt_test = torch.tensor(X_test), torch.tensor(Y_test)
+    X_entr_t, Y_entr_t = torch.tensor(X_entr), torch.tensor(Y_entr)
+    X_test_t, Y_test_t = torch.tensor(X_test), torch.tensor(Y_test)
     # Función de coste del error cuadrático medio.
     coste_ecm = nn.MSELoss()
     with torch.no_grad():
-        print(coste_ecm(red_stock(Xt_ent), Yt_ent))
+        print(coste_ecm(red_stock(X_entr_t), Y_entr_t))
     ```
 
     ## Keras 3
@@ -396,7 +396,7 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ```{python}
     # Configuramos el optimizador y la función de coste, y evaluamos el coste inicial.
     red_stock_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01), loss="mse")
-    red_stock_keras.evaluate(X_ent, Y_ent, verbose=0)
+    red_stock_keras.evaluate(X_entr, Y_entr, verbose=0)
     ```
     :::
     :::
@@ -416,13 +416,13 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     for epoca in range(300):
         # Paso de entrenamiento con todas las secuencias de entrenamiento.
         optimizador.zero_grad()
-        perdida = coste_ecm(red_stock(Xt_ent), Yt_ent)
+        perdida = coste_ecm(red_stock(X_entr_t), Y_entr_t)
         perdida.backward()
         optimizador.step()
         costes_ent.append(perdida.item())
         with torch.no_grad():
             # Guardamos también el coste en el conjunto de test.
-            costes_test.append(coste_ecm(red_stock(Xt_test), Yt_test).item())
+            costes_test.append(coste_ecm(red_stock(X_test_t), Y_test_t).item())
     print(f"Coste final en entrenamiento: {costes_ent[-1]:.4f}, en test: {costes_test[-1]:.4f}")
     ```
 
@@ -430,7 +430,7 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
 
     ```{python}
     # Entrenamos 300 épocas evaluando también el coste en el conjunto de test.
-    historial = red_stock_keras.fit(X_ent, Y_ent, epochs=300, batch_size=len(X_ent),
+    historial = red_stock_keras.fit(X_entr, Y_entr, epochs=300, batch_size=len(X_entr),
                                     validation_data=(X_test, Y_test), verbose=0)
     print(f"Coste final en entrenamiento: {historial.history['loss'][-1]:.4f}, en test: {historial.history['val_loss'][-1]:.4f}")
     ```
@@ -469,7 +469,7 @@ a.  Predecir el precio de las acciones de los próximos 50 días usando el conju
     ```{python}
     with torch.no_grad():
         # Deshacemos la normalización para obtener los precios en euros.
-        pred_torch = red_stock(Xt_test).numpy().ravel() * desv + media
+        pred_torch = red_stock(X_test_t).numpy().ravel() * desv + media
     pred_keras = red_stock_keras.predict(X_test, verbose=0).ravel() * desv + media
     reales = Y_test.ravel() * desv + media
     # Fechas de los 50 últimos días.
@@ -644,23 +644,23 @@ a.  Construir, para cada conjunto, las ventanas de entrada con las variables nor
     La ventana que termina el día $t$ contiene los días $t-59, \ldots, t$, y su objetivo es la volatilidad de los 21 días posteriores a $t$.
 
     ```{python}
-    def crear_ventanas(X, y, longitud=60):
+    def crear_ventanas(X, Y, longitud=60):
         # Número de ventanas que se pueden formar.
         n = len(X) - longitud + 1
         Xs = np.stack([X[i:i + longitud] for i in range(n)])
         # El objetivo de cada ventana es el de su último día.
-        ys = y[longitud - 1:]
-        return Xs.astype(np.float32), ys.astype(np.float32)
+        Ys = Y[longitud - 1:]
+        return Xs.astype(np.float32), Ys.astype(np.float32)
 
     def ventanas(conjunto):
         # Normalizamos las variables y creamos las ventanas.
         X = escalador.transform(conjunto[variables])
         return crear_ventanas(X, conjunto["y"].to_numpy())
 
-    X_ent, y_ent = ventanas(entrenamiento)
-    X_val, y_val = ventanas(validacion)
-    X_test, y_test = ventanas(test)
-    X_ent.shape, X_val.shape, X_test.shape
+    X_entr, Y_entr = ventanas(entrenamiento)
+    X_val, Y_val = ventanas(validacion)
+    X_test, Y_test = ventanas(test)
+    X_entr.shape, X_val.shape, X_test.shape
     ```
 
     Las entradas tienen dimensiones (ventanas, pasos, variables). Cada conjunto pierde sus primeros 59 días, que solo sirven como historia de la primera ventana.
@@ -748,22 +748,22 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
         red = RedVolatilidad(capa)
         optimizador = torch.optim.Adam(red.parameters(), lr=0.001)
         coste = nn.MSELoss()
-        Xe, ye = torch.tensor(X_ent), torch.tensor(y_ent)
-        Xv, yv = torch.tensor(X_val), torch.tensor(y_val)
+        X_entr_t, Y_entr_t = torch.tensor(X_entr), torch.tensor(Y_entr)
+        X_val_t, Y_val_t = torch.tensor(X_val), torch.tensor(Y_val)
         # Mejor coste en validación, épocas seguidas sin mejora y costes de validación de cada época.
         mejor, sin_mejora, costes_val = np.inf, 0, []
         for epoca in range(epocas):
             red.train()
             # Barajamos los ejemplos y los recorremos en lotes de 64.
-            for lote in torch.randperm(len(Xe)).split(64):
+            for lote in torch.randperm(len(X_entr_t)).split(64):
                 optimizador.zero_grad()
-                perdida = coste(red(Xe[lote]), ye[lote])
+                perdida = coste(red(X_entr_t[lote]), Y_entr_t[lote])
                 perdida.backward()
                 optimizador.step()
             red.eval()
             with torch.no_grad():
                 # Coste en el conjunto de validación al final de cada época.
-                costes_val.append(coste(red(Xv), yv).item())
+                costes_val.append(coste(red(X_val_t), Y_val_t).item())
             # Guardamos una copia de los pesos cada vez que mejora el coste en validación.
             if costes_val[-1] < mejor:
                 mejor, sin_mejora = costes_val[-1], 0
@@ -803,8 +803,8 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
         # Parada temprana que recupera los pesos de la mejor época.
         parada = keras.callbacks.EarlyStopping(
             patience=10, restore_best_weights=True)
-        historial = modelo.fit(X_ent, y_ent,
-                               validation_data=(X_val, y_val),
+        historial = modelo.fit(X_entr, Y_entr,
+                               validation_data=(X_val, Y_val),
                                epochs=100, batch_size=64,
                                callbacks=[parada], verbose=0)
         return modelo, historial.history["val_loss"]
@@ -861,26 +861,26 @@ a.  Evaluar todos los modelos en el conjunto de test con la raíz del error cuad
 
     ```{python}
     with torch.no_grad():
-        Xt = torch.tensor(X_test)
+        X_test_t = torch.tensor(X_test)
         # Ponemos las redes en modo evaluación (sin dropout) y predecimos.
-        predicciones["LSTM PyTorch"] = lstm.eval()(Xt).numpy()
-        predicciones["GRU PyTorch"] = gru.eval()(Xt).numpy()
+        predicciones["LSTM PyTorch"] = lstm.eval()(X_test_t).numpy()
+        predicciones["GRU PyTorch"] = gru.eval()(X_test_t).numpy()
     for nombre, red in [("LSTM Keras", lstm_keras), ("GRU Keras", gru_keras)]:
         predicciones[nombre] = red.predict(X_test, verbose=0).ravel()
 
-    def qlike(y, pred):
+    def qlike(Y, pred):
         # La varianza es el cuadrado de la volatilidad: exp(2 ln RV).
         # Cociente entre la varianza observada y la predicha.
-        cociente = np.exp(2 * y) / np.exp(2 * pred)
+        cociente = np.exp(2 * Y) / np.exp(2 * pred)
         return np.mean(cociente - np.log(cociente) - 1)
 
     # Métricas de error de cada modelo.
     resultados = pd.DataFrame({
-        "RMSE": {m: np.sqrt(np.mean((p - y_test) ** 2))
+        "RMSE": {m: np.sqrt(np.mean((p - Y_test) ** 2))
                  for m, p in predicciones.items()},
-        "MAE": {m: np.mean(np.abs(p - y_test))
+        "MAE": {m: np.mean(np.abs(p - Y_test))
                 for m, p in predicciones.items()},
-        "QLIKE": {m: qlike(y_test, p) for m, p in predicciones.items()}})
+        "QLIKE": {m: qlike(Y_test, p) for m, p in predicciones.items()}})
     resultados.round(4)
     ```
     :::
@@ -896,7 +896,7 @@ a.  Dibujar la volatilidad observada en el conjunto de test frente a la predicha
     fechas = test_v["fecha_objetivo"]
     plt.figure(figsize=(10, 4))
     # Deshacemos el logaritmo para dibujar la volatilidad.
-    plt.plot(fechas, np.exp(y_test), color="black", label="Observada")
+    plt.plot(fechas, np.exp(Y_test), color="black", label="Observada")
     for modelo in ["HAR", "LSTM PyTorch", "GRU PyTorch"]:
         plt.plot(fechas, np.exp(predicciones[modelo]), label=modelo)
     plt.ylabel("Volatilidad anualizada (21 días)")
