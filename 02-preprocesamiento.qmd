@@ -126,7 +126,7 @@ a.  Crear un data frame con los datos de todos los pacientes del estudio a parti
 
     ```{python}
     # Cargamos el conjunto de datos en un data frame.
-    df = pd.read_csv("datos/colesterol.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/colesterol.csv")
     # Mostramos las primeras filas del data frame.
     df.head()
     ```
@@ -365,7 +365,7 @@ a.  Ordenar el data frame según la columna `nombre`.
     Como hemos eliminado la columna `nombre` para anonimizar los datos, volvemos a cargar el fichero. Para ordenar se usa el método [`sort_values`](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html).
 
     ```{python}
-    pd.read_csv("datos/colesterol.csv").sort_values("nombre")
+    pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/colesterol.csv").sort_values("nombre")
     ```
     :::
 
@@ -389,7 +389,7 @@ a.  Crear un data frame con los datos del curso a partir del fichero [`notas-cur
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/notas-curso2.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/notas-curso2.csv")
     df.head()
     ```
     :::
@@ -512,7 +512,7 @@ a.  Crear un data frame con los datos de los pacientes del hospital A del ficher
     Con la función [`read_excel`](https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html) de `pandas` (requiere el paquete `xlrd` para los ficheros `.xls`).
 
     ```{python}
-    df_a = pd.read_excel("datos/hipertension/datos-hospital-a.xls")
+    df_a = pd.read_excel("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/hipertension/datos-hospital-a.xls")
     df_a.info()
     ```
     :::
@@ -524,7 +524,7 @@ a.  Crear un data frame con los datos de los pacientes del hospital B del ficher
     Indicamos con el parámetro `parse_dates` qué columnas contienen fechas para que se conviertan al tipo fecha.
 
     ```{python}
-    df_b = pd.read_csv("datos/hipertension/datos-hospital-b.csv", parse_dates=["F_NACIM", "F_INCLUS"])
+    df_b = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/hipertension/datos-hospital-b.csv", parse_dates=["F_NACIM", "F_INCLUS"])
     df_b.info()
     ```
     :::
@@ -547,7 +547,7 @@ a.  Crear un data frame con los datos de las claves de aleatorización del fiche
     ## Solución
 
     ```{python}
-    claves = pd.read_csv("datos/hipertension/claves-aleatorizacion.csv")
+    claves = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/hipertension/claves-aleatorizacion.csv")
     claves.head()
     ```
     :::

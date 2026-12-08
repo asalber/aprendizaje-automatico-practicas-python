@@ -59,7 +59,7 @@ a.  Cargar los datos del archivo [`medidas-fisicas.csv`](datos/medidas-fisicas.c
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/medidas-fisicas.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/medidas-fisicas.csv")
     df.head()
     ```
     :::
@@ -457,7 +457,7 @@ a.  Crear un data frame con los datos de la dieta a partir del fichero [`dieta.c
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/dieta.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/dieta.csv")
     df.info()
     ```
     :::
@@ -644,7 +644,7 @@ a.  Cargar los datos del archivo [`infartos.csv`](datos/infartos.csv) en un data
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/infartos.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/infartos.csv")
     df.head()
     ```
     :::
@@ -1013,7 +1013,7 @@ a.  Cargar los datos del archivo [`viviendas.csv`](datos/viviendas.csv) en un da
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/viviendas.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/viviendas.csv")
     df.head()
     ```
     :::

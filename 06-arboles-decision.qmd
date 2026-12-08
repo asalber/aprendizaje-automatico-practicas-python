@@ -72,7 +72,7 @@ a.  Cargar los datos del archivo [`infartos.csv`](datos/infartos.csv) en un data
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/infartos.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/infartos.csv")
     df.head()
     ```
     :::
@@ -595,7 +595,7 @@ a.  Cargar los datos del archivo [`tenis.csv`](datos/tenis.csv) en un data frame
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/tenis.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/tenis.csv")
     df
     ```
     :::
@@ -732,7 +732,7 @@ a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un 
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/pingüinos.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/ping%C3%BCinos.csv")
     df.head()
     ```
     :::
@@ -902,7 +902,7 @@ a.  Crear un data frame con los datos de los vinos a partir del fichero [`vinos.
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/vinos.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/vinos.csv")
     df.head()
     ```
     :::

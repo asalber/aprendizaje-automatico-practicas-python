@@ -259,7 +259,7 @@ a.  Cargar el conjunto de datos y dibujar la serie temporal.
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/stock.csv", parse_dates=["dia"])
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/stock.csv", parse_dates=["dia"])
     plt.plot(df["dia"], df["precio"])
     plt.xlabel("Día")
     plt.ylabel("Precio de la acción (€)")
@@ -482,7 +482,7 @@ a.  Cargar el conjunto de datos y comprobar el rango de fechas, si hay valores a
     Usamos la fecha como índice del data frame para poder seleccionar los datos por fechas.
 
     ```{python}
-    datos = pd.read_csv("datos/sp500-vix.csv", index_col="fecha",
+    datos = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/sp500-vix.csv", index_col="fecha",
                         parse_dates=True)
     datos.info()
     ```

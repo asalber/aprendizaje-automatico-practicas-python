@@ -67,7 +67,7 @@ a.  Cargar los datos del archivo [`pingüinos.csv`](datos/pingüinos.csv) en un 
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/pingüinos.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/ping%C3%BCinos.csv")
     df.head()
     ```
     :::
@@ -516,7 +516,7 @@ a.  Cargar el conjunto de datos del archivo [`glaucoma.csv`](datos/glaucoma.csv)
     ## Solución
 
     ```{python}
-    df = pd.read_csv("datos/glaucoma.csv")
+    df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/glaucoma.csv")
     df.head()
     ```
     :::
