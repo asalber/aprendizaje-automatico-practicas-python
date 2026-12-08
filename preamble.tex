@@ -10,3 +10,8 @@
 \definecolor{mygreen}{rgb}{0.01, 0.75, 0.24}
 \definecolor{myblack}{gray}{0.1}
 \definecolor{mygray}{gray}{0.8}
+% Ajuste de los bloques de código y de sus salidas a los márgenes:
+% las líneas largas se parten automáticamente y se reduce el tamaño de letra.
+\usepackage{fvextra}
+\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,fontsize=\small}
+\renewenvironment{verbatim}{\VerbatimEnvironment\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]}{\end{Verbatim}}

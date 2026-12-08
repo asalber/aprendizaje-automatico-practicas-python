@@ -560,7 +560,7 @@ window.Quarto = {
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="0dacef41" class="cell" data-execution_count="2">
+<div id="91561ed0" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mes"</span>: [<span class="st">"Enero"</span>, <span class="st">"Febrero"</span>, <span class="st">"Marzo"</span>, <span class="st">"Abril"</span>],</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Ingresos"</span>: [<span class="dv">45000</span>, <span class="dv">41500</span>, <span class="dv">51200</span>, <span class="dv">49700</span>],</span>
@@ -632,7 +632,7 @@ window.Quarto = {
 </div>
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a8b3b8af" class="cell" data-execution_count="3">
+<div id="9a2d9b6c" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Beneficios"</span>] <span class="op">=</span> df[<span class="st">"Ingresos"</span>] <span class="op">-</span> df[<span class="st">"Gastos"</span>] <span class="op">-</span> df[<span class="st">"Impuestos"</span>]</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>df</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
@@ -706,7 +706,7 @@ window.Quarto = {
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con la función <a href="https://numpy.org/doc/stable/reference/generated/numpy.where.html"><code>where</code></a> de <code>numpy</code>, que elige entre dos valores según una condición.</p>
-<div id="eb389951" class="cell" data-execution_count="4">
+<div id="680b9ebd" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"Balance"</span>] <span class="op">=</span> np.where(df[<span class="st">"Beneficios"</span>] <span class="op">&gt;</span> <span class="dv">0</span>, <span class="st">"positivo"</span>, <span class="st">"negativo"</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>df</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="4">
@@ -785,7 +785,7 @@ window.Quarto = {
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con el atributo <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.loc.html"><code>loc</code></a> se pueden seleccionar a la vez filas (con una condición) y columnas (con una lista de nombres).</p>
-<div id="85225e5e" class="cell" data-execution_count="5">
+<div id="24bb8cc2" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>df.loc[df[<span class="st">"Balance"</span>] <span class="op">==</span> <span class="st">"positivo"</span>, [<span class="st">"Mes"</span>, <span class="st">"Beneficios"</span>]]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="5">
 <div>
@@ -843,7 +843,7 @@ window.Quarto = {
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con la función <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"><code>read_csv</code></a> del paquete <code>pandas</code>.</p>
-<div id="c47e9759" class="cell" data-execution_count="6">
+<div id="b0226383" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargamos el conjunto de datos en un data frame.</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/colesterol.csv"</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Mostramos las primeras filas del data frame.</span></span>
@@ -917,22 +917,22 @@ window.Quarto = {
 </div>
 </div>
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.info.html"><code>info</code></a> podemos ver el tipo de cada columna y el número de valores no perdidos.</p>
-<div id="f9154844" class="cell" data-execution_count="7">
+<div id="dae299fa" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>df.info()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>&lt;class 'pandas.DataFrame'&gt;
+<pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
 RangeIndex: 14 entries, 0 to 13
 Data columns (total 6 columns):
  #   Column      Non-Null Count  Dtype  
 ---  ------      --------------  -----  
- 0   nombre      14 non-null     str    
+ 0   nombre      14 non-null     object 
  1   edad        14 non-null     int64  
- 2   sexo        14 non-null     str    
+ 2   sexo        14 non-null     object 
  3   peso        13 non-null     float64
  4   altura      14 non-null     float64
  5   colesterol  13 non-null     float64
-dtypes: float64(3), int64(1), str(2)
-memory usage: 804.0 bytes</code></pre>
+dtypes: float64(3), int64(1), object(2)
+memory usage: 804.0+ bytes</code></pre>
 </div>
 </div>
 </div>
@@ -959,7 +959,7 @@ memory usage: 804.0 bytes</code></pre>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <p>Las operaciones aritméticas entre columnas de un data frame se aplican elemento a elemento (están <em>vectorizadas</em>).</p>
-<div id="f1767f41" class="cell" data-execution_count="8">
+<div id="9c8c412b" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"imc"</span>] <span class="op">=</span> (df[<span class="st">"peso"</span>] <span class="op">/</span> df[<span class="st">"altura"</span>] <span class="op">**</span> <span class="dv">2</span>).<span class="bu">round</span>()</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="8">
@@ -1039,7 +1039,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <p>Cada columna de un data frame es en el fondo un array de <code>numpy</code>, de modo que podemos hacer el cálculo directamente con los arrays.</p>
-<div id="20cf939a" class="cell" data-execution_count="9">
+<div id="75553a32" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>peso <span class="op">=</span> df[<span class="st">"peso"</span>].to_numpy()</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>altura <span class="op">=</span> df[<span class="st">"altura"</span>].to_numpy()</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>imc <span class="op">=</span> np.<span class="bu">round</span>(peso <span class="op">/</span> altura <span class="op">**</span> <span class="dv">2</span>)</span>
@@ -1099,7 +1099,7 @@ memory usage: 804.0 bytes</code></pre>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <p>Con la función <a href="https://pandas.pydata.org/docs/reference/api/pandas.cut.html"><code>cut</code></a> de <code>pandas</code>, que crea una variable categórica a partir de los intervalos indicados.</p>
-<div id="a9f8a3de" class="cell" data-execution_count="10">
+<div id="eb500e50" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"obesidad"</span>] <span class="op">=</span> pd.cut(df[<span class="st">"imc"</span>], bins<span class="op">=</span>[<span class="dv">0</span>, <span class="fl">18.5</span>, <span class="fl">24.5</span>, <span class="dv">30</span>, np.inf],</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    labels<span class="op">=</span>[<span class="st">"Bajo peso"</span>, <span class="st">"Saludable"</span>, <span class="st">"Sobrepeso"</span>, <span class="st">"Obeso"</span>])</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1186,7 +1186,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
 <p>La función <a href="https://numpy.org/doc/stable/reference/generated/numpy.digitize.html"><code>digitize</code></a> de <code>numpy</code> devuelve el índice del intervalo en el que cae cada valor, que podemos usar para indexar el array de etiquetas.</p>
-<div id="dfcbbd4f" class="cell" data-execution_count="11">
+<div id="ffeb24b3" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>etiquetas <span class="op">=</span> np.array([<span class="st">"Bajo peso"</span>, <span class="st">"Saludable"</span>, <span class="st">"Sobrepeso"</span>, <span class="st">"Obeso"</span>, <span class="st">"Desconocido"</span>])</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Los valores perdidos (nan) caen en el último intervalo.</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>indices <span class="op">=</span> np.digitize(df[<span class="st">"imc"</span>], bins<span class="op">=</span>[<span class="fl">18.5</span>, <span class="fl">24.5</span>, <span class="dv">30</span>, np.inf])</span>
@@ -1217,7 +1217,7 @@ memory usage: 804.0 bytes</code></pre>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Pasando una lista con los nombres de las columnas entre corchetes.</p>
-<div id="11d59941" class="cell" data-execution_count="12">
+<div id="f918445b" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"nombre"</span>, <span class="st">"sexo"</span>, <span class="st">"edad"</span>]]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="12">
 <div>
@@ -1340,7 +1340,7 @@ memory usage: 804.0 bytes</code></pre>
 <div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop.html"><code>drop</code></a>.</p>
-<div id="6dba902e" class="cell" data-execution_count="13">
+<div id="6c3a0797" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.drop(columns<span class="op">=</span><span class="st">"nombre"</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="13">
@@ -1433,7 +1433,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="4dc92771" class="cell" data-execution_count="14">
+<div id="d936e4d2" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>columnas <span class="op">=</span> <span class="bu">list</span>(df.columns)</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Quitamos la columna sexo y la insertamos en la posición de la columna edad.</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>columnas.remove(<span class="st">"sexo"</span>)</span>
@@ -1535,7 +1535,7 @@ memory usage: 804.0 bytes</code></pre>
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <p>Una comparación sobre una columna devuelve una serie de booleanos que puede usarse para seleccionar las filas.</p>
-<div id="7f322bc0" class="cell" data-execution_count="15">
+<div id="cdef1f60" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>df[df[<span class="st">"sexo"</span>] <span class="op">==</span> <span class="st">"M"</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
 <div>
@@ -1624,7 +1624,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
 <p>El método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.query.html"><code>query</code></a> permite expresar el filtro como una cadena de texto.</p>
-<div id="8f531516" class="cell" data-execution_count="16">
+<div id="a8f527a0" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>df.query(<span class="st">"sexo == 'M'"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="16">
 <div>
@@ -1730,7 +1730,7 @@ memory usage: 804.0 bytes</code></pre>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Las condiciones se combinan con los operadores <code>&amp;</code> (y), <code>|</code> (o) y <code>~</code> (no), poniendo cada condición entre paréntesis.</p>
-<div id="f897a166" class="cell" data-execution_count="17">
+<div id="edea9f5c" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>df[(df[<span class="st">"sexo"</span>] <span class="op">==</span> <span class="st">"H"</span>) <span class="op">&amp;</span> (df[<span class="st">"edad"</span>] <span class="op">&gt;</span> <span class="dv">30</span>)]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="17">
 <div>
@@ -1823,7 +1823,7 @@ memory usage: 804.0 bytes</code></pre>
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.dropna.html"><code>dropna</code></a>.</p>
-<div id="b58a1d16" class="cell" data-execution_count="18">
+<div id="1e61f58c" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>df.dropna()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="18">
 <div>
@@ -1989,7 +1989,7 @@ memory usage: 804.0 bytes</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">dropna</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">Indexación booleana</a></li></ul>
 <div class="tab-content">
 <div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
-<div id="a913a25c" class="cell" data-execution_count="19">
+<div id="9574f1f3" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>df.dropna(subset<span class="op">=</span>[<span class="st">"colesterol"</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="19">
 <div>
@@ -2147,7 +2147,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div id="b0d51dd5" class="cell" data-execution_count="20">
+<div id="39ef61ba" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df[df[<span class="st">"colesterol"</span>].notna()]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
 <div>
@@ -2327,7 +2327,7 @@ memory usage: 804.0 bytes</code></pre>
 <div class="tab-content">
 <div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.Series.fillna.html"><code>fillna</code></a>. Por defecto, el método <code>mean</code> ignora los valores perdidos.</p>
-<div id="9d7b0910" class="cell" data-execution_count="21">
+<div id="69d4a709" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"colesterol"</span>] <span class="op">=</span> df[<span class="st">"colesterol"</span>].fillna(df[<span class="st">"colesterol"</span>].mean())</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>df</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="21">
@@ -2497,7 +2497,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
 <p>Con <code>numpy</code> hay que usar la función <a href="https://numpy.org/doc/stable/reference/generated/numpy.nanmean.html"><code>nanmean</code></a> para ignorar los valores perdidos y la función <code>where</code> para sustituirlos.</p>
-<div id="91b949d0" class="cell" data-execution_count="22">
+<div id="57c69594" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.array([<span class="dv">182</span>, <span class="dv">232</span>, <span class="dv">191</span>, <span class="dv">200</span>, <span class="dv">148</span>, <span class="dv">249</span>, <span class="dv">276</span>, np.nan, <span class="dv">241</span>])</span>
 <span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>np.where(np.isnan(x), np.nanmean(x), x)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="22">
@@ -2545,7 +2545,7 @@ memory usage: 804.0 bytes</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">pandas</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">scikit-learn</a></li></ul>
 <div class="tab-content">
 <div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
-<div id="cfbd8d44" class="cell" data-execution_count="23">
+<div id="a29bf26f" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"colesterol_tipificado"</span>] <span class="op">=</span> (df[<span class="st">"colesterol"</span>] <span class="op">-</span> df[<span class="st">"colesterol"</span>].mean()) <span class="op">/</span> df[<span class="st">"colesterol"</span>].std()</span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"colesterol"</span>, <span class="st">"colesterol_tipificado"</span>]]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="23">
@@ -2640,7 +2640,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
 <p><code>StandardScaler</code> divide por la desviación típica poblacional (dividiendo por <span class="math inline">\(n\)</span>), mientras que el método <code>std</code> de <code>pandas</code> usa la muestral (dividiendo por <span class="math inline">\(n-1\)</span>), por lo que los resultados difieren ligeramente.</p>
-<div id="50e598c7" class="cell" data-execution_count="24">
+<div id="31412f6c" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>StandardScaler().fit_transform(df[[<span class="st">"colesterol"</span>]])[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="24">
@@ -2671,7 +2671,7 @@ memory usage: 804.0 bytes</code></pre>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Como hemos eliminado la columna <code>nombre</code> para anonimizar los datos, volvemos a cargar el fichero. Para ordenar se usa el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sort_values.html"><code>sort_values</code></a>.</p>
-<div id="66feb3f7" class="cell" data-execution_count="25">
+<div id="88b92def" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>pd.read_csv(<span class="st">"datos/colesterol.csv"</span>).sort_values(<span class="st">"nombre"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="25">
 <div>
@@ -2838,7 +2838,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="f9e8ec85" class="cell" data-execution_count="26">
+<div id="af9f1800" class="cell" data-execution_count="26">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>df.sort_values([<span class="st">"sexo"</span>, <span class="st">"edad"</span>], ascending<span class="op">=</span>[<span class="va">True</span>, <span class="va">False</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="26">
 <div>
@@ -3040,7 +3040,7 @@ memory usage: 804.0 bytes</code></pre>
 </div>
 <div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a120f178" class="cell" data-execution_count="27">
+<div id="c0120c00" class="cell" data-execution_count="27">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/notas-curso2.csv"</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="27">
@@ -3146,7 +3146,7 @@ memory usage: 804.0 bytes</code></pre>
 <div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>El método <code>isna</code> devuelve un data frame de booleanos que indica qué valores son perdidos, y al sumarlo por columnas se cuentan los <code>True</code>.</p>
-<div id="0cde10ec" class="cell" data-execution_count="28">
+<div id="c8e38b52" class="cell" data-execution_count="28">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>df.isna().<span class="bu">sum</span>()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="28">
 <pre><code>sexo       0
@@ -3198,7 +3198,7 @@ dtype: int64</code></pre>
 <div class="tab-content">
 <div id="tabset-7-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-7-1-tab">
 <p>Comparando el vector de grupos con el vector de categorías mediante la difusión (<em>broadcasting</em>) se obtiene directamente la matriz binaria.</p>
-<div id="30939461" class="cell" data-execution_count="29">
+<div id="43387fa6" class="cell" data-execution_count="29">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>categorias <span class="op">=</span> np.unique(df[<span class="st">"grupo"</span>])</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>one_hot <span class="op">=</span> (df[<span class="st">"grupo"</span>].to_numpy()[:, <span class="va">None</span>] <span class="op">==</span> categorias[<span class="va">None</span>, :]).astype(<span class="bu">int</span>)</span>
 <span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(categorias)</span>
@@ -3216,7 +3216,7 @@ dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-7-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-2-tab">
-<div id="51fea728" class="cell" data-execution_count="30">
+<div id="bae74096" class="cell" data-execution_count="30">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>pd.get_dummies(df[<span class="st">"grupo"</span>], prefix<span class="op">=</span><span class="st">"grupo"</span>, dtype<span class="op">=</span><span class="bu">int</span>).head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="30">
 <div>
@@ -3270,7 +3270,7 @@ dtype: int64</code></pre>
 </div>
 </div>
 <div id="tabset-7-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-7-3-tab">
-<div id="8ad37fdd" class="cell" data-execution_count="31">
+<div id="473bf63a" class="cell" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> OneHotEncoder</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>codificador <span class="op">=</span> OneHotEncoder(sparse_output<span class="op">=</span><span class="va">False</span>).fit(df[[<span class="st">"grupo"</span>]])</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(codificador.transform(df[[<span class="st">"grupo"</span>]]), columns<span class="op">=</span>codificador.get_feature_names_out()).head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -3344,7 +3344,7 @@ dtype: int64</code></pre>
 <div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.melt.html"><code>melt</code></a>, que convierte las columnas indicadas en pares (variable, valor).</p>
-<div id="bbdbe30f" class="cell" data-execution_count="32">
+<div id="e936dfc5" class="cell" data-execution_count="32">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>df_largo <span class="op">=</span> df.melt(id_vars<span class="op">=</span>[<span class="st">"sexo"</span>, <span class="st">"turno"</span>, <span class="st">"grupo"</span>, <span class="st">"trabaja"</span>],</span>
 <span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>    var_name<span class="op">=</span><span class="st">"asignatura"</span>, value_name<span class="op">=</span><span class="st">"nota"</span>)</span>
 <span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>df_largo.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -3432,7 +3432,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="ebf56713" class="cell" data-execution_count="33">
+<div id="b7416fda" class="cell" data-execution_count="33">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>df_largo[<span class="st">"calificación"</span>] <span class="op">=</span> pd.cut(df_largo[<span class="st">"nota"</span>], bins<span class="op">=</span>[<span class="dv">0</span>, <span class="fl">4.99</span>, <span class="fl">6.99</span>, <span class="fl">8.99</span>, <span class="dv">10</span>],</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>    labels<span class="op">=</span>[<span class="st">"Suspenso"</span>, <span class="st">"Aprobado"</span>, <span class="st">"Notable"</span>, <span class="st">"Sobresaliente"</span>], include_lowest<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>df_largo.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -3526,7 +3526,7 @@ dtype: int64</code></pre>
 </div>
 <div id="callout-27" class="callout-27-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="ff0af352" class="cell" data-execution_count="34">
+<div id="5fe77a60" class="cell" data-execution_count="34">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>(df_largo</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    .query(<span class="st">"sexo == 'Mujer' and grupo == 'A'"</span>)</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    .loc[:, [<span class="st">"asignatura"</span>, <span class="st">"nota"</span>]]</span>
@@ -3648,19 +3648,19 @@ dtype: int64</code></pre>
 <div id="callout-28" class="callout-28-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con la función <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_excel.html"><code>read_excel</code></a> de <code>pandas</code> (requiere el paquete <code>xlrd</code> para los ficheros <code>.xls</code>).</p>
-<div id="fb3ba567" class="cell" data-execution_count="35">
+<div id="0b8c7e74" class="cell" data-execution_count="35">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>df_a <span class="op">=</span> pd.read_excel(<span class="st">"datos/hipertension/datos-hospital-a.xls"</span>)</span>
 <span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>df_a.info()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>&lt;class 'pandas.DataFrame'&gt;
+<pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
 RangeIndex: 10 entries, 0 to 9
 Data columns (total 12 columns):
  #   Column    Non-Null Count  Dtype         
 ---  ------    --------------  -----         
  0   CLAVE     10 non-null     int64         
- 1   NOMBRE    10 non-null     str           
- 2   F_NACIM   10 non-null     datetime64[us]
- 3   F_INCLUS  10 non-null     datetime64[us]
+ 1   NOMBRE    10 non-null     object        
+ 2   F_NACIM   10 non-null     datetime64[ns]
+ 3   F_INCLUS  10 non-null     datetime64[ns]
  4   SEXO      10 non-null     int64         
  5   ALTURA    10 non-null     int64         
  6   PESO      10 non-null     int64         
@@ -3669,8 +3669,8 @@ Data columns (total 12 columns):
  9   PAD_FIN   10 non-null     int64         
  10  PAS_INI   10 non-null     int64         
  11  PAS_FIN   10 non-null     int64         
-dtypes: datetime64[us](2), int64(9), str(1)
-memory usage: 1.1 KB</code></pre>
+dtypes: datetime64[ns](2), int64(9), object(1)
+memory usage: 1.1+ KB</code></pre>
 </div>
 </div>
 </div>
@@ -3690,19 +3690,19 @@ memory usage: 1.1 KB</code></pre>
 <div id="callout-29" class="callout-29-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Indicamos con el parámetro <code>parse_dates</code> qué columnas contienen fechas para que se conviertan al tipo fecha.</p>
-<div id="1bdcf3ab" class="cell" data-execution_count="36">
+<div id="eb549e33" class="cell" data-execution_count="36">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>df_b <span class="op">=</span> pd.read_csv(<span class="st">"datos/hipertension/datos-hospital-b.csv"</span>, parse_dates<span class="op">=</span>[<span class="st">"F_NACIM"</span>, <span class="st">"F_INCLUS"</span>])</span>
 <span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>df_b.info()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>&lt;class 'pandas.DataFrame'&gt;
+<pre><code>&lt;class 'pandas.core.frame.DataFrame'&gt;
 RangeIndex: 90 entries, 0 to 89
 Data columns (total 12 columns):
  #   Column    Non-Null Count  Dtype         
 ---  ------    --------------  -----         
  0   CLAVE     90 non-null     int64         
- 1   NOMBRE    90 non-null     str           
- 2   F_NACIM   90 non-null     datetime64[us]
- 3   F_INCLUS  90 non-null     datetime64[us]
+ 1   NOMBRE    90 non-null     object        
+ 2   F_NACIM   90 non-null     datetime64[ns]
+ 3   F_INCLUS  90 non-null     datetime64[ns]
  4   SEXO      90 non-null     int64         
  5   ALTURA    90 non-null     int64         
  6   PESO      90 non-null     int64         
@@ -3711,8 +3711,8 @@ Data columns (total 12 columns):
  9   PAD_FIN   90 non-null     int64         
  10  PAS_INI   90 non-null     int64         
  11  PAS_FIN   90 non-null     int64         
-dtypes: datetime64[us](2), float64(1), int64(8), str(1)
-memory usage: 8.6 KB</code></pre>
+dtypes: datetime64[ns](2), float64(1), int64(8), object(1)
+memory usage: 8.6+ KB</code></pre>
 </div>
 </div>
 </div>
@@ -3732,7 +3732,7 @@ memory usage: 8.6 KB</code></pre>
 <div id="callout-30" class="callout-30-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con la función <a href="https://pandas.pydata.org/docs/reference/api/pandas.concat.html"><code>concat</code></a> de <code>pandas</code>, que apila las filas de los data frames.</p>
-<div id="8d890538" class="cell" data-execution_count="37">
+<div id="b9e0314f" class="cell" data-execution_count="37">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.concat([df_a, df_b], ignore_index<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>df.shape</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="37">
@@ -3755,7 +3755,7 @@ memory usage: 8.6 KB</code></pre>
 </div>
 <div id="callout-31" class="callout-31-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a7e90f43" class="cell" data-execution_count="38">
+<div id="d8d35bdb" class="cell" data-execution_count="38">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>claves <span class="op">=</span> pd.read_csv(<span class="st">"datos/hipertension/claves-aleatorizacion.csv"</span>)</span>
 <span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>claves.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="38">
@@ -3819,7 +3819,7 @@ memory usage: 8.6 KB</code></pre>
 <div id="callout-32" class="callout-32-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"><code>merge</code></a>, indicando la columna clave y el tipo de unión (<code>how="left"</code> para conservar todas las filas del primer data frame).</p>
-<div id="5dbf5672" class="cell" data-execution_count="39">
+<div id="f791ada6" class="cell" data-execution_count="39">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.merge(claves, on<span class="op">=</span><span class="st">"CLAVE"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
 <span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>df.head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="39">
@@ -3949,7 +3949,7 @@ memory usage: 8.6 KB</code></pre>
 <div id="callout-33" class="callout-33-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>En <code>pandas</code> los factores se representan con el tipo <code>category</code>. Primero recodificamos los valores con el método <code>map</code> y después convertimos el tipo.</p>
-<div id="2d69fc29" class="cell" data-execution_count="40">
+<div id="5200c785" class="cell" data-execution_count="40">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"SEXO"</span>] <span class="op">=</span> df[<span class="st">"SEXO"</span>].<span class="bu">map</span>({<span class="dv">0</span>: <span class="st">"Hombre"</span>, <span class="dv">1</span>: <span class="st">"Mujer"</span>}).astype(<span class="st">"category"</span>)</span>
 <span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"SEXO"</span>].value_counts()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="40">
@@ -3976,7 +3976,7 @@ Name: count, dtype: int64</code></pre>
 <div id="callout-34" class="callout-34-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>La diferencia entre dos columnas de fechas es una columna de duraciones (<code>timedelta</code>). Con el atributo <code>dt.days</code> obtenemos el número de días.</p>
-<div id="eeb0a70e" class="cell" data-execution_count="41">
+<div id="395beba4" class="cell" data-execution_count="41">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"EDAD"</span>] <span class="op">=</span> (df[<span class="st">"F_INCLUS"</span>] <span class="op">-</span> df[<span class="st">"F_NACIM"</span>]).dt.days <span class="op">/</span> <span class="fl">365.25</span></span>
 <span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"F_NACIM"</span>, <span class="st">"F_INCLUS"</span>, <span class="st">"EDAD"</span>]].head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="41">
@@ -4045,7 +4045,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 <div id="callout-35" class="callout-35-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="864c18a3" class="cell" data-execution_count="42">
+<div id="e3389544" class="cell" data-execution_count="42">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>df[<span class="st">"IMC"</span>] <span class="op">=</span> df[<span class="st">"PESO"</span>] <span class="op">/</span> (df[<span class="st">"ALTURA"</span>] <span class="op">/</span> <span class="dv">100</span>) <span class="op">**</span> <span class="dv">2</span></span>
 <span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"PESO"</span>, <span class="st">"ALTURA"</span>, <span class="st">"IMC"</span>]].head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="42">
@@ -4115,7 +4115,7 @@ Name: count, dtype: int64</code></pre>
 <div id="callout-36" class="callout-36-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Con el método <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.assign.html"><code>assign</code></a> se pueden crear varias columnas a la vez.</p>
-<div id="172ba6c5" class="cell" data-execution_count="43">
+<div id="b8c17a2f" class="cell" data-execution_count="43">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> df.assign(EVOL_PAD <span class="op">=</span> df[<span class="st">"PAD_FIN"</span>] <span class="op">-</span> df[<span class="st">"PAD_INI"</span>],</span>
 <span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>               EVOL_PAS <span class="op">=</span> df[<span class="st">"PAS_FIN"</span>] <span class="op">-</span> df[<span class="st">"PAS_INI"</span>])</span>
 <span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"PAD_INI"</span>, <span class="st">"PAD_FIN"</span>, <span class="st">"EVOL_PAD"</span>, <span class="st">"PAS_INI"</span>, <span class="st">"PAS_FIN"</span>, <span class="st">"EVOL_PAS"</span>]].head()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>

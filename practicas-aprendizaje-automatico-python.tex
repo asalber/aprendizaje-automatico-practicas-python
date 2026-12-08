@@ -167,6 +167,11 @@
 \definecolor{mygreen}{rgb}{0.01, 0.75, 0.24}
 \definecolor{myblack}{gray}{0.1}
 \definecolor{mygray}{gray}{0.8}
+% Ajuste de los bloques de código y de sus salidas a los márgenes:
+% las líneas largas se parten automáticamente y se reduce el tamaño de letra.
+\usepackage{fvextra}
+\RecustomVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\},breaklines,fontsize=\small}
+\renewenvironment{verbatim}{\VerbatimEnvironment\begin{Verbatim}[breaklines,breakanywhere,fontsize=\footnotesize]}{\end{Verbatim}}
 \newcommand{\NN}{\mathbb{N}}
 \newcommand{\ZZ}{\mathbb{Z}}
 \newcommand{\QQ}{\mathbb{Q}}
@@ -715,20 +720,13 @@ Abril & 49700 & 36300 & 6850 \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & Mes & Ingresos & Gastos & Impuestos \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Enero & 45000 & 33400 & 6450 \\
-  1 & Febrero & 41500 & 35400 & 6300 \\
-  2 & Marzo & 51200 & 35600 & 7100 \\
-  3 & Abril & 49700 & 36300 & 6850 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+       Mes  Ingresos  Gastos  Impuestos
+0    Enero     45000   33400       6450
+1  Febrero     41500   35400       6300
+2    Marzo     51200   35600       7100
+3    Abril     49700   36300       6850
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -744,20 +742,13 @@ Abril & 49700 & 36300 & 6850 \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllll@{}}
-  \toprule\noalign{}
-  & Mes & Ingresos & Gastos & Impuestos & Beneficios \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Enero & 45000 & 33400 & 6450 & 5150 \\
-  1 & Febrero & 41500 & 35400 & 6300 & -200 \\
-  2 & Marzo & 51200 & 35600 & 7100 & 8500 \\
-  3 & Abril & 49700 & 36300 & 6850 & 6550 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+       Mes  Ingresos  Gastos  Impuestos  Beneficios
+0    Enero     45000   33400       6450        5150
+1  Febrero     41500   35400       6300        -200
+2    Marzo     51200   35600       7100        8500
+3    Abril     49700   36300       6850        6550
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -778,20 +769,13 @@ Abril & 49700 & 36300 & 6850 \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllll@{}}
-  \toprule\noalign{}
-  & Mes & Ingresos & Gastos & Impuestos & Beneficios & Balance \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Enero & 45000 & 33400 & 6450 & 5150 & positivo \\
-  1 & Febrero & 41500 & 35400 & 6300 & -200 & negativo \\
-  2 & Marzo & 51200 & 35600 & 7100 & 8500 & positivo \\
-  3 & Abril & 49700 & 36300 & 6850 & 6550 & positivo \\
-  \end{longtable}
-  }
+\begin{verbatim}
+       Mes  Ingresos  Gastos  Impuestos  Beneficios   Balance
+0    Enero     45000   33400       6450        5150  positivo
+1  Febrero     41500   35400       6300        -200  negativo
+2    Marzo     51200   35600       7100        8500  positivo
+3    Abril     49700   36300       6850        6550  positivo
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -811,19 +795,12 @@ Abril & 49700 & 36300 & 6850 \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & Mes & Beneficios \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Enero & 5150 \\
-  2 & Marzo & 8500 \\
-  3 & Abril & 6550 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     Mes  Beneficios
+0  Enero        5150
+2  Marzo        8500
+3  Abril        6550
+\end{verbatim}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -858,21 +835,14 @@ sexo, el peso, la altura y el nivel de colesterol, además de su nombre.
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllll@{}}
-  \toprule\noalign{}
-  & nombre & edad & sexo & peso & altura & colesterol \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & José Luis Martínez Izquierdo & 18 & H & 85.0 & 1.79 & 182.0 \\
-  1 & Rosa Díaz Díaz & 32 & M & 65.0 & 1.73 & 232.0 \\
-  2 & Javier García Sánchez & 24 & H & NaN & 1.81 & 191.0 \\
-  3 & Carmen López Pinzón & 35 & M & 65.0 & 1.70 & 200.0 \\
-  4 & Marisa López Collado & 46 & M & 51.0 & 1.58 & 148.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                         nombre  edad sexo  peso  altura  colesterol
+0  José Luis Martínez Izquierdo    18    H  85.0    1.79       182.0
+1                Rosa Díaz Díaz    32    M  65.0    1.73       232.0
+2         Javier García Sánchez    24    H   NaN    1.81       191.0
+3           Carmen López Pinzón    35    M  65.0    1.70       200.0
+4          Marisa López Collado    46    M  51.0    1.58       148.0
+\end{verbatim}
 
   Con el método
   \href{https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.info.html}{\texttt{info}}
@@ -924,22 +894,14 @@ memory usage: 804.0+ bytes
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & nombre & edad & sexo & peso & altura & colesterol & imc \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & José Luis Martínez Izquierdo & 18 & H & 85.0 & 1.79 & 182.0 &
-  27.0 \\
-  1 & Rosa Díaz Díaz & 32 & M & 65.0 & 1.73 & 232.0 & 22.0 \\
-  2 & Javier García Sánchez & 24 & H & NaN & 1.81 & 191.0 & NaN \\
-  3 & Carmen López Pinzón & 35 & M & 65.0 & 1.70 & 200.0 & 22.0 \\
-  4 & Marisa López Collado & 46 & M & 51.0 & 1.58 & 148.0 & 20.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                         nombre  edad sexo  peso  altura  colesterol   imc
+0  José Luis Martínez Izquierdo    18    H  85.0    1.79       182.0  27.0
+1                Rosa Díaz Díaz    32    M  65.0    1.73       232.0  22.0
+2         Javier García Sánchez    24    H   NaN    1.81       191.0   NaN
+3           Carmen López Pinzón    35    M  65.0    1.70       200.0  22.0
+4          Marisa López Collado    46    M  51.0    1.58       148.0  20.0
+\end{verbatim}
 
   \section{numpy}
 
@@ -998,26 +960,21 @@ array([27., 22., nan, 22., 20., 22., 21., 22., 24., 22., 21., 22., 28.,
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllll@{}}
-  \toprule\noalign{}
-  & nombre & edad & sexo & peso & altura & colesterol & imc &
-  obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & José Luis Martínez Izquierdo & 18 & H & 85.0 & 1.79 & 182.0 & 27.0
-  & Sobrepeso \\
-  1 & Rosa Díaz Díaz & 32 & M & 65.0 & 1.73 & 232.0 & 22.0 &
-  Saludable \\
-  2 & Javier García Sánchez & 24 & H & NaN & 1.81 & 191.0 & NaN & NaN \\
-  3 & Carmen López Pinzón & 35 & M & 65.0 & 1.70 & 200.0 & 22.0 &
-  Saludable \\
-  4 & Marisa López Collado & 46 & M & 51.0 & 1.58 & 148.0 & 20.0 &
-  Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                         nombre  edad sexo  peso  altura  colesterol  \
+0  José Luis Martínez Izquierdo    18    H  85.0    1.79       182.0   
+1                Rosa Díaz Díaz    32    M  65.0    1.73       232.0   
+2         Javier García Sánchez    24    H   NaN    1.81       191.0   
+3           Carmen López Pinzón    35    M  65.0    1.70       200.0   
+4          Marisa López Collado    46    M  51.0    1.58       148.0   
+
+    imc   obesidad  
+0  27.0  Sobrepeso  
+1  22.0  Saludable  
+2   NaN        NaN  
+3  22.0  Saludable  
+4  20.0  Saludable  
+\end{verbatim}
 
   \section{numpy}
 
@@ -1056,30 +1013,23 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & nombre & sexo & edad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & José Luis Martínez Izquierdo & H & 18 \\
-  1 & Rosa Díaz Díaz & M & 32 \\
-  2 & Javier García Sánchez & H & 24 \\
-  3 & Carmen López Pinzón & M & 35 \\
-  4 & Marisa López Collado & M & 46 \\
-  5 & Antonio Ruiz Cruz & H & 68 \\
-  6 & Antonio Fernández Ocaña & H & 51 \\
-  7 & Pilar Martín González & M & 22 \\
-  8 & Pedro Gálvez Tenorio & H & 35 \\
-  9 & Santiago Reillo Manzano & H & 46 \\
-  10 & Macarena Álvarez Luna & M & 53 \\
-  11 & José María de la Guía Sanz & H & 58 \\
-  12 & Miguel Angel Cuadrado Gutiérrez & H & 27 \\
-  13 & Carolina Rubio Moreno & M & 20 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                             nombre sexo  edad
+0      José Luis Martínez Izquierdo    H    18
+1                    Rosa Díaz Díaz    M    32
+2             Javier García Sánchez    H    24
+3               Carmen López Pinzón    M    35
+4              Marisa López Collado    M    46
+5                 Antonio Ruiz Cruz    H    68
+6           Antonio Fernández Ocaña    H    51
+7             Pilar Martín González    M    22
+8              Pedro Gálvez Tenorio    H    35
+9           Santiago Reillo Manzano    H    46
+10            Macarena Álvarez Luna    M    53
+11       José María de la Guía Sanz    H    58
+12  Miguel Angel Cuadrado Gutiérrez    H    27
+13            Carolina Rubio Moreno    M    20
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1097,21 +1047,14 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & edad & sexo & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 18 & H & 85.0 & 1.79 & 182.0 & 27.0 & Sobrepeso \\
-  1 & 32 & M & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  2 & 24 & H & NaN & 1.81 & 191.0 & NaN & NaN \\
-  3 & 35 & M & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & 46 & M & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   edad sexo  peso  altura  colesterol   imc   obesidad
+0    18    H  85.0    1.79       182.0  27.0  Sobrepeso
+1    32    M  65.0    1.73       232.0  22.0  Saludable
+2    24    H   NaN    1.81       191.0   NaN        NaN
+3    35    M  65.0    1.70       200.0  22.0  Saludable
+4    46    M  51.0    1.58       148.0  20.0  Saludable
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1131,21 +1074,14 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & H & 18 & 85.0 & 1.79 & 182.0 & 27.0 & Sobrepeso \\
-  1 & M & 32 & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  2 & H & 24 & NaN & 1.81 & 191.0 & NaN & NaN \\
-  3 & M & 35 & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+  sexo  edad  peso  altura  colesterol   imc   obesidad
+0    H    18  85.0    1.79       182.0  27.0  Sobrepeso
+1    M    32  65.0    1.73       232.0  22.0  Saludable
+2    H    24   NaN    1.81       191.0   NaN        NaN
+3    M    35  65.0    1.70       200.0  22.0  Saludable
+4    M    46  51.0    1.58       148.0  20.0  Saludable
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1164,22 +1100,15 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  1 & M & 32 & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  3 & M & 35 & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  7 & M & 22 & 60.0 & 1.66 & NaN & 22.0 & Saludable \\
-  10 & M & 53 & 55.0 & 1.62 & 262.0 & 21.0 & Saludable \\
-  13 & M & 20 & 61.0 & 1.77 & 194.0 & 19.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad  peso  altura  colesterol   imc   obesidad
+1     M    32  65.0    1.73       232.0  22.0  Saludable
+3     M    35  65.0    1.70       200.0  22.0  Saludable
+4     M    46  51.0    1.58       148.0  20.0  Saludable
+7     M    22  60.0    1.66         NaN  22.0  Saludable
+10    M    53  55.0    1.62       262.0  21.0  Saludable
+13    M    20  61.0    1.77       194.0  19.0  Saludable
+\end{verbatim}
 
   \section{query}
 
@@ -1193,22 +1122,15 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  1 & M & 32 & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  3 & M & 35 & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  7 & M & 22 & 60.0 & 1.66 & NaN & 22.0 & Saludable \\
-  10 & M & 53 & 55.0 & 1.62 & 262.0 & 21.0 & Saludable \\
-  13 & M & 20 & 61.0 & 1.77 & 194.0 & 19.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad  peso  altura  colesterol   imc   obesidad
+1     M    32  65.0    1.73       232.0  22.0  Saludable
+3     M    35  65.0    1.70       200.0  22.0  Saludable
+4     M    46  51.0    1.58       148.0  20.0  Saludable
+7     M    22  60.0    1.66         NaN  22.0  Saludable
+10    M    53  55.0    1.62       262.0  21.0  Saludable
+13    M    20  61.0    1.77       194.0  19.0  Saludable
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1227,21 +1149,14 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  5 & H & 68 & 66.0 & 1.74 & 249.0 & 22.0 & Saludable \\
-  6 & H & 51 & 62.0 & 1.72 & 276.0 & 21.0 & Saludable \\
-  8 & H & 35 & 90.0 & 1.94 & 241.0 & 24.0 & Saludable \\
-  9 & H & 46 & 75.0 & 1.85 & 280.0 & 22.0 & Saludable \\
-  11 & H & 58 & 78.0 & 1.87 & 198.0 & 22.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad  peso  altura  colesterol   imc   obesidad
+5     H    68  66.0    1.74       249.0  22.0  Saludable
+6     H    51  62.0    1.72       276.0  21.0  Saludable
+8     H    35  90.0    1.94       241.0  24.0  Saludable
+9     H    46  75.0    1.85       280.0  22.0  Saludable
+11    H    58  78.0    1.87       198.0  22.0  Saludable
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1259,28 +1174,21 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & H & 18 & 85.0 & 1.79 & 182.0 & 27.0 & Sobrepeso \\
-  1 & M & 32 & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  3 & M & 35 & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  5 & H & 68 & 66.0 & 1.74 & 249.0 & 22.0 & Saludable \\
-  6 & H & 51 & 62.0 & 1.72 & 276.0 & 21.0 & Saludable \\
-  8 & H & 35 & 90.0 & 1.94 & 241.0 & 24.0 & Saludable \\
-  9 & H & 46 & 75.0 & 1.85 & 280.0 & 22.0 & Saludable \\
-  10 & M & 53 & 55.0 & 1.62 & 262.0 & 21.0 & Saludable \\
-  11 & H & 58 & 78.0 & 1.87 & 198.0 & 22.0 & Saludable \\
-  12 & H & 27 & 109.0 & 1.98 & 210.0 & 28.0 & Sobrepeso \\
-  13 & M & 20 & 61.0 & 1.77 & 194.0 & 19.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad   peso  altura  colesterol   imc   obesidad
+0     H    18   85.0    1.79       182.0  27.0  Sobrepeso
+1     M    32   65.0    1.73       232.0  22.0  Saludable
+3     M    35   65.0    1.70       200.0  22.0  Saludable
+4     M    46   51.0    1.58       148.0  20.0  Saludable
+5     H    68   66.0    1.74       249.0  22.0  Saludable
+6     H    51   62.0    1.72       276.0  21.0  Saludable
+8     H    35   90.0    1.94       241.0  24.0  Saludable
+9     H    46   75.0    1.85       280.0  22.0  Saludable
+10    M    53   55.0    1.62       262.0  21.0  Saludable
+11    H    58   78.0    1.87       198.0  22.0  Saludable
+12    H    27  109.0    1.98       210.0  28.0  Sobrepeso
+13    M    20   61.0    1.77       194.0  19.0  Saludable
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1297,29 +1205,22 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & H & 18 & 85.0 & 1.79 & 182.0 & 27.0 & Sobrepeso \\
-  1 & M & 32 & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  2 & H & 24 & NaN & 1.81 & 191.0 & NaN & NaN \\
-  3 & M & 35 & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  5 & H & 68 & 66.0 & 1.74 & 249.0 & 22.0 & Saludable \\
-  6 & H & 51 & 62.0 & 1.72 & 276.0 & 21.0 & Saludable \\
-  8 & H & 35 & 90.0 & 1.94 & 241.0 & 24.0 & Saludable \\
-  9 & H & 46 & 75.0 & 1.85 & 280.0 & 22.0 & Saludable \\
-  10 & M & 53 & 55.0 & 1.62 & 262.0 & 21.0 & Saludable \\
-  11 & H & 58 & 78.0 & 1.87 & 198.0 & 22.0 & Saludable \\
-  12 & H & 27 & 109.0 & 1.98 & 210.0 & 28.0 & Sobrepeso \\
-  13 & M & 20 & 61.0 & 1.77 & 194.0 & 19.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad   peso  altura  colesterol   imc   obesidad
+0     H    18   85.0    1.79       182.0  27.0  Sobrepeso
+1     M    32   65.0    1.73       232.0  22.0  Saludable
+2     H    24    NaN    1.81       191.0   NaN        NaN
+3     M    35   65.0    1.70       200.0  22.0  Saludable
+4     M    46   51.0    1.58       148.0  20.0  Saludable
+5     H    68   66.0    1.74       249.0  22.0  Saludable
+6     H    51   62.0    1.72       276.0  21.0  Saludable
+8     H    35   90.0    1.94       241.0  24.0  Saludable
+9     H    46   75.0    1.85       280.0  22.0  Saludable
+10    M    53   55.0    1.62       262.0  21.0  Saludable
+11    H    58   78.0    1.87       198.0  22.0  Saludable
+12    H    27  109.0    1.98       210.0  28.0  Sobrepeso
+13    M    20   61.0    1.77       194.0  19.0  Saludable
+\end{verbatim}
 
   \section{Indexación booleana}
 
@@ -1329,29 +1230,22 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & H & 18 & 85.0 & 1.79 & 182.0 & 27.0 & Sobrepeso \\
-  1 & M & 32 & 65.0 & 1.73 & 232.0 & 22.0 & Saludable \\
-  2 & H & 24 & NaN & 1.81 & 191.0 & NaN & NaN \\
-  3 & M & 35 & 65.0 & 1.70 & 200.0 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.0 & 20.0 & Saludable \\
-  5 & H & 68 & 66.0 & 1.74 & 249.0 & 22.0 & Saludable \\
-  6 & H & 51 & 62.0 & 1.72 & 276.0 & 21.0 & Saludable \\
-  8 & H & 35 & 90.0 & 1.94 & 241.0 & 24.0 & Saludable \\
-  9 & H & 46 & 75.0 & 1.85 & 280.0 & 22.0 & Saludable \\
-  10 & M & 53 & 55.0 & 1.62 & 262.0 & 21.0 & Saludable \\
-  11 & H & 58 & 78.0 & 1.87 & 198.0 & 22.0 & Saludable \\
-  12 & H & 27 & 109.0 & 1.98 & 210.0 & 28.0 & Sobrepeso \\
-  13 & M & 20 & 61.0 & 1.77 & 194.0 & 19.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad   peso  altura  colesterol   imc   obesidad
+0     H    18   85.0    1.79       182.0  27.0  Sobrepeso
+1     M    32   65.0    1.73       232.0  22.0  Saludable
+2     H    24    NaN    1.81       191.0   NaN        NaN
+3     M    35   65.0    1.70       200.0  22.0  Saludable
+4     M    46   51.0    1.58       148.0  20.0  Saludable
+5     H    68   66.0    1.74       249.0  22.0  Saludable
+6     H    51   62.0    1.72       276.0  21.0  Saludable
+8     H    35   90.0    1.94       241.0  24.0  Saludable
+9     H    46   75.0    1.85       280.0  22.0  Saludable
+10    M    53   55.0    1.62       262.0  21.0  Saludable
+11    H    58   78.0    1.87       198.0  22.0  Saludable
+12    H    27  109.0    1.98       210.0  28.0  Sobrepeso
+13    M    20   61.0    1.77       194.0  19.0  Saludable
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1373,30 +1267,23 @@ array(['Sobrepeso', 'Saludable', 'Desconocido', 'Saludable', 'Saludable',
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & H & 18 & 85.0 & 1.79 & 182.000000 & 27.0 & Sobrepeso \\
-  1 & M & 32 & 65.0 & 1.73 & 232.000000 & 22.0 & Saludable \\
-  2 & H & 24 & NaN & 1.81 & 191.000000 & NaN & NaN \\
-  3 & M & 35 & 65.0 & 1.70 & 200.000000 & 22.0 & Saludable \\
-  4 & M & 46 & 51.0 & 1.58 & 148.000000 & 20.0 & Saludable \\
-  5 & H & 68 & 66.0 & 1.74 & 249.000000 & 22.0 & Saludable \\
-  6 & H & 51 & 62.0 & 1.72 & 276.000000 & 21.0 & Saludable \\
-  7 & M & 22 & 60.0 & 1.66 & 220.230769 & 22.0 & Saludable \\
-  8 & H & 35 & 90.0 & 1.94 & 241.000000 & 24.0 & Saludable \\
-  9 & H & 46 & 75.0 & 1.85 & 280.000000 & 22.0 & Saludable \\
-  10 & M & 53 & 55.0 & 1.62 & 262.000000 & 21.0 & Saludable \\
-  11 & H & 58 & 78.0 & 1.87 & 198.000000 & 22.0 & Saludable \\
-  12 & H & 27 & 109.0 & 1.98 & 210.000000 & 28.0 & Sobrepeso \\
-  13 & M & 20 & 61.0 & 1.77 & 194.000000 & 19.0 & Saludable \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad   peso  altura  colesterol   imc   obesidad
+0     H    18   85.0    1.79  182.000000  27.0  Sobrepeso
+1     M    32   65.0    1.73  232.000000  22.0  Saludable
+2     H    24    NaN    1.81  191.000000   NaN        NaN
+3     M    35   65.0    1.70  200.000000  22.0  Saludable
+4     M    46   51.0    1.58  148.000000  20.0  Saludable
+5     H    68   66.0    1.74  249.000000  22.0  Saludable
+6     H    51   62.0    1.72  276.000000  21.0  Saludable
+7     M    22   60.0    1.66  220.230769  22.0  Saludable
+8     H    35   90.0    1.94  241.000000  24.0  Saludable
+9     H    46   75.0    1.85  280.000000  22.0  Saludable
+10    M    53   55.0    1.62  262.000000  21.0  Saludable
+11    H    58   78.0    1.87  198.000000  22.0  Saludable
+12    H    27  109.0    1.98  210.000000  28.0  Sobrepeso
+13    M    20   61.0    1.77  194.000000  19.0  Saludable
+\end{verbatim}
 
   \section{numpy}
 
@@ -1446,30 +1333,23 @@ array([182.   , 232.   , 191.   , 200.   , 148.   , 249.   , 276.   ,
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & colesterol & colesterol\_tipificado \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 182.000000 & -9.985921e-01 \\
-  1 & 232.000000 & 3.074137e-01 \\
-  2 & 191.000000 & -7.635111e-01 \\
-  3 & 200.000000 & -5.284300e-01 \\
-  4 & 148.000000 & -1.886676e+00 \\
-  5 & 249.000000 & 7.514556e-01 \\
-  6 & 276.000000 & 1.456699e+00 \\
-  7 & 220.230769 & -7.423783e-16 \\
-  8 & 241.000000 & 5.424947e-01 \\
-  9 & 280.000000 & 1.561179e+00 \\
-  10 & 262.000000 & 1.091017e+00 \\
-  11 & 198.000000 & -5.806703e-01 \\
-  12 & 210.000000 & -2.672289e-01 \\
-  13 & 194.000000 & -6.851507e-01 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    colesterol  colesterol_tipificado
+0   182.000000          -9.985921e-01
+1   232.000000           3.074137e-01
+2   191.000000          -7.635111e-01
+3   200.000000          -5.284300e-01
+4   148.000000          -1.886676e+00
+5   249.000000           7.514556e-01
+6   276.000000           1.456699e+00
+7   220.230769          -7.423783e-16
+8   241.000000           5.424947e-01
+9   280.000000           1.561179e+00
+10  262.000000           1.091017e+00
+11  198.000000          -5.806703e-01
+12  210.000000          -2.672289e-01
+13  194.000000          -6.851507e-01
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -1509,31 +1389,23 @@ array([[-1.036288  ],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllll@{}}
-  \toprule\noalign{}
-  & nombre & edad & sexo & peso & altura & colesterol \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  6 & Antonio Fernández Ocaña & 51 & H & 62.0 & 1.72 & 276.0 \\
-  5 & Antonio Ruiz Cruz & 68 & H & 66.0 & 1.74 & 249.0 \\
-  3 & Carmen López Pinzón & 35 & M & 65.0 & 1.70 & 200.0 \\
-  13 & Carolina Rubio Moreno & 20 & M & 61.0 & 1.77 & 194.0 \\
-  2 & Javier García Sánchez & 24 & H & NaN & 1.81 & 191.0 \\
-  0 & José Luis Martínez Izquierdo & 18 & H & 85.0 & 1.79 & 182.0 \\
-  11 & José María de la Guía Sanz & 58 & H & 78.0 & 1.87 & 198.0 \\
-  10 & Macarena Álvarez Luna & 53 & M & 55.0 & 1.62 & 262.0 \\
-  4 & Marisa López Collado & 46 & M & 51.0 & 1.58 & 148.0 \\
-  12 & Miguel Angel Cuadrado Gutiérrez & 27 & H & 109.0 & 1.98 &
-  210.0 \\
-  8 & Pedro Gálvez Tenorio & 35 & H & 90.0 & 1.94 & 241.0 \\
-  7 & Pilar Martín González & 22 & M & 60.0 & 1.66 & NaN \\
-  1 & Rosa Díaz Díaz & 32 & M & 65.0 & 1.73 & 232.0 \\
-  9 & Santiago Reillo Manzano & 46 & H & 75.0 & 1.85 & 280.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                             nombre  edad sexo   peso  altura  colesterol
+6           Antonio Fernández Ocaña    51    H   62.0    1.72       276.0
+5                 Antonio Ruiz Cruz    68    H   66.0    1.74       249.0
+3               Carmen López Pinzón    35    M   65.0    1.70       200.0
+13            Carolina Rubio Moreno    20    M   61.0    1.77       194.0
+2             Javier García Sánchez    24    H    NaN    1.81       191.0
+0      José Luis Martínez Izquierdo    18    H   85.0    1.79       182.0
+11       José María de la Guía Sanz    58    H   78.0    1.87       198.0
+10            Macarena Álvarez Luna    53    M   55.0    1.62       262.0
+4              Marisa López Collado    46    M   51.0    1.58       148.0
+12  Miguel Angel Cuadrado Gutiérrez    27    H  109.0    1.98       210.0
+8              Pedro Gálvez Tenorio    35    H   90.0    1.94       241.0
+7             Pilar Martín González    22    M   60.0    1.66         NaN
+1                    Rosa Díaz Díaz    32    M   65.0    1.73       232.0
+9           Santiago Reillo Manzano    46    H   75.0    1.85       280.0
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1548,44 +1420,39 @@ array([[-1.036288  ],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllll@{}}
-  \toprule\noalign{}
-  & sexo & edad & peso & altura & colesterol & imc & obesidad &
-  colesterol\_tipificado \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  5 & H & 68 & 66.0 & 1.74 & 249.000000 & 22.0 & Saludable &
-  7.514556e-01 \\
-  11 & H & 58 & 78.0 & 1.87 & 198.000000 & 22.0 & Saludable &
-  -5.806703e-01 \\
-  6 & H & 51 & 62.0 & 1.72 & 276.000000 & 21.0 & Saludable &
-  1.456699e+00 \\
-  9 & H & 46 & 75.0 & 1.85 & 280.000000 & 22.0 & Saludable &
-  1.561179e+00 \\
-  8 & H & 35 & 90.0 & 1.94 & 241.000000 & 24.0 & Saludable &
-  5.424947e-01 \\
-  12 & H & 27 & 109.0 & 1.98 & 210.000000 & 28.0 & Sobrepeso &
-  -2.672289e-01 \\
-  2 & H & 24 & NaN & 1.81 & 191.000000 & NaN & NaN & -7.635111e-01 \\
-  0 & H & 18 & 85.0 & 1.79 & 182.000000 & 27.0 & Sobrepeso &
-  -9.985921e-01 \\
-  10 & M & 53 & 55.0 & 1.62 & 262.000000 & 21.0 & Saludable &
-  1.091017e+00 \\
-  4 & M & 46 & 51.0 & 1.58 & 148.000000 & 20.0 & Saludable &
-  -1.886676e+00 \\
-  3 & M & 35 & 65.0 & 1.70 & 200.000000 & 22.0 & Saludable &
-  -5.284300e-01 \\
-  1 & M & 32 & 65.0 & 1.73 & 232.000000 & 22.0 & Saludable &
-  3.074137e-01 \\
-  7 & M & 22 & 60.0 & 1.66 & 220.230769 & 22.0 & Saludable &
-  -7.423783e-16 \\
-  13 & M & 20 & 61.0 & 1.77 & 194.000000 & 19.0 & Saludable &
-  -6.851507e-01 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   sexo  edad   peso  altura  colesterol   imc   obesidad  \
+5     H    68   66.0    1.74  249.000000  22.0  Saludable   
+11    H    58   78.0    1.87  198.000000  22.0  Saludable   
+6     H    51   62.0    1.72  276.000000  21.0  Saludable   
+9     H    46   75.0    1.85  280.000000  22.0  Saludable   
+8     H    35   90.0    1.94  241.000000  24.0  Saludable   
+12    H    27  109.0    1.98  210.000000  28.0  Sobrepeso   
+2     H    24    NaN    1.81  191.000000   NaN        NaN   
+0     H    18   85.0    1.79  182.000000  27.0  Sobrepeso   
+10    M    53   55.0    1.62  262.000000  21.0  Saludable   
+4     M    46   51.0    1.58  148.000000  20.0  Saludable   
+3     M    35   65.0    1.70  200.000000  22.0  Saludable   
+1     M    32   65.0    1.73  232.000000  22.0  Saludable   
+7     M    22   60.0    1.66  220.230769  22.0  Saludable   
+13    M    20   61.0    1.77  194.000000  19.0  Saludable   
+
+    colesterol_tipificado  
+5            7.514556e-01  
+11          -5.806703e-01  
+6            1.456699e+00  
+9            1.561179e+00  
+8            5.424947e-01  
+12          -2.672289e-01  
+2           -7.635111e-01  
+0           -9.985921e-01  
+10           1.091017e+00  
+4           -1.886676e+00  
+3           -5.284300e-01  
+1            3.074137e-01  
+7           -7.423783e-16  
+13          -6.851507e-01  
+\end{verbatim}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -1613,22 +1480,14 @@ alumnos.
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllll@{}}
-  \toprule\noalign{}
-  & sexo & turno & grupo & trabaja & notaA & notaB & notaC & notaD &
-  notaE \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Mujer & Tarde & C & N & 5.2 & 6.3 & 3.4 & 2.3 & 2.0 \\
-  1 & Hombre & Mañana & A & N & 5.7 & 5.7 & 4.2 & 3.5 & 2.7 \\
-  2 & Hombre & Mañana & B & N & 8.3 & 8.8 & 8.8 & 8.0 & 5.5 \\
-  3 & Hombre & Mañana & B & N & 6.1 & 6.8 & 4.0 & 3.5 & 2.2 \\
-  4 & Hombre & Mañana & A & N & 6.2 & 9.0 & 5.0 & 4.4 & 3.7 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     sexo   turno grupo trabaja  notaA  notaB  notaC  notaD  notaE
+0   Mujer   Tarde     C       N    5.2    6.3    3.4    2.3    2.0
+1  Hombre  Mañana     A       N    5.7    5.7    4.2    3.5    2.7
+2  Hombre  Mañana     B       N    8.3    8.8    8.8    8.0    5.5
+3  Hombre  Mañana     B       N    6.1    6.8    4.0    3.5    2.2
+4  Hombre  Mañana     A       N    6.2    9.0    5.0    4.4    3.7
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1713,21 +1572,14 @@ array([[0, 0, 1],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & grupo\_A & grupo\_B & grupo\_C \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 0 & 0 & 1 \\
-  1 & 1 & 0 & 0 \\
-  2 & 0 & 1 & 0 \\
-  3 & 0 & 1 & 0 \\
-  4 & 1 & 0 & 0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   grupo_A  grupo_B  grupo_C
+0        0        0        1
+1        1        0        0
+2        0        1        0
+3        0        1        0
+4        1        0        0
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -1739,21 +1591,14 @@ array([[0, 0, 1],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & grupo\_A & grupo\_B & grupo\_C \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 0.0 & 0.0 & 1.0 \\
-  1 & 1.0 & 0.0 & 0.0 \\
-  2 & 0.0 & 1.0 & 0.0 \\
-  3 & 0.0 & 1.0 & 0.0 \\
-  4 & 1.0 & 0.0 & 0.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   grupo_A  grupo_B  grupo_C
+0      0.0      0.0      1.0
+1      1.0      0.0      0.0
+2      0.0      1.0      0.0
+3      0.0      1.0      0.0
+4      1.0      0.0      0.0
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1773,21 +1618,14 @@ array([[0, 0, 1],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllll@{}}
-  \toprule\noalign{}
-  & sexo & turno & grupo & trabaja & asignatura & nota \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Mujer & Tarde & C & N & notaA & 5.2 \\
-  1 & Hombre & Mañana & A & N & notaA & 5.7 \\
-  2 & Hombre & Mañana & B & N & notaA & 8.3 \\
-  3 & Hombre & Mañana & B & N & notaA & 6.1 \\
-  4 & Hombre & Mañana & A & N & notaA & 6.2 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     sexo   turno grupo trabaja asignatura  nota
+0   Mujer   Tarde     C       N      notaA   5.2
+1  Hombre  Mañana     A       N      notaA   5.7
+2  Hombre  Mañana     B       N      notaA   8.3
+3  Hombre  Mañana     B       N      notaA   6.1
+4  Hombre  Mañana     A       N      notaA   6.2
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1804,21 +1642,14 @@ array([[0, 0, 1],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & sexo & turno & grupo & trabaja & asignatura & nota & calificación \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Mujer & Tarde & C & N & notaA & 5.2 & Aprobado \\
-  1 & Hombre & Mañana & A & N & notaA & 5.7 & Aprobado \\
-  2 & Hombre & Mañana & B & N & notaA & 8.3 & Notable \\
-  3 & Hombre & Mañana & B & N & notaA & 6.1 & Aprobado \\
-  4 & Hombre & Mañana & A & N & notaA & 6.2 & Aprobado \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     sexo   turno grupo trabaja asignatura  nota calificación
+0   Mujer   Tarde     C       N      notaA   5.2     Aprobado
+1  Hombre  Mañana     A       N      notaA   5.7     Aprobado
+2  Hombre  Mañana     B       N      notaA   8.3      Notable
+3  Hombre  Mañana     B       N      notaA   6.1     Aprobado
+4  Hombre  Mañana     A       N      notaA   6.2     Aprobado
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -1836,27 +1667,22 @@ array([[0, 0, 1],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & asignatura & nota \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  200 & notaB & 9.2 \\
-  560 & notaE & 9.2 \\
-  186 & notaB & 8.8 \\
-  210 & notaB & 8.6 \\
-  192 & notaB & 8.6 \\
-  ... & ... & ... \\
-  388 & notaD & 1.7 \\
-  570 & notaE & 0.9 \\
-  508 & notaE & 0.2 \\
-  130 & notaB & NaN \\
-  455 & notaD & NaN \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    asignatura  nota
+200      notaB   9.2
+560      notaE   9.2
+186      notaB   8.8
+210      notaB   8.6
+192      notaB   8.6
+..         ...   ...
+388      notaD   1.7
+570      notaE   0.9
+508      notaE   0.2
+130      notaB   NaN
+455      notaD   NaN
+
+[75 rows x 2 columns]
+\end{verbatim}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -2038,21 +1864,14 @@ memory usage: 8.6+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & CLAVE & FARMACO \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & Ca Antagonista + Diurético \\
-  1 & 2 & Ca Antagonista + Diurético \\
-  2 & 3 & Placebo \\
-  3 & 4 & Ca Antagonista + Diurético \\
-  4 & 5 & Ca Antagonista + Diurético \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   CLAVE                     FARMACO
+0      1  Ca Antagonista + Diurético
+1      2  Ca Antagonista + Diurético
+2      3                     Placebo
+3      4  Ca Antagonista + Diurético
+4      5  Ca Antagonista + Diurético
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -2073,27 +1892,21 @@ memory usage: 8.6+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllllll@{}}
-  \toprule\noalign{}
-  & CLAVE & NOMBRE & F\_NACIM & F\_INCLUS & SEXO & ALTURA & PESO &
-  ESTRES & PAD\_INI & PAD\_FIN & PAS\_INI & PAS\_FIN & FARMACO \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & SGL & 1941-09-08 & 1998-07-13 & 1 & 165 & 78 & 42.0 & 78 & 104
-  & 176 & 175 & Ca Antagonista + Diurético \\
-  1 & 2 & JCZ & 1957-07-10 & 1998-05-09 & 1 & 154 & 74 & 30.0 & 95 & 114
-  & 162 & 160 & Ca Antagonista + Diurético \\
-  2 & 3 & APZ & 1967-08-18 & 2000-04-01 & 0 & 156 & 81 & 21.0 & 93 & 102
-  & 141 & 150 & Placebo \\
-  3 & 4 & NDG & 1956-05-08 & 1998-11-13 & 0 & 181 & 82 & 33.0 & 86 & 91
-  & 162 & 161 & Ca Antagonista + Diurético \\
-  4 & 5 & CLO & 1958-11-02 & 1999-02-24 & 1 & 184 & 78 & 36.0 & 89 & 94
-  & 165 & 162 & Ca Antagonista + Diurético \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   CLAVE NOMBRE    F_NACIM   F_INCLUS  SEXO  ALTURA  PESO  ESTRES  \
+0      1    SGL 1941-09-08 1998-07-13     1     165    78    42.0   
+1      2    JCZ 1957-07-10 1998-05-09     1     154    74    30.0   
+2      3    APZ 1967-08-18 2000-04-01     0     156    81    21.0   
+3      4    NDG 1956-05-08 1998-11-13     0     181    82    33.0   
+4      5    CLO 1958-11-02 1999-02-24     1     184    78    36.0   
+
+   PAD_INI  PAD_FIN  PAS_INI  PAS_FIN                     FARMACO  
+0       78      104      176      175  Ca Antagonista + Diurético  
+1       95      114      162      160  Ca Antagonista + Diurético  
+2       93      102      141      150                     Placebo  
+3       86       91      162      161  Ca Antagonista + Diurético  
+4       89       94      165      162  Ca Antagonista + Diurético  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -2138,21 +1951,14 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & F\_NACIM & F\_INCLUS & EDAD \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1941-09-08 & 1998-07-13 & 56.843258 \\
-  1 & 1957-07-10 & 1998-05-09 & 40.829569 \\
-  2 & 1967-08-18 & 2000-04-01 & 32.621492 \\
-  3 & 1956-05-08 & 1998-11-13 & 42.516085 \\
-  4 & 1958-11-02 & 1999-02-24 & 40.312115 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     F_NACIM   F_INCLUS       EDAD
+0 1941-09-08 1998-07-13  56.843258
+1 1957-07-10 1998-05-09  40.829569
+2 1967-08-18 2000-04-01  32.621492
+3 1956-05-08 1998-11-13  42.516085
+4 1958-11-02 1999-02-24  40.312115
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -2168,21 +1974,14 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & PESO & ALTURA & IMC \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 78 & 165 & 28.650138 \\
-  1 & 74 & 154 & 31.202564 \\
-  2 & 81 & 156 & 33.284024 \\
-  3 & 82 & 181 & 25.029761 \\
-  4 & 78 & 184 & 23.038752 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   PESO  ALTURA        IMC
+0    78     165  28.650138
+1    74     154  31.202564
+2    81     156  33.284024
+3    82     181  25.029761
+4    78     184  23.038752
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -2203,21 +2002,14 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllll@{}}
-  \toprule\noalign{}
-  & PAD\_INI & PAD\_FIN & EVOL\_PAD & PAS\_INI & PAS\_FIN & EVOL\_PAS \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 78 & 104 & 26 & 176 & 175 & -1 \\
-  1 & 95 & 114 & 19 & 162 & 160 & -2 \\
-  2 & 93 & 102 & 9 & 141 & 150 & 9 \\
-  3 & 86 & 91 & 5 & 162 & 161 & -1 \\
-  4 & 89 & 94 & 5 & 165 & 162 & -3 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   PAD_INI  PAD_FIN  EVOL_PAD  PAS_INI  PAS_FIN  EVOL_PAS
+0       78      104        26      176      175        -1
+1       95      114        19      162      160        -2
+2       93      102         9      141      150         9
+3       86       91         5      162      161        -1
+4       89       94         5      165      162        -3
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -2448,22 +2240,21 @@ variables:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & Especie & Isla & Longitud\_pico & Profundidad\_pico & Longitud\_ala
-  & Peso & Sexo \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Adelie & Torgersen & 39.1 & 18.7 & 181.0 & 3750.0 & macho \\
-  1 & Adelie & Torgersen & 39.5 & 17.4 & 186.0 & 3800.0 & hembra \\
-  2 & Adelie & Torgersen & 40.3 & 18.0 & 195.0 & 3250.0 & hembra \\
-  3 & Adelie & Torgersen & NaN & NaN & NaN & NaN & NaN \\
-  4 & Adelie & Torgersen & 36.7 & 19.3 & 193.0 & 3450.0 & hembra \\
-  \end{longtable}
-  }
+\begin{verbatim}
+  Especie       Isla  Longitud_pico  Profundidad_pico  Longitud_ala  \
+0  Adelie  Torgersen           39.1              18.7         181.0   
+1  Adelie  Torgersen           39.5              17.4         186.0   
+2  Adelie  Torgersen           40.3              18.0         195.0   
+3  Adelie  Torgersen            NaN               NaN           NaN   
+4  Adelie  Torgersen           36.7              19.3         193.0   
+
+     Peso    Sexo  
+0  3750.0   macho  
+1  3800.0  hembra  
+2  3250.0  hembra  
+3     NaN     NaN  
+4  3450.0  hembra  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -2482,31 +2273,25 @@ variables:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Especie & 344 & 3 & Adelie & 152 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Isla & 344 & 3 & Biscoe & 168 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Longitud\_pico & 342.0 & NaN & NaN & NaN & 43.92193 & 5.459584 & 32.1
-  & 39.225 & 44.45 & 48.5 & 59.6 \\
-  Profundidad\_pico & 342.0 & NaN & NaN & NaN & 17.15117 & 1.974793 &
-  13.1 & 15.6 & 17.3 & 18.7 & 21.5 \\
-  Longitud\_ala & 342.0 & NaN & NaN & NaN & 200.915205 & 14.061714 &
-  172.0 & 190.0 & 197.0 & 213.0 & 231.0 \\
-  Peso & 342.0 & NaN & NaN & NaN & 4201.754386 & 801.954536 & 2700.0 &
-  3550.0 & 4050.0 & 4750.0 & 6300.0 \\
-  Sexo & 333 & 2 & macho & 168 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                  count unique     top freq         mean         std  \
+Especie             344      3  Adelie  152          NaN         NaN   
+Isla                344      3  Biscoe  168          NaN         NaN   
+Longitud_pico     342.0    NaN     NaN  NaN     43.92193    5.459584   
+Profundidad_pico  342.0    NaN     NaN  NaN     17.15117    1.974793   
+Longitud_ala      342.0    NaN     NaN  NaN   200.915205   14.061714   
+Peso              342.0    NaN     NaN  NaN  4201.754386  801.954536   
+Sexo                333      2   macho  168          NaN         NaN   
+
+                     min     25%     50%     75%     max  
+Especie              NaN     NaN     NaN     NaN     NaN  
+Isla                 NaN     NaN     NaN     NaN     NaN  
+Longitud_pico       32.1  39.225   44.45    48.5    59.6  
+Profundidad_pico    13.1    15.6    17.3    18.7    21.5  
+Longitud_ala       172.0   190.0   197.0   213.0   231.0  
+Peso              2700.0  3550.0  4050.0  4750.0  6300.0  
+Sexo                 NaN     NaN     NaN     NaN     NaN  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -2727,19 +2512,12 @@ array([[ 1.        , -0.23505287,  0.65618134],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & Autovalor & \% Varianza & \% Varianza acumulada \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  CP1 & 2.003120 & 66.770658 & 66.770658 \\
-  CP2 & 0.766804 & 25.560132 & 92.330790 \\
-  CP3 & 0.230076 & 7.669210 & 100.000000 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     Autovalor  % Varianza  % Varianza acumulada
+CP1   2.003120   66.770658             66.770658
+CP2   0.766804   25.560132             92.330790
+CP3   0.230076    7.669210            100.000000
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -2756,19 +2534,12 @@ array([[ 1.        , -0.23505287,  0.65618134],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & Autovalor & \% Varianza \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  CP1 & 2.008994 & 66.770658 \\
-  CP2 & 0.769053 & 25.560132 \\
-  CP3 & 0.230751 & 7.669210 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     Autovalor  % Varianza
+CP1   2.008994   66.770658
+CP2   0.769053   25.560132
+CP3   0.230751    7.669210
+\end{verbatim}
 
   Los autovalores difieren ligeramente porque \texttt{scikit-learn}
   divide la covarianza por \(n-1\) en lugar de por \(n\), pero las
@@ -2802,19 +2573,12 @@ array([[ 1.        , -0.23505287,  0.65618134],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & CP1 & CP2 & CP3 \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Longitud\_pico & -0.550942 & 0.657086 & -0.514491 \\
-  Profundidad\_pico & 0.512465 & 0.752946 & 0.412858 \\
-  Longitud\_ala & -0.658667 & 0.036198 & 0.751564 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                       CP1       CP2       CP3
+Longitud_pico    -0.550942  0.657086 -0.514491
+Profundidad_pico  0.512465  0.752946  0.412858
+Longitud_ala     -0.658667  0.036198  0.751564
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -2827,19 +2591,12 @@ array([[ 1.        , -0.23505287,  0.65618134],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & CP1 & CP2 & CP3 \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Longitud\_pico & 0.550942 & 0.657086 & -0.514491 \\
-  Profundidad\_pico & -0.512465 & 0.752946 & 0.412858 \\
-  Longitud\_ala & 0.658667 & 0.036198 & 0.751564 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                       CP1       CP2       CP3
+Longitud_pico     0.550942  0.657086 -0.514491
+Profundidad_pico -0.512465  0.752946  0.412858
+Longitud_ala      0.658667  0.036198  0.751564
+\end{verbatim}
 
   Los autovectores solo están definidos salvo el signo, por lo que es
   normal que algunos aparezcan cambiados de signo entre ambas
@@ -3012,20 +2769,13 @@ array([[ 1.        , -0.23505287,  0.65618134],
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  Grupo & 0 & 1 & 2 \\
-  Especie & & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Adelie & 0 & 5 & 146 \\
-  Chinstrap & 0 & 63 & 5 \\
-  Gentoo & 123 & 0 & 0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+Grupo        0   1    2
+Especie                
+Adelie       0   5  146
+Chinstrap    0  63    5
+Gentoo     123   0    0
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -3162,20 +2912,13 @@ np.float64(0.9540384356941268)
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  col\_0 & 0 & 1 & 2 \\
-  Especie & & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Adelie & 151 & 0 & 0 \\
-  Chinstrap & 31 & 0 & 37 \\
-  Gentoo & 0 & 123 & 0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+col_0        0    1   2
+Especie                
+Adelie     151    0   0
+Chinstrap   31    0  37
+Gentoo       0  123   0
+\end{verbatim}
 
   \section{scipy}
 
@@ -3200,20 +2943,13 @@ np.float64(0.9540384356941268)
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  col\_0 & 1 & 2 & 3 \\
-  Especie & & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Adelie & 151 & 0 & 0 \\
-  Chinstrap & 31 & 37 & 0 \\
-  Gentoo & 0 & 0 & 123 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+col_0        1   2    3
+Especie                
+Adelie     151   0    0
+Chinstrap   31  37    0
+Gentoo       0   0  123
+\end{verbatim}
 
   Para ver qué especies quedan en cada rama del dendograma, podemos
   colorear las etiquetas de las hojas según la especie.
@@ -3274,40 +3010,37 @@ también la media global. Los datos están ya normalizados.
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllllllllllllll@{}}
-  \toprule\noalign{}
-  & Id & Ojo & Glaucoma & AnilloBMO.G & AnilloBMO.NS & AnilloBMO.N &
-  AnilloBMO.NI & AnilloBMO.TI & AnilloBMO.T & AnilloBMO.TS & ... &
-  Anillo4.1.TI & Anillo4.1.T & Anillo4.1.TS & Anillo4.7.G & Anillo4.7.NS
-  & Anillo4.7.N & Anillo4.7.NI & Anillo4.7.TI & Anillo4.7.T &
-  Anillo4.7.TS \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 28-2017-11-28-L & I & No & -0.804393 & -0.791438 & -0.527728 &
-  -0.352777 & -0.752890 & -0.743976 & -1.391597 & ... & -0.253464 &
-  -1.653371 & -2.320562 & 0.080509 & 0.825030 & 1.155646 & 1.259332 &
-  -0.074779 & -1.436815 & -1.683415 \\
-  1 & 90-2017-11-24-L & I & No & 0.192823 & 0.366514 & -0.025419 &
-  0.198756 & 0.445177 & -0.189664 & 0.752385 & ... & 1.386245 & 0.378023
-  & 1.183805 & 0.711578 & 0.493446 & 1.078540 & -0.442073 & 0.193737 &
-  0.299423 & 0.668935 \\
-  2 & 106-2017-10-25-L & I & No & -0.149956 & 0.394480 & -0.714028 &
-  -0.156380 & 0.665292 & -0.133064 & 0.165324 & ... & 1.151440 &
-  0.194806 & 0.096305 & 0.304035 & 0.522410 & 0.056179 & 0.054044 &
-  1.021143 & 0.202639 & -0.478766 \\
-  3 & 170-2017-12-29-L & I & No & -0.246083 & 0.573040 & -0.621002 &
-  -0.892086 & -0.615325 & 0.342851 & 0.341388 & ... & 1.603178 &
-  -1.098976 & 1.170490 & 0.472517 & 0.487073 & -0.032829 & 0.105095 &
-  1.520073 & -1.081488 & 0.886483 \\
-  4 & 232-2017-12-12-L & I & No & 0.677734 & 1.618784 & 1.025834 &
-  -0.473983 & -0.252238 & 0.214234 & 0.816867 & ... & -2.362499 &
-  -0.606351 & 0.121033 & -1.301118 & 0.020970 & -1.071532 & -0.593783 &
-  -2.536748 & -0.653753 & 0.295916 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                 Id Ojo Glaucoma  AnilloBMO.G  AnilloBMO.NS  AnilloBMO.N  \
+0   28-2017-11-28-L   I       No    -0.804393     -0.791438    -0.527728   
+1   90-2017-11-24-L   I       No     0.192823      0.366514    -0.025419   
+2  106-2017-10-25-L   I       No    -0.149956      0.394480    -0.714028   
+3  170-2017-12-29-L   I       No    -0.246083      0.573040    -0.621002   
+4  232-2017-12-12-L   I       No     0.677734      1.618784     1.025834   
+
+   AnilloBMO.NI  AnilloBMO.TI  AnilloBMO.T  AnilloBMO.TS  ...  \
+0     -0.352777     -0.752890    -0.743976     -1.391597  ...   
+1      0.198756      0.445177    -0.189664      0.752385  ...   
+2     -0.156380      0.665292    -0.133064      0.165324  ...   
+3     -0.892086     -0.615325     0.342851      0.341388  ...   
+4     -0.473983     -0.252238     0.214234      0.816867  ...   
+
+   Anillo4.1.TI  Anillo4.1.T  Anillo4.1.TS  Anillo4.7.G  Anillo4.7.NS  \
+0     -0.253464    -1.653371     -2.320562     0.080509      0.825030   
+1      1.386245     0.378023      1.183805     0.711578      0.493446   
+2      1.151440     0.194806      0.096305     0.304035      0.522410   
+3      1.603178    -1.098976      1.170490     0.472517      0.487073   
+4     -2.362499    -0.606351      0.121033    -1.301118      0.020970   
+
+   Anillo4.7.N  Anillo4.7.NI  Anillo4.7.TI  Anillo4.7.T  Anillo4.7.TS  
+0     1.155646      1.259332     -0.074779    -1.436815     -1.683415  
+1     1.078540     -0.442073      0.193737     0.299423      0.668935  
+2     0.056179      0.054044      1.021143     0.202639     -0.478766  
+3    -0.032829      0.105095      1.520073    -1.081488      0.886483  
+4    -1.071532     -0.593783     -2.536748    -0.653753      0.295916  
+
+[5 rows x 31 columns]
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -3381,72 +3114,67 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllll@{}}
-  \toprule\noalign{}
-  & count & mean & std & min & 25\% & 50\% & 75\% & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  AnilloBMO.G & 991.0 & -0.115002 & 1.377752 & -4.585376 & -0.880314 &
-  -0.040149 & 0.728224 & 4.515049 \\
-  AnilloBMO.NS & 991.0 & 0.019047 & 1.327522 & -4.215748 & -0.786670 &
-  0.061169 & 0.941168 & 4.569648 \\
-  AnilloBMO.N & 991.0 & -0.138746 & 1.295345 & -4.485459 & -0.937129 &
-  -0.054629 & 0.703392 & 3.997485 \\
-  AnilloBMO.NI & 991.0 & -0.207326 & 1.233779 & -4.657268 & -0.884449 &
-  -0.159730 & 0.595031 & 3.900534 \\
-  AnilloBMO.TI & 991.0 & -0.213230 & 1.365193 & -4.869863 & -0.912320 &
-  -0.163384 & 0.653475 & 4.227408 \\
-  AnilloBMO.T & 991.0 & 0.020707 & 1.325414 & -4.054743 & -0.777638 &
-  0.024255 & 0.756993 & 6.747417 \\
-  AnilloBMO.TS & 991.0 & -0.088065 & 1.395104 & -4.787664 & -0.893788 &
-  -0.022264 & 0.733025 & 5.421628 \\
-  Anillo3.5.G & 991.0 & -0.234151 & 1.726302 & -9.038438 & -0.851998 &
-  0.036454 & 0.811341 & 4.848961 \\
-  Anillo3.5.NS & 991.0 & 0.050500 & 1.213967 & -4.626732 & -0.708269 &
-  0.090248 & 0.852376 & 4.192117 \\
-  Anillo3.5.N & 991.0 & 0.038684 & 1.283441 & -5.529024 & -0.703438 &
-  0.132447 & 0.859135 & 5.437458 \\
-  Anillo3.5.NI & 991.0 & 0.078511 & 1.223557 & -4.580387 & -0.669514 &
-  0.083506 & 0.904664 & 4.587295 \\
-  Anillo3.5.TI & 991.0 & -0.445442 & 1.739301 & -7.488015 & -1.070557 &
-  -0.241050 & 0.619255 & 4.058974 \\
-  Anillo3.5.T & 991.0 & -0.267534 & 1.270922 & -5.900839 & -0.991596 &
-  -0.287803 & 0.435811 & 6.671988 \\
-  Anillo3.5.TS & 991.0 & -0.459288 & 1.390497 & -5.588498 & -1.192384 &
-  -0.346353 & 0.464420 & 3.191190 \\
-  Anillo4.1.G & 991.0 & -0.242168 & 1.696220 & -7.296677 & -0.885277 &
-  -0.057294 & 0.753624 & 11.254809 \\
-  Anillo4.1.NS & 991.0 & 0.107505 & 1.248762 & -4.169561 & -0.694435 &
-  0.097040 & 0.902587 & 6.004325 \\
-  Anillo4.1.N & 991.0 & 0.000189 & 1.340882 & -5.436335 & -0.725555 &
-  0.068241 & 0.817526 & 9.627931 \\
-  Anillo4.1.NI & 991.0 & 0.098734 & 1.191110 & -4.330484 & -0.658164 &
-  0.097324 & 0.872318 & 7.387355 \\
-  Anillo4.1.TI & 991.0 & -0.397675 & 1.688637 & -6.844024 & -1.047300 &
-  -0.237714 & 0.664695 & 4.687693 \\
-  Anillo4.1.T & 991.0 & -0.254133 & 1.240684 & -5.421938 & -0.953339 &
-  -0.313474 & 0.406099 & 6.373323 \\
-  Anillo4.1.TS & 991.0 & -0.517584 & 1.472156 & -5.798235 & -1.233558 &
-  -0.355513 & 0.437646 & 3.149284 \\
-  Anillo4.7.G & 991.0 & -0.205089 & 1.603048 & -8.624713 & -0.816183 &
-  -0.032915 & 0.733118 & 8.158273 \\
-  Anillo4.7.NS & 991.0 & 0.176286 & 1.299089 & -4.364144 & -0.673939 &
-  0.114030 & 0.990303 & 5.163555 \\
-  Anillo4.7.N & 991.0 & -0.017381 & 1.340307 & -6.764487 & -0.699393 &
-  0.025652 & 0.776400 & 9.860684 \\
-  Anillo4.7.NI & 991.0 & 0.087265 & 1.182384 & -4.545988 & -0.677484 &
-  0.099442 & 0.839771 & 5.243010 \\
-  Anillo4.7.TI & 991.0 & -0.296829 & 1.631287 & -8.086140 & -0.963839 &
-  -0.084233 & 0.729172 & 3.771547 \\
-  Anillo4.7.T & 991.0 & -0.270490 & 1.309036 & -5.576372 & -1.019559 &
-  -0.378039 & 0.390636 & 10.080140 \\
-  Anillo4.7.TS & 991.0 & -0.465690 & 1.454384 & -6.068993 & -1.127037 &
-  -0.282263 & 0.499811 & 2.989894 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+              count      mean       std       min       25%       50%  \
+AnilloBMO.G   991.0 -0.115002  1.377752 -4.585376 -0.880314 -0.040149   
+AnilloBMO.NS  991.0  0.019047  1.327522 -4.215748 -0.786670  0.061169   
+AnilloBMO.N   991.0 -0.138746  1.295345 -4.485459 -0.937129 -0.054629   
+AnilloBMO.NI  991.0 -0.207326  1.233779 -4.657268 -0.884449 -0.159730   
+AnilloBMO.TI  991.0 -0.213230  1.365193 -4.869863 -0.912320 -0.163384   
+AnilloBMO.T   991.0  0.020707  1.325414 -4.054743 -0.777638  0.024255   
+AnilloBMO.TS  991.0 -0.088065  1.395104 -4.787664 -0.893788 -0.022264   
+Anillo3.5.G   991.0 -0.234151  1.726302 -9.038438 -0.851998  0.036454   
+Anillo3.5.NS  991.0  0.050500  1.213967 -4.626732 -0.708269  0.090248   
+Anillo3.5.N   991.0  0.038684  1.283441 -5.529024 -0.703438  0.132447   
+Anillo3.5.NI  991.0  0.078511  1.223557 -4.580387 -0.669514  0.083506   
+Anillo3.5.TI  991.0 -0.445442  1.739301 -7.488015 -1.070557 -0.241050   
+Anillo3.5.T   991.0 -0.267534  1.270922 -5.900839 -0.991596 -0.287803   
+Anillo3.5.TS  991.0 -0.459288  1.390497 -5.588498 -1.192384 -0.346353   
+Anillo4.1.G   991.0 -0.242168  1.696220 -7.296677 -0.885277 -0.057294   
+Anillo4.1.NS  991.0  0.107505  1.248762 -4.169561 -0.694435  0.097040   
+Anillo4.1.N   991.0  0.000189  1.340882 -5.436335 -0.725555  0.068241   
+Anillo4.1.NI  991.0  0.098734  1.191110 -4.330484 -0.658164  0.097324   
+Anillo4.1.TI  991.0 -0.397675  1.688637 -6.844024 -1.047300 -0.237714   
+Anillo4.1.T   991.0 -0.254133  1.240684 -5.421938 -0.953339 -0.313474   
+Anillo4.1.TS  991.0 -0.517584  1.472156 -5.798235 -1.233558 -0.355513   
+Anillo4.7.G   991.0 -0.205089  1.603048 -8.624713 -0.816183 -0.032915   
+Anillo4.7.NS  991.0  0.176286  1.299089 -4.364144 -0.673939  0.114030   
+Anillo4.7.N   991.0 -0.017381  1.340307 -6.764487 -0.699393  0.025652   
+Anillo4.7.NI  991.0  0.087265  1.182384 -4.545988 -0.677484  0.099442   
+Anillo4.7.TI  991.0 -0.296829  1.631287 -8.086140 -0.963839 -0.084233   
+Anillo4.7.T   991.0 -0.270490  1.309036 -5.576372 -1.019559 -0.378039   
+Anillo4.7.TS  991.0 -0.465690  1.454384 -6.068993 -1.127037 -0.282263   
+
+                   75%        max  
+AnilloBMO.G   0.728224   4.515049  
+AnilloBMO.NS  0.941168   4.569648  
+AnilloBMO.N   0.703392   3.997485  
+AnilloBMO.NI  0.595031   3.900534  
+AnilloBMO.TI  0.653475   4.227408  
+AnilloBMO.T   0.756993   6.747417  
+AnilloBMO.TS  0.733025   5.421628  
+Anillo3.5.G   0.811341   4.848961  
+Anillo3.5.NS  0.852376   4.192117  
+Anillo3.5.N   0.859135   5.437458  
+Anillo3.5.NI  0.904664   4.587295  
+Anillo3.5.TI  0.619255   4.058974  
+Anillo3.5.T   0.435811   6.671988  
+Anillo3.5.TS  0.464420   3.191190  
+Anillo4.1.G   0.753624  11.254809  
+Anillo4.1.NS  0.902587   6.004325  
+Anillo4.1.N   0.817526   9.627931  
+Anillo4.1.NI  0.872318   7.387355  
+Anillo4.1.TI  0.664695   4.687693  
+Anillo4.1.T   0.406099   6.373323  
+Anillo4.1.TS  0.437646   3.149284  
+Anillo4.7.G   0.733118   8.158273  
+Anillo4.7.NS  0.990303   5.163555  
+Anillo4.7.N   0.776400   9.860684  
+Anillo4.7.NI  0.839771   5.243010  
+Anillo4.7.TI  0.729172   3.771547  
+Anillo4.7.T   0.390636  10.080140  
+Anillo4.7.TS  0.499811   2.989894  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -3597,19 +3325,12 @@ array([0.549, 0.13 , 0.095, 0.052, 0.044, 0.038])
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  col\_0 & 0 & 1 \\
-  Glaucoma & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  No & 742 & 23 \\
-  Sí & 81 & 145 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+col_0       0    1
+Glaucoma          
+No        742   23
+Sí         81  145
+\end{verbatim}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -3817,21 +3538,14 @@ deporte que hacen una muestra de personas (días a la semana).
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllll@{}}
-  \toprule\noalign{}
-  & Edad & Sexo & Estatura & Peso & DiasDeporte \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 34 & hombre & 164.7 & 87.4 & 0 \\
-  1 & 4 & hombre & 105.4 & 17.0 & 0 \\
-  2 & 49 & mujer & 168.4 & 86.7 & 0 \\
-  3 & 9 & hombre & 133.1 & 29.8 & 0 \\
-  4 & 8 & hombre & 130.6 & 35.2 & 0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   Edad    Sexo  Estatura  Peso  DiasDeporte
+0    34  hombre     164.7  87.4            0
+1     4  hombre     105.4  17.0            0
+2    49   mujer     168.4  86.7            0
+3     9  hombre     133.1  29.8            0
+4     8  hombre     130.6  35.2            0
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -3845,27 +3559,21 @@ deporte que hacen una muestra de personas (días a la semana).
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Edad & 6779.0 & NaN & NaN & NaN & 35.450951 & 23.117742 & 0.0 & 15.0 &
-  34.0 & 54.0 & 80.0 \\
-  Sexo & 6779 & 2 & mujer & 3420 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Estatura & 6481.0 & NaN & NaN & NaN & 160.351597 & 21.129842 & 83.6 &
-  155.4 & 165.1 & 173.7 & 200.4 \\
-  Peso & 6724.0 & NaN & NaN & NaN & 66.080443 & 29.903432 & -7.9 & 49.4
-  & 67.9 & 84.725 & 230.7 \\
-  DiasDeporte & 6779.0 & NaN & NaN & NaN & 1.697448 & 2.243592 & 0.0 &
-  0.0 & 0.0 & 3.0 & 7.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+              count unique    top  freq        mean        std   min  \
+Edad         6779.0    NaN    NaN   NaN   35.450951  23.117742   0.0   
+Sexo           6779      2  mujer  3420         NaN        NaN   NaN   
+Estatura     6481.0    NaN    NaN   NaN  160.351597  21.129842  83.6   
+Peso         6724.0    NaN    NaN   NaN   66.080443  29.903432  -7.9   
+DiasDeporte  6779.0    NaN    NaN   NaN    1.697448   2.243592   0.0   
+
+               25%    50%     75%    max  
+Edad          15.0   34.0    54.0   80.0  
+Sexo           NaN    NaN     NaN    NaN  
+Estatura     155.4  165.1   173.7  200.4  
+Peso          49.4   67.9  84.725  230.7  
+DiasDeporte    0.0    0.0     3.0    7.0  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -3899,24 +3607,19 @@ dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllll@{}}
-  \toprule\noalign{}
-  & count & mean & std & min & 25\% & 50\% & 75\% & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Edad & 4786.0 & 46.299206 & 17.917094 & 18.0 & 31.000 & 45.0 & 60.000
-  & 80.0 \\
-  Estatura & 4786.0 & 168.344693 & 10.153904 & 134.5 & 160.825 & 168.2 &
-  175.700 & 200.4 \\
-  Peso & 4786.0 & 78.672921 & 21.859690 & 27.1 & 63.225 & 75.8 & 90.575
-  & 230.7 \\
-  DiasDeporte & 4786.0 & 1.774760 & 2.238225 & 0.0 & 0.000 & 0.0 & 3.000
-  & 7.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+              count        mean        std    min      25%    50%  \
+Edad         4786.0   46.299206  17.917094   18.0   31.000   45.0   
+Estatura     4786.0  168.344693  10.153904  134.5  160.825  168.2   
+Peso         4786.0   78.672921  21.859690   27.1   63.225   75.8   
+DiasDeporte  4786.0    1.774760   2.238225    0.0    0.000    0.0   
+
+                 75%    max  
+Edad          60.000   80.0  
+Estatura     175.700  200.4  
+Peso          90.575  230.7  
+DiasDeporte    3.000    7.0  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -4166,21 +3869,14 @@ Peso = -66.3762 + 0.8608 * Estatura
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllll@{}}
-  \toprule\noalign{}
-  & Edad & Sexo & Estatura & Peso & DiasDeporte & Peso\_predicho \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  596 & 29 & hombre & 173.1 & 90.2 & 3 & 82.632604 \\
-  3260 & 80 & hombre & 173.5 & 73.8 & 4 & 82.976934 \\
-  2091 & 57 & hombre & 176.9 & 88.4 & 0 & 85.903739 \\
-  380 & 56 & mujer & 154.7 & 104.1 & 0 & 66.793424 \\
-  1424 & 77 & mujer & 160.0 & 73.1 & 0 & 71.355797 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+      Edad    Sexo  Estatura   Peso  DiasDeporte  Peso_predicho
+596     29  hombre     173.1   90.2            3      82.632604
+3260    80  hombre     173.5   73.8            4      82.976934
+2091    57  hombre     176.9   88.4            0      85.903739
+380     56   mujer     154.7  104.1            0      66.793424
+1424    77   mujer     160.0   73.1            0      71.355797
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -4614,18 +4310,11 @@ memory usage: 1.1+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & media & desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  RMSE & 3.548927 & 0.864488 \\
-  R2 & 0.205706 & 0.335864 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         media  desv. típica
+RMSE  3.548927      0.864488
+R2    0.205706      0.335864
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -4651,18 +4340,11 @@ memory usage: 1.1+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & media & desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  RMSE & 3.481822 & 0.854045 \\
-  R2 & -0.083047 & 0.969461 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         media  desv. típica
+RMSE  3.481822      0.854045
+R2   -0.083047      0.969461
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -4683,18 +4365,11 @@ memory usage: 1.1+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & media & desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  RMSE & 3.505848 & 0.676520 \\
-  R2 & 0.242102 & 0.235627 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         media  desv. típica
+RMSE  3.505848      0.676520
+R2    0.242102      0.235627
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -4705,18 +4380,11 @@ memory usage: 1.1+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & media & desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  RMSE & 3.365063 & 0.636981 \\
-  R2 & 0.086119 & 0.708325 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         media  desv. típica
+RMSE  3.365063      0.636981
+R2    0.086119      0.708325
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -4737,18 +4405,11 @@ memory usage: 1.1+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & media & desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  RMSE & 3.925568 & 1.023303 \\
-  R2 & -0.025022 & 0.570307 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         media  desv. típica
+RMSE  3.925568      1.023303
+R2   -0.025022      0.570307
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -4761,18 +4422,11 @@ memory usage: 1.1+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & media & desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  RMSE & 3.857907 & 1.022742 \\
-  R2 & -0.350641 & 1.198375 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         media  desv. típica
+RMSE  3.857907      1.022742
+R2   -0.350641      1.198375
+\end{verbatim}
 
   El modelo inverso es el que tiene menor RMSE medio en la validación
   cruzada, aunque las diferencias entre los tres modelos son pequeñas
@@ -4861,28 +4515,21 @@ contienen son:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllllllll@{}}
-  \toprule\noalign{}
-  & Edad & Sexo & DolorPecho & PresionArterial & Colesterol & Glucemia &
-  Electro & Pulsaciones & AnginaEjercicio & DepresionST & PendienteST &
-  Infarto \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 40 & H & ATA & 140 & 289 & 0 & Normal & 172 & N & 0.0 & Ascendente
-  & 0 \\
-  1 & 49 & M & NAP & 160 & 180 & 0 & Normal & 156 & N & 1.0 & Plano &
-  1 \\
-  2 & 37 & H & ATA & 130 & 283 & 0 & ST & 98 & N & 0.0 & Ascendente &
-  0 \\
-  3 & 48 & M & ASY & 138 & 214 & 0 & Normal & 108 & S & 1.5 & Plano &
-  1 \\
-  4 & 54 & H & NAP & 150 & 195 & 0 & Normal & 122 & N & 0.0 & Ascendente
-  & 0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   Edad Sexo DolorPecho  PresionArterial  Colesterol  Glucemia Electro  \
+0    40    H        ATA              140         289         0  Normal   
+1    49    M        NAP              160         180         0  Normal   
+2    37    H        ATA              130         283         0      ST   
+3    48    M        ASY              138         214         0  Normal   
+4    54    H        NAP              150         195         0  Normal   
+
+   Pulsaciones AnginaEjercicio  DepresionST PendienteST  Infarto  
+0          172               N          0.0  Ascendente        0  
+1          156               N          1.0       Plano        1  
+2           98               N          0.0  Ascendente        0  
+3          108               S          1.5       Plano        1  
+4          122               N          0.0  Ascendente        0  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -4929,26 +4576,21 @@ dtype: object
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllll@{}}
-  \toprule\noalign{}
-  & count & mean & std & min & 25\% & 50\% & 75\% & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Edad & 918.0 & 53.510893 & 9.432617 & 28.0 & 47.00 & 54.0 & 60.0 &
-  77.0 \\
-  PresionArterial & 918.0 & 132.396514 & 18.514154 & 0.0 & 120.00 &
-  130.0 & 140.0 & 200.0 \\
-  Colesterol & 918.0 & 198.799564 & 109.384145 & 0.0 & 173.25 & 223.0 &
-  267.0 & 603.0 \\
-  Pulsaciones & 918.0 & 136.809368 & 25.460334 & 60.0 & 120.00 & 138.0 &
-  156.0 & 202.0 \\
-  DepresionST & 918.0 & 0.887364 & 1.066570 & -2.6 & 0.00 & 0.6 & 1.5 &
-  6.2 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                 count        mean         std   min     25%    50%  \
+Edad             918.0   53.510893    9.432617  28.0   47.00   54.0   
+PresionArterial  918.0  132.396514   18.514154   0.0  120.00  130.0   
+Colesterol       918.0  198.799564  109.384145   0.0  173.25  223.0   
+Pulsaciones      918.0  136.809368   25.460334  60.0  120.00  138.0   
+DepresionST      918.0    0.887364    1.066570  -2.6    0.00    0.6   
+
+                   75%    max  
+Edad              60.0   77.0  
+PresionArterial  140.0  200.0  
+Colesterol       267.0  603.0  
+Pulsaciones      156.0  202.0  
+DepresionST        1.5    6.2  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -4956,23 +4598,16 @@ dtype: object
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Sexo & 918 & 2 & H & 725 \\
-  DolorPecho & 918 & 4 & ASY & 496 \\
-  Glucemia & 918 & 2 & No & 704 \\
-  Electro & 918 & 3 & Normal & 552 \\
-  AnginaEjercicio & 918 & 2 & N & 547 \\
-  PendienteST & 918 & 3 & Plano & 460 \\
-  Infarto & 918 & 2 & Sí & 508 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                count unique     top freq
+Sexo              918      2       H  725
+DolorPecho        918      4     ASY  496
+Glucemia          918      2      No  704
+Electro           918      3  Normal  552
+AnginaEjercicio   918      2       N  547
+PendienteST       918      3   Plano  460
+Infarto           918      2      Sí  508
+\end{verbatim}
 
   No hay valores perdidos, pero hay pacientes con colesterol 0, que
   probablemente son datos perdidos codificados como 0.
@@ -5129,29 +4764,35 @@ dtype: object
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllllllll@{}}
-  \toprule\noalign{}
-  & Edad & PresionArterial & Colesterol & Pulsaciones & DepresionST &
-  Sexo\_M & DolorPecho\_ATA & DolorPecho\_NAP & DolorPecho\_TA &
-  Glucemia\_Sí & Electro\_Normal & Electro\_ST & AnginaEjercicio\_S &
-  PendienteST\_Descendente & PendienteST\_Plano \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  774 & 1.316991 & 2.492132 & 0.273717 & 1.094582 & 0.104702 & 1.0 & 0.0
-  & 0.0 & 0.0 & 1.0 & 1.0 & 0.0 & 1.0 & 0.0 & 1.0 \\
-  435 & 0.688466 & 1.075480 & -1.795163 & -0.749122 & -0.834798 & 0.0 &
-  0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 1.0 & 1.0 & 0.0 & 0.0 \\
-  904 & 0.269449 & -0.668092 & 0.382605 & 1.251493 & -0.834798 & 0.0 &
-  1.0 & 0.0 & 0.0 & 0.0 & 1.0 & 0.0 & 0.0 & 1.0 & 0.0 \\
-  469 & 0.269449 & -0.450146 & 0.237421 & 0.937671 & 1.044202 & 0.0 &
-  1.0 & 0.0 & 0.0 & 1.0 & 1.0 & 0.0 & 0.0 & 0.0 & 1.0 \\
-  514 & -1.092355 & -0.559119 & -1.795163 & -0.670666 & -0.365048 & 0.0
-  & 0.0 & 0.0 & 0.0 & 0.0 & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         Edad  PresionArterial  Colesterol  Pulsaciones  DepresionST  \
+774  1.316991         2.492132    0.273717     1.094582     0.104702   
+435  0.688466         1.075480   -1.795163    -0.749122    -0.834798   
+904  0.269449        -0.668092    0.382605     1.251493    -0.834798   
+469  0.269449        -0.450146    0.237421     0.937671     1.044202   
+514 -1.092355        -0.559119   -1.795163    -0.670666    -0.365048   
+
+     Sexo_M  DolorPecho_ATA  DolorPecho_NAP  DolorPecho_TA  Glucemia_Sí  \
+774     1.0             0.0             0.0            0.0          1.0   
+435     0.0             0.0             0.0            0.0          0.0   
+904     0.0             1.0             0.0            0.0          0.0   
+469     0.0             1.0             0.0            0.0          1.0   
+514     0.0             0.0             0.0            0.0          0.0   
+
+     Electro_Normal  Electro_ST  AnginaEjercicio_S  \
+774             1.0         0.0                1.0   
+435             0.0         1.0                1.0   
+904             1.0         0.0                0.0   
+469             1.0         0.0                0.0   
+514             1.0         0.0                0.0   
+
+     PendienteST_Descendente  PendienteST_Plano  
+774                      0.0                1.0  
+435                      0.0                0.0  
+904                      1.0                0.0  
+469                      0.0                1.0  
+514                      0.0                0.0  
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -5168,31 +4809,42 @@ dtype: object
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllllllll@{}}
-  \toprule\noalign{}
-  & num\_\_Edad & num\_\_PresionArterial & num\_\_Colesterol &
-  num\_\_Pulsaciones & num\_\_DepresionST & cat\_\_Sexo\_M &
-  cat\_\_DolorPecho\_ATA & cat\_\_DolorPecho\_NAP &
-  cat\_\_DolorPecho\_TA & cat\_\_Glucemia\_Sí & cat\_\_Electro\_Normal &
-  cat\_\_Electro\_ST & cat\_\_AnginaEjercicio\_S &
-  cat\_\_PendienteST\_Descendente & cat\_\_PendienteST\_Plano \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1.317889 & 2.493831 & 0.273903 & 1.095329 & 0.104773 & 1.0 & 0.0 &
-  0.0 & 0.0 & 1.0 & 1.0 & 0.0 & 1.0 & 0.0 & 1.0 \\
-  1 & 0.688936 & 1.076213 & -1.796387 & -0.749633 & -0.835368 & 0.0 &
-  0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 1.0 & 1.0 & 0.0 & 0.0 \\
-  2 & 0.269633 & -0.668548 & 0.382866 & 1.252347 & -0.835368 & 0.0 & 1.0
-  & 0.0 & 0.0 & 0.0 & 1.0 & 0.0 & 0.0 & 1.0 & 0.0 \\
-  3 & 0.269633 & -0.450453 & 0.237583 & 0.938311 & 1.044914 & 0.0 & 1.0
-  & 0.0 & 0.0 & 1.0 & 1.0 & 0.0 & 0.0 & 0.0 & 1.0 \\
-  4 & -1.093100 & -0.559500 & -1.796387 & -0.671124 & -0.365297 & 0.0 &
-  0.0 & 0.0 & 0.0 & 0.0 & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   num__Edad  num__PresionArterial  num__Colesterol  num__Pulsaciones  \
+0   1.317889              2.493831         0.273903          1.095329   
+1   0.688936              1.076213        -1.796387         -0.749633   
+2   0.269633             -0.668548         0.382866          1.252347   
+3   0.269633             -0.450453         0.237583          0.938311   
+4  -1.093100             -0.559500        -1.796387         -0.671124   
+
+   num__DepresionST  cat__Sexo_M  cat__DolorPecho_ATA  \
+0          0.104773          1.0                  0.0   
+1         -0.835368          0.0                  0.0   
+2         -0.835368          0.0                  1.0   
+3          1.044914          0.0                  1.0   
+4         -0.365297          0.0                  0.0   
+
+   cat__DolorPecho_NAP  cat__DolorPecho_TA  cat__Glucemia_Sí  \
+0                  0.0                 0.0               1.0   
+1                  0.0                 0.0               0.0   
+2                  0.0                 0.0               0.0   
+3                  0.0                 0.0               1.0   
+4                  0.0                 0.0               0.0   
+
+   cat__Electro_Normal  cat__Electro_ST  cat__AnginaEjercicio_S  \
+0                  1.0              0.0                     1.0   
+1                  0.0              1.0                     1.0   
+2                  1.0              0.0                     0.0   
+3                  1.0              0.0                     0.0   
+4                  1.0              0.0                     0.0   
+
+   cat__PendienteST_Descendente  cat__PendienteST_Plano  
+0                           0.0                     1.0  
+1                           0.0                     0.0  
+2                           1.0                     0.0  
+3                           0.0                     1.0  
+4                           0.0                     0.0  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -5365,26 +5017,19 @@ array([0, 1, 1, 0, 1, 0, 1, 0, 0, 1])
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & Infarto & Infarto\_predicho & Prob\_infarto \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  862 & No & No & 0.018373 \\
-  161 & Sí & Sí & 0.935890 \\
-  872 & Sí & Sí & 0.921491 \\
-  47 & No & No & 0.039048 \\
-  300 & Sí & Sí & 0.972478 \\
-  282 & No & No & 0.086700 \\
-  778 & Sí & Sí & 0.980469 \\
-  181 & No & No & 0.043403 \\
-  488 & No & No & 0.139845 \\
-  737 & Sí & Sí & 0.959189 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    Infarto Infarto_predicho  Prob_infarto
+862      No               No      0.018373
+161      Sí               Sí      0.935890
+872      Sí               Sí      0.921491
+47       No               No      0.039048
+300      Sí               Sí      0.972478
+282      No               No      0.086700
+778      Sí               Sí      0.980469
+181      No               No      0.043403
+488      No               No      0.139845
+737      Sí               Sí      0.959189
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -5607,28 +5252,28 @@ ver cómo funciona por dentro.
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllllll@{}}
-  \toprule\noalign{}
-  & precio & area & dormitorios & baños & habitaciones & calleprincipal
-  & huespedes & sotano & calentador & climatizacion & garaje & centrico
-  & amueblado \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 13300000 & 7420 & 4 & 2 & 3 & si & no & no & no & si & 2 & si &
-  amueblado \\
-  1 & 12250000 & 8960 & 4 & 4 & 4 & si & no & no & no & si & 3 & no &
-  amueblado \\
-  2 & 12250000 & 9960 & 3 & 2 & 2 & si & no & si & no & no & 2 & si &
-  semi-amueblado \\
-  3 & 12215000 & 7500 & 4 & 2 & 2 & si & no & si & no & si & 3 & si &
-  amueblado \\
-  4 & 11410000 & 7420 & 4 & 1 & 2 & si & si & si & no & si & 2 & no &
-  amueblado \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     precio  area  dormitorios  baños  habitaciones calleprincipal  \
+0  13300000  7420            4      2             3             si   
+1  12250000  8960            4      4             4             si   
+2  12250000  9960            3      2             2             si   
+3  12215000  7500            4      2             2             si   
+4  11410000  7420            4      1             2             si   
+
+  huespedes sotano calentador climatizacion  garaje centrico  \
+0        no     no         no            si       2       si   
+1        no     no         no            si       3       no   
+2        no     si         no            no       2       si   
+3        no     si         no            si       3       si   
+4        si     si         no            si       2       no   
+
+        amueblado  
+0       amueblado  
+1       amueblado  
+2  semi-amueblado  
+3       amueblado  
+4       amueblado  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -6105,22 +5750,21 @@ variables:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & Especie & Isla & Longitud\_pico & Profundidad\_pico & Longitud\_ala
-  & Peso & Sexo \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Adelie & Torgersen & 39.1 & 18.7 & 181.0 & 3750.0 & macho \\
-  1 & Adelie & Torgersen & 39.5 & 17.4 & 186.0 & 3800.0 & hembra \\
-  2 & Adelie & Torgersen & 40.3 & 18.0 & 195.0 & 3250.0 & hembra \\
-  3 & Adelie & Torgersen & NaN & NaN & NaN & NaN & NaN \\
-  4 & Adelie & Torgersen & 36.7 & 19.3 & 193.0 & 3450.0 & hembra \\
-  \end{longtable}
-  }
+\begin{verbatim}
+  Especie       Isla  Longitud_pico  Profundidad_pico  Longitud_ala  \
+0  Adelie  Torgersen           39.1              18.7         181.0   
+1  Adelie  Torgersen           39.5              17.4         186.0   
+2  Adelie  Torgersen           40.3              18.0         195.0   
+3  Adelie  Torgersen            NaN               NaN           NaN   
+4  Adelie  Torgersen           36.7              19.3         193.0   
+
+     Peso    Sexo  
+0  3750.0   macho  
+1  3800.0  hembra  
+2  3250.0  hembra  
+3     NaN     NaN  
+4  3450.0  hembra  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -6134,31 +5778,25 @@ variables:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Especie & 344 & 3 & Adelie & 152 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Isla & 344 & 3 & Biscoe & 168 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Longitud\_pico & 342.0 & NaN & NaN & NaN & 43.92193 & 5.459584 & 32.1
-  & 39.225 & 44.45 & 48.5 & 59.6 \\
-  Profundidad\_pico & 342.0 & NaN & NaN & NaN & 17.15117 & 1.974793 &
-  13.1 & 15.6 & 17.3 & 18.7 & 21.5 \\
-  Longitud\_ala & 342.0 & NaN & NaN & NaN & 200.915205 & 14.061714 &
-  172.0 & 190.0 & 197.0 & 213.0 & 231.0 \\
-  Peso & 342.0 & NaN & NaN & NaN & 4201.754386 & 801.954536 & 2700.0 &
-  3550.0 & 4050.0 & 4750.0 & 6300.0 \\
-  Sexo & 333 & 2 & macho & 168 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                  count unique     top freq         mean         std  \
+Especie             344      3  Adelie  152          NaN         NaN   
+Isla                344      3  Biscoe  168          NaN         NaN   
+Longitud_pico     342.0    NaN     NaN  NaN     43.92193    5.459584   
+Profundidad_pico  342.0    NaN     NaN  NaN     17.15117    1.974793   
+Longitud_ala      342.0    NaN     NaN  NaN   200.915205   14.061714   
+Peso              342.0    NaN     NaN  NaN  4201.754386  801.954536   
+Sexo                333      2   macho  168          NaN         NaN   
+
+                     min     25%     50%     75%     max  
+Especie              NaN     NaN     NaN     NaN     NaN  
+Isla                 NaN     NaN     NaN     NaN     NaN  
+Longitud_pico       32.1  39.225   44.45    48.5    59.6  
+Profundidad_pico    13.1    15.6    17.3    18.7    21.5  
+Longitud_ala       172.0   190.0   197.0   213.0   231.0  
+Peso              2700.0  3550.0  4050.0  4750.0  6300.0  
+Sexo                 NaN     NaN     NaN     NaN     NaN  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -6524,24 +6162,17 @@ Exactitud: 0.9855
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & K & Exactitud & Desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & 0.970707 & 0.024874 \\
-  1 & 3 & 0.981751 & 0.019918 \\
-  2 & 5 & 0.985455 & 0.029091 \\
-  3 & 7 & 0.978114 & 0.026713 \\
-  4 & 9 & 0.978114 & 0.026713 \\
-  5 & 11 & 0.978114 & 0.026713 \\
-  6 & 13 & 0.978114 & 0.026713 \\
-  7 & 15 & 0.974478 & 0.027194 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    K  Exactitud  Desv. típica
+0   1   0.970707      0.024874
+1   3   0.981751      0.019918
+2   5   0.985455      0.029091
+3   7   0.978114      0.026713
+4   9   0.978114      0.026713
+5  11   0.978114      0.026713
+6  13   0.978114      0.026713
+7  15   0.974478      0.027194
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -6570,25 +6201,27 @@ Exactitud: 0.9855
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & param\_kneighborsclassifier\_\_n\_neighbors & mean\_test\_score &
-  std\_test\_score \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & 0.974209 & 0.018939 \\
-  1 & 3 & 0.981616 & 0.011713 \\
-  2 & 5 & 0.977980 & 0.021286 \\
-  3 & 7 & 0.974276 & 0.014750 \\
-  4 & 9 & 0.974276 & 0.009237 \\
-  5 & 11 & 0.974276 & 0.014750 \\
-  6 & 13 & 0.977912 & 0.013895 \\
-  7 & 15 & 0.977912 & 0.013895 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   param_kneighborsclassifier__n_neighbors  mean_test_score  \
+0                                        1         0.974209   
+1                                        3         0.981616   
+2                                        5         0.977980   
+3                                        7         0.974276   
+4                                        9         0.974276   
+5                                       11         0.974276   
+6                                       13         0.977912   
+7                                       15         0.977912   
+
+   std_test_score  
+0        0.018939  
+1        0.011713  
+2        0.021286  
+3        0.014750  
+4        0.009237  
+5        0.014750  
+6        0.013895  
+7        0.013895  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -6653,17 +6286,10 @@ array(['Adelie'], dtype=object)
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & Adelie & Chinstrap & Gentoo \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1.0 & 0.0 & 0.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   Adelie  Chinstrap  Gentoo
+0     1.0        0.0     0.0
+\end{verbatim}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -6730,29 +6356,28 @@ Numérica(0-10) \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllllllllll@{}}
-  \toprule\noalign{}
-  & tipo & meses\_barrica & acided\_fija & acided\_volatil &
-  acido\_citrico & azucar\_residual & cloruro\_sodico &
-  dioxido\_azufre\_libre & dioxido\_azufre\_total & densidad & ph &
-  sulfatos & alcohol & calidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & blanco & 0 & 7.0 & 0.27 & 0.36 & 20.7 & 0.045 & 45.0 & 170.0 &
-  1.0010 & 3.00 & 0.45 & 8.8 & 6 \\
-  1 & blanco & 0 & 6.3 & 0.30 & 0.34 & 1.6 & 0.049 & 14.0 & 132.0 &
-  0.9940 & 3.30 & 0.49 & 9.5 & 6 \\
-  2 & blanco & 0 & 8.1 & 0.28 & 0.40 & 6.9 & 0.050 & 30.0 & 97.0 &
-  0.9951 & 3.26 & 0.44 & 10.1 & 6 \\
-  3 & blanco & 0 & 7.2 & 0.23 & 0.32 & 8.5 & 0.058 & 47.0 & 186.0 &
-  0.9956 & 3.19 & 0.40 & 9.9 & 6 \\
-  4 & blanco & 0 & 6.2 & 0.32 & 0.16 & 7.0 & 0.045 & 30.0 & 136.0 &
-  0.9949 & 3.18 & 0.47 & 9.6 & 6 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     tipo  meses_barrica  acided_fija  acided_volatil  acido_citrico  \
+0  blanco              0          7.0            0.27           0.36   
+1  blanco              0          6.3            0.30           0.34   
+2  blanco              0          8.1            0.28           0.40   
+3  blanco              0          7.2            0.23           0.32   
+4  blanco              0          6.2            0.32           0.16   
+
+   azucar_residual  cloruro_sodico  dioxido_azufre_libre  \
+0             20.7           0.045                  45.0   
+1              1.6           0.049                  14.0   
+2              6.9           0.050                  30.0   
+3              8.5           0.058                  47.0   
+4              7.0           0.045                  30.0   
+
+   dioxido_azufre_total  densidad    ph  sulfatos  alcohol  calidad  
+0                 170.0    1.0010  3.00      0.45      8.8        6  
+1                 132.0    0.9940  3.30      0.49      9.5        6  
+2                  97.0    0.9951  3.26      0.44     10.1        6  
+3                 186.0    0.9956  3.19      0.40      9.9        6  
+4                 136.0    0.9949  3.18      0.47      9.6        6  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -6766,45 +6391,39 @@ Numérica(0-10) \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  tipo & 5320 & 2 & blanco & 3961 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  meses\_barrica & 5320.0 & NaN & NaN & NaN & 1.231203 & 3.14432 & 0.0 &
-  0.0 & 0.0 & 0.0 & 24.0 \\
-  acided\_fija & 5320.0 & NaN & NaN & NaN & 7.215179 & 1.319671 & 3.8 &
-  6.4 & 7.0 & 7.7 & 15.9 \\
-  acided\_volatil & 5320.0 & NaN & NaN & NaN & 0.34413 & 0.168248 & 0.08
-  & 0.23 & 0.3 & 0.41 & 1.58 \\
-  acido\_citrico & 5320.0 & NaN & NaN & NaN & 0.318494 & 0.147157 & 0.0
-  & 0.24 & 0.31 & 0.4 & 1.66 \\
-  azucar\_residual & 5320.0 & NaN & NaN & NaN & 5.031989 & 4.407503 &
-  0.6 & 1.8 & 2.7 & 7.5 & 26.05 \\
-  cloruro\_sodico & 5320.0 & NaN & NaN & NaN & 0.05669 & 0.036863 &
-  0.009 & 0.038 & 0.047 & 0.066 & 0.611 \\
-  dioxido\_azufre\_libre & 5320.0 & NaN & NaN & NaN & 30.036654 &
-  17.805045 & 1.0 & 16.0 & 28.0 & 41.0 & 289.0 \\
-  dioxido\_azufre\_total & 5320.0 & NaN & NaN & NaN & 114.109023 &
-  56.774223 & 6.0 & 74.0 & 116.0 & 153.25 & 440.0 \\
-  densidad & 5320.0 & NaN & NaN & NaN & 0.994535 & 0.002966 & 0.98711 &
-  0.9922 & 0.99465 & 0.99677 & 1.03898 \\
-  ph & 5320.0 & NaN & NaN & NaN & 3.224664 & 0.160379 & 2.72 & 3.11 &
-  3.21 & 3.33 & 4.01 \\
-  sulfatos & 5320.0 & NaN & NaN & NaN & 0.533357 & 0.149743 & 0.22 &
-  0.43 & 0.51 & 0.6 & 2.0 \\
-  alcohol & 5320.0 & NaN & NaN & NaN & 10.549241 & 1.185933 & 8.0 & 9.5
-  & 10.4 & 11.4 & 14.9 \\
-  calidad & 5320.0 & NaN & NaN & NaN & 5.795677 & 0.879772 & 3.0 & 5.0 &
-  6.0 & 6.0 & 9.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                       count unique     top  freq        mean        std  \
+tipo                    5320      2  blanco  3961         NaN        NaN   
+meses_barrica         5320.0    NaN     NaN   NaN    1.231203    3.14432   
+acided_fija           5320.0    NaN     NaN   NaN    7.215179   1.319671   
+acided_volatil        5320.0    NaN     NaN   NaN     0.34413   0.168248   
+acido_citrico         5320.0    NaN     NaN   NaN    0.318494   0.147157   
+azucar_residual       5320.0    NaN     NaN   NaN    5.031989   4.407503   
+cloruro_sodico        5320.0    NaN     NaN   NaN     0.05669   0.036863   
+dioxido_azufre_libre  5320.0    NaN     NaN   NaN   30.036654  17.805045   
+dioxido_azufre_total  5320.0    NaN     NaN   NaN  114.109023  56.774223   
+densidad              5320.0    NaN     NaN   NaN    0.994535   0.002966   
+ph                    5320.0    NaN     NaN   NaN    3.224664   0.160379   
+sulfatos              5320.0    NaN     NaN   NaN    0.533357   0.149743   
+alcohol               5320.0    NaN     NaN   NaN   10.549241   1.185933   
+calidad               5320.0    NaN     NaN   NaN    5.795677   0.879772   
+
+                          min     25%      50%      75%      max  
+tipo                      NaN     NaN      NaN      NaN      NaN  
+meses_barrica             0.0     0.0      0.0      0.0     24.0  
+acided_fija               3.8     6.4      7.0      7.7     15.9  
+acided_volatil           0.08    0.23      0.3     0.41     1.58  
+acido_citrico             0.0    0.24     0.31      0.4     1.66  
+azucar_residual           0.6     1.8      2.7      7.5    26.05  
+cloruro_sodico          0.009   0.038    0.047    0.066    0.611  
+dioxido_azufre_libre      1.0    16.0     28.0     41.0    289.0  
+dioxido_azufre_total      6.0    74.0    116.0   153.25    440.0  
+densidad              0.98711  0.9922  0.99465  0.99677  1.03898  
+ph                       2.72    3.11     3.21     3.33     4.01  
+sulfatos                 0.22    0.43     0.51      0.6      2.0  
+alcohol                   8.0     9.5     10.4     11.4     14.9  
+calidad                   3.0     5.0      6.0      6.0      9.0  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -6850,22 +6469,19 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & acided\_fija & acided\_volatil & acido\_citrico & azucar\_residual &
-  cloruro\_sodico & dioxido\_azufre\_libre & dioxido\_azufre\_total &
-  densidad & ph & sulfatos & alcohol \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  mean & -0.0 & 0.0 & 0.0 & -0.0 & -0.0 & -0.0 & 0.0 & -0.0 & 0.0 & -0.0
-  & -0.0 \\
-  std & 1.0 & 1.0 & 1.0 & 1.0 & 1.0 & 1.0 & 1.0 & 1.0 & 1.0 & 1.0 &
-  1.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+      acided_fija  acided_volatil  acido_citrico  azucar_residual  \
+mean         -0.0             0.0            0.0             -0.0   
+std           1.0             1.0            1.0              1.0   
+
+      cloruro_sodico  dioxido_azufre_libre  dioxido_azufre_total  \
+mean            -0.0                  -0.0                   0.0   
+std              1.0                   1.0                   1.0   
+
+      densidad   ph  sulfatos  alcohol  
+mean      -0.0  0.0      -0.0     -0.0  
+std        1.0  1.0       1.0      1.0  
+\end{verbatim}
 
   En los modelos de \texttt{scikit-learn} haremos la normalización
   dentro de un \emph{pipeline} con \texttt{StandardScaler}.
@@ -6894,24 +6510,17 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & K & Exactitud & Desv. típica \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & 0.992248 & 0.002976 \\
-  1 & 3 & 0.992012 & 0.002395 \\
-  2 & 5 & 0.992012 & 0.003012 \\
-  3 & 7 & 0.990836 & 0.002672 \\
-  4 & 9 & 0.991542 & 0.002821 \\
-  5 & 11 & 0.991542 & 0.002821 \\
-  6 & 13 & 0.991777 & 0.002407 \\
-  7 & 15 & 0.991307 & 0.003332 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    K  Exactitud  Desv. típica
+0   1   0.992248      0.002976
+1   3   0.992012      0.002395
+2   5   0.992012      0.003012
+3   7   0.990836      0.002672
+4   9   0.991542      0.002821
+5  11   0.991542      0.002821
+6  13   0.991777      0.002407
+7  15   0.991307      0.003332
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -6927,25 +6536,27 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & param\_kneighborsclassifier\_\_n\_neighbors & mean\_test\_score &
-  std\_test\_score \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & 0.993186 & 0.003396 \\
-  1 & 3 & 0.992010 & 0.004100 \\
-  2 & 5 & 0.991775 & 0.003681 \\
-  3 & 7 & 0.991305 & 0.003334 \\
-  4 & 9 & 0.992010 & 0.002823 \\
-  5 & 11 & 0.991775 & 0.003528 \\
-  6 & 13 & 0.991539 & 0.003676 \\
-  7 & 15 & 0.991069 & 0.003615 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   param_kneighborsclassifier__n_neighbors  mean_test_score  \
+0                                        1         0.993186   
+1                                        3         0.992010   
+2                                        5         0.991775   
+3                                        7         0.991305   
+4                                        9         0.992010   
+5                                       11         0.991775   
+6                                       13         0.991539   
+7                                       15         0.991069   
+
+   std_test_score  
+0        0.003396  
+1        0.004100  
+2        0.003681  
+3        0.003334  
+4        0.002823  
+5        0.003528  
+6        0.003676  
+7        0.003615  
+\end{verbatim}
 
   La exactitud supera el 99\% para cualquier valor de \(K\): el tipo de
   vino es muy fácil de distinguir a partir de su composición química.
@@ -7249,28 +6860,21 @@ contienen son:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllllllll@{}}
-  \toprule\noalign{}
-  & Edad & Sexo & DolorPecho & PresionArterial & Colesterol & Glucemia &
-  Electro & Pulsaciones & AnginaEjercicio & DepresionST & PendienteST &
-  Infarto \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 40 & H & ATA & 140 & 289 & 0 & Normal & 172 & N & 0.0 & Ascendente
-  & 0 \\
-  1 & 49 & M & NAP & 160 & 180 & 0 & Normal & 156 & N & 1.0 & Plano &
-  1 \\
-  2 & 37 & H & ATA & 130 & 283 & 0 & ST & 98 & N & 0.0 & Ascendente &
-  0 \\
-  3 & 48 & M & ASY & 138 & 214 & 0 & Normal & 108 & S & 1.5 & Plano &
-  1 \\
-  4 & 54 & H & NAP & 150 & 195 & 0 & Normal & 122 & N & 0.0 & Ascendente
-  & 0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   Edad Sexo DolorPecho  PresionArterial  Colesterol  Glucemia Electro  \
+0    40    H        ATA              140         289         0  Normal   
+1    49    M        NAP              160         180         0  Normal   
+2    37    H        ATA              130         283         0      ST   
+3    48    M        ASY              138         214         0  Normal   
+4    54    H        NAP              150         195         0  Normal   
+
+   Pulsaciones AnginaEjercicio  DepresionST PendienteST  Infarto  
+0          172               N          0.0  Ascendente        0  
+1          156               N          1.0       Plano        1  
+2           98               N          0.0  Ascendente        0  
+3          108               S          1.5       Plano        1  
+4          122               N          0.0  Ascendente        0  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -7336,40 +6940,35 @@ memory usage: 80.0+ KB
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Edad & 918.0 & NaN & NaN & NaN & 53.510893 & 9.432617 & 28.0 & 47.0 &
-  54.0 & 60.0 & 77.0 \\
-  Sexo & 918 & 2 & H & 725 & NaN & NaN & NaN & NaN & NaN & NaN & NaN \\
-  DolorPecho & 918 & 4 & ASY & 496 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  PresionArterial & 918.0 & NaN & NaN & NaN & 132.396514 & 18.514154 &
-  0.0 & 120.0 & 130.0 & 140.0 & 200.0 \\
-  Colesterol & 918.0 & NaN & NaN & NaN & 198.799564 & 109.384145 & 0.0 &
-  173.25 & 223.0 & 267.0 & 603.0 \\
-  Glucemia & 918.0 & NaN & NaN & NaN & 0.233115 & 0.423046 & 0.0 & 0.0 &
-  0.0 & 0.0 & 1.0 \\
-  Electro & 918 & 3 & Normal & 552 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Pulsaciones & 918.0 & NaN & NaN & NaN & 136.809368 & 25.460334 & 60.0
-  & 120.0 & 138.0 & 156.0 & 202.0 \\
-  AnginaEjercicio & 918 & 2 & N & 547 & NaN & NaN & NaN & NaN & NaN &
-  NaN & NaN \\
-  DepresionST & 918.0 & NaN & NaN & NaN & 0.887364 & 1.06657 & -2.6 &
-  0.0 & 0.6 & 1.5 & 6.2 \\
-  PendienteST & 918 & 3 & Plano & 460 & NaN & NaN & NaN & NaN & NaN &
-  NaN & NaN \\
-  Infarto & 918 & 2 & Sí & 508 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                 count unique     top freq        mean         std   min  \
+Edad             918.0    NaN     NaN  NaN   53.510893    9.432617  28.0   
+Sexo               918      2       H  725         NaN         NaN   NaN   
+DolorPecho         918      4     ASY  496         NaN         NaN   NaN   
+PresionArterial  918.0    NaN     NaN  NaN  132.396514   18.514154   0.0   
+Colesterol       918.0    NaN     NaN  NaN  198.799564  109.384145   0.0   
+Glucemia         918.0    NaN     NaN  NaN    0.233115    0.423046   0.0   
+Electro            918      3  Normal  552         NaN         NaN   NaN   
+Pulsaciones      918.0    NaN     NaN  NaN  136.809368   25.460334  60.0   
+AnginaEjercicio    918      2       N  547         NaN         NaN   NaN   
+DepresionST      918.0    NaN     NaN  NaN    0.887364     1.06657  -2.6   
+PendienteST        918      3   Plano  460         NaN         NaN   NaN   
+Infarto            918      2      Sí  508         NaN         NaN   NaN   
+
+                    25%    50%    75%    max  
+Edad               47.0   54.0   60.0   77.0  
+Sexo                NaN    NaN    NaN    NaN  
+DolorPecho          NaN    NaN    NaN    NaN  
+PresionArterial   120.0  130.0  140.0  200.0  
+Colesterol       173.25  223.0  267.0  603.0  
+Glucemia            0.0    0.0    0.0    1.0  
+Electro             NaN    NaN    NaN    NaN  
+Pulsaciones       120.0  138.0  156.0  202.0  
+AnginaEjercicio     NaN    NaN    NaN    NaN  
+DepresionST         0.0    0.6    1.5    6.2  
+PendienteST         NaN    NaN    NaN    NaN  
+Infarto             NaN    NaN    NaN    NaN  
+\end{verbatim}
 
   Las variables \texttt{Edad}, \texttt{PresionArterial},
   \texttt{Colesterol}, \texttt{Pulsaciones} y \texttt{DepresionST} son
@@ -7819,21 +7418,14 @@ Especificidad: 0.8902
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & Profundidad & Mín. casos & Exactitud \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  10 & 4 & 20 & 0.844665 \\
-  8 & 4 & 2 & 0.844665 \\
-  9 & 4 & 10 & 0.844665 \\
-  13 & 5 & 10 & 0.844646 \\
-  14 & 5 & 20 & 0.843286 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    Profundidad  Mín. casos  Exactitud
+10            4          20   0.844665
+8             4           2   0.844665
+9             4          10   0.844665
+13            5          10   0.844646
+14            5          20   0.843286
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -7854,22 +7446,21 @@ Especificidad: 0.8902
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & param\_max\_depth & param\_ccp\_alpha & param\_min\_samples\_split &
-  mean\_test\_score \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  8 & 5 & 0.000 & 2 & 0.833799 \\
-  24 & 5 & 0.002 & 2 & 0.833799 \\
-  25 & 5 & 0.002 & 10 & 0.832429 \\
-  9 & 5 & 0.000 & 10 & 0.832429 \\
-  10 & 5 & 0.000 & 20 & 0.832420 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    param_max_depth  param_ccp_alpha  param_min_samples_split  \
+8                 5            0.000                        2   
+24                5            0.002                        2   
+25                5            0.002                       10   
+9                 5            0.000                       10   
+10                5            0.000                       20   
+
+    mean_test_score  
+8          0.833799  
+24         0.833799  
+25         0.832429  
+9          0.832429  
+10         0.832420  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -8167,25 +7758,18 @@ dtype: float64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & Variables por división & Mín. casos & Exactitud & AUC \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  1 & 2 & 10 & 0.885500 & 0.933879 \\
-  0 & 2 & 2 & 0.877309 & 0.932125 \\
-  2 & 2 & 20 & 0.875958 & 0.932096 \\
-  8 & 8 & 20 & 0.873236 & 0.931111 \\
-  4 & 4 & 10 & 0.871876 & 0.931934 \\
-  5 & 4 & 20 & 0.871867 & 0.932862 \\
-  3 & 4 & 2 & 0.866415 & 0.927958 \\
-  6 & 8 & 2 & 0.863694 & 0.927456 \\
-  7 & 8 & 10 & 0.860992 & 0.930553 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   Variables por división  Mín. casos  Exactitud       AUC
+1                       2          10   0.885500  0.933879
+0                       2           2   0.877309  0.932125
+2                       2          20   0.875958  0.932096
+8                       8          20   0.873236  0.931111
+4                       4          10   0.871876  0.931934
+5                       4          20   0.871867  0.932862
+3                       4           2   0.866415  0.927958
+6                       8           2   0.863694  0.927456
+7                       8          10   0.860992  0.930553
+\end{verbatim}
 
   \section{scikit-learn}
 
@@ -8203,22 +7787,21 @@ dtype: float64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & param\_max\_features & param\_min\_samples\_split &
-  mean\_test\_accuracy & mean\_test\_roc\_auc \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  1 & 1 & 5 & 0.876060 & 0.926323 \\
-  12 & 3 & 10 & 0.876041 & 0.928539 \\
-  6 & 2 & 5 & 0.874699 & 0.928652 \\
-  7 & 2 & 10 & 0.874681 & 0.928536 \\
-  17 & 4 & 10 & 0.874672 & 0.928986 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+    param_max_features  param_min_samples_split  mean_test_accuracy  \
+1                    1                        5            0.876060   
+12                   3                       10            0.876041   
+6                    2                        5            0.874699   
+7                    2                       10            0.874681   
+17                   4                       10            0.874672   
+
+    mean_test_roc_auc  
+1            0.926323  
+12           0.928539  
+6            0.928652  
+7            0.928536  
+17           0.928986  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -8352,30 +7935,23 @@ pudo jugar al tenis o no.
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllll@{}}
-  \toprule\noalign{}
-  & Cielo & Temperatura & Humedad & Viento & Tenis \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Soleado & Caluroso & Alta & Suave & No \\
-  1 & Soleado & Caluroso & Alta & Fuerte & No \\
-  2 & Nublado & Caluroso & Alta & Suave & Sí \\
-  3 & Lluvioso & Moderado & Alta & Suave & Sí \\
-  4 & Lluvioso & Frío & Normal & Suave & Sí \\
-  5 & Lluvioso & Frío & Normal & Fuerte & No \\
-  6 & Nublado & Frío & Normal & Fuerte & Sí \\
-  7 & Soleado & Moderado & Alta & Suave & No \\
-  8 & Soleado & Frío & Normal & Suave & Sí \\
-  9 & Lluvioso & Moderado & Normal & Suave & Sí \\
-  10 & Soleado & Moderado & Normal & Fuerte & Sí \\
-  11 & Nublado & Moderado & Alta & Fuerte & Sí \\
-  12 & Nublado & Caluroso & Normal & Suave & Sí \\
-  13 & Lluvioso & Moderado & Alta & Fuerte & No \\
-  \end{longtable}
-  }
+\begin{verbatim}
+       Cielo Temperatura Humedad  Viento Tenis
+0    Soleado    Caluroso    Alta   Suave    No
+1    Soleado    Caluroso    Alta  Fuerte    No
+2    Nublado    Caluroso    Alta   Suave    Sí
+3   Lluvioso    Moderado    Alta   Suave    Sí
+4   Lluvioso        Frío  Normal   Suave    Sí
+5   Lluvioso        Frío  Normal  Fuerte    No
+6    Nublado        Frío  Normal  Fuerte    Sí
+7    Soleado    Moderado    Alta   Suave    No
+8    Soleado        Frío  Normal   Suave    Sí
+9   Lluvioso    Moderado  Normal   Suave    Sí
+10   Soleado    Moderado  Normal  Fuerte    Sí
+11   Nublado    Moderado    Alta  Fuerte    Sí
+12   Nublado    Caluroso  Normal   Suave    Sí
+13  Lluvioso    Moderado    Alta  Fuerte    No
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -8640,22 +8216,21 @@ variables:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & Especie & Isla & Longitud\_pico & Profundidad\_pico & Longitud\_ala
-  & Peso & Sexo \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Adelie & Torgersen & 39.1 & 18.7 & 181.0 & 3750.0 & macho \\
-  1 & Adelie & Torgersen & 39.5 & 17.4 & 186.0 & 3800.0 & hembra \\
-  2 & Adelie & Torgersen & 40.3 & 18.0 & 195.0 & 3250.0 & hembra \\
-  3 & Adelie & Torgersen & NaN & NaN & NaN & NaN & NaN \\
-  4 & Adelie & Torgersen & 36.7 & 19.3 & 193.0 & 3450.0 & hembra \\
-  \end{longtable}
-  }
+\begin{verbatim}
+  Especie       Isla  Longitud_pico  Profundidad_pico  Longitud_ala  \
+0  Adelie  Torgersen           39.1              18.7         181.0   
+1  Adelie  Torgersen           39.5              17.4         186.0   
+2  Adelie  Torgersen           40.3              18.0         195.0   
+3  Adelie  Torgersen            NaN               NaN           NaN   
+4  Adelie  Torgersen           36.7              19.3         193.0   
+
+     Peso    Sexo  
+0  3750.0   macho  
+1  3800.0  hembra  
+2  3250.0  hembra  
+3     NaN     NaN  
+4  3450.0  hembra  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -8862,20 +8437,13 @@ Umbral óptimo: 42.349999999999994 mm, reducción: 0.3079
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  Predicción & Adelie & Chinstrap & Gentoo \\
-  Real & & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Adelie & 35 & 0 & 0 \\
-  Chinstrap & 1 & 13 & 0 \\
-  Gentoo & 0 & 0 & 35 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+Predicción  Adelie  Chinstrap  Gentoo
+Real                                 
+Adelie          35          0       0
+Chinstrap        1         13       0
+Gentoo           0          0      35
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -8937,29 +8505,28 @@ describen en la Ejercicio~\ref{exr-arboles-decision-vinos}).
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllllllllll@{}}
-  \toprule\noalign{}
-  & tipo & meses\_barrica & acided\_fija & acided\_volatil &
-  acido\_citrico & azucar\_residual & cloruro\_sodico &
-  dioxido\_azufre\_libre & dioxido\_azufre\_total & densidad & ph &
-  sulfatos & alcohol & calidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & blanco & 0 & 7.0 & 0.27 & 0.36 & 20.7 & 0.045 & 45.0 & 170.0 &
-  1.0010 & 3.00 & 0.45 & 8.8 & 6 \\
-  1 & blanco & 0 & 6.3 & 0.30 & 0.34 & 1.6 & 0.049 & 14.0 & 132.0 &
-  0.9940 & 3.30 & 0.49 & 9.5 & 6 \\
-  2 & blanco & 0 & 8.1 & 0.28 & 0.40 & 6.9 & 0.050 & 30.0 & 97.0 &
-  0.9951 & 3.26 & 0.44 & 10.1 & 6 \\
-  3 & blanco & 0 & 7.2 & 0.23 & 0.32 & 8.5 & 0.058 & 47.0 & 186.0 &
-  0.9956 & 3.19 & 0.40 & 9.9 & 6 \\
-  4 & blanco & 0 & 6.2 & 0.32 & 0.16 & 7.0 & 0.045 & 30.0 & 136.0 &
-  0.9949 & 3.18 & 0.47 & 9.6 & 6 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     tipo  meses_barrica  acided_fija  acided_volatil  acido_citrico  \
+0  blanco              0          7.0            0.27           0.36   
+1  blanco              0          6.3            0.30           0.34   
+2  blanco              0          8.1            0.28           0.40   
+3  blanco              0          7.2            0.23           0.32   
+4  blanco              0          6.2            0.32           0.16   
+
+   azucar_residual  cloruro_sodico  dioxido_azufre_libre  \
+0             20.7           0.045                  45.0   
+1              1.6           0.049                  14.0   
+2              6.9           0.050                  30.0   
+3              8.5           0.058                  47.0   
+4              7.0           0.045                  30.0   
+
+   dioxido_azufre_total  densidad    ph  sulfatos  alcohol  calidad  
+0                 170.0    1.0010  3.00      0.45      8.8        6  
+1                 132.0    0.9940  3.30      0.49      9.5        6  
+2                  97.0    0.9951  3.26      0.44     10.1        6  
+3                 186.0    0.9956  3.19      0.40      9.9        6  
+4                 136.0    0.9949  3.18      0.47      9.6        6  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -9228,25 +8795,18 @@ dtype: float64
 {'max_depth': 5}
 \end{verbatim}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llll@{}}
-  \toprule\noalign{}
-  & param\_max\_depth & mean\_test\_score & std\_test\_score \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 2 & 0.836278 & 0.003111 \\
-  1 & 3 & 0.836278 & 0.003111 \\
-  2 & 4 & 0.851880 & 0.007270 \\
-  3 & 5 & 0.853571 & 0.006917 \\
-  4 & 6 & 0.845301 & 0.006767 \\
-  5 & 7 & 0.852068 & 0.003693 \\
-  6 & 8 & 0.848496 & 0.007850 \\
-  7 & 9 & 0.836278 & 0.007362 \\
-  8 & 10 & 0.836090 & 0.006528 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   param_max_depth  mean_test_score  std_test_score
+0                2         0.836278        0.003111
+1                3         0.836278        0.003111
+2                4         0.851880        0.007270
+3                5         0.853571        0.006917
+4                6         0.845301        0.006767
+5                7         0.852068        0.003693
+6                8         0.848496        0.007850
+7                9         0.836278        0.007362
+8               10         0.836090        0.006528
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -9341,26 +8901,19 @@ dtype: float64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & P(no bueno) & P(bueno) & Predicción & Real \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 0.983888 & 0.016112 & 0 & 0 \\
-  1 & 0.983888 & 0.016112 & 0 & 0 \\
-  2 & 0.983888 & 0.016112 & 0 & 0 \\
-  3 & 0.983888 & 0.016112 & 0 & 0 \\
-  4 & 0.983888 & 0.016112 & 0 & 0 \\
-  5 & 0.613586 & 0.386414 & 0 & 0 \\
-  6 & 0.924242 & 0.075758 & 0 & 0 \\
-  7 & 0.983888 & 0.016112 & 0 & 0 \\
-  8 & 0.459459 & 0.540541 & 1 & 0 \\
-  9 & 0.613586 & 0.386414 & 0 & 1 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   P(no bueno)  P(bueno)  Predicción  Real
+0     0.983888  0.016112           0     0
+1     0.983888  0.016112           0     0
+2     0.983888  0.016112           0     0
+3     0.983888  0.016112           0     0
+4     0.983888  0.016112           0     0
+5     0.613586  0.386414           0     0
+6     0.924242  0.075758           0     0
+7     0.983888  0.016112           0     0
+8     0.459459  0.540541           1     0
+9     0.613586  0.386414           0     1
+\end{verbatim}
 
   \end{tcolorbox}
 \end{enumerate}
@@ -9596,28 +9149,21 @@ son:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & Diagnostico & Radio & Textura & Perimetro & Area & Suavidad &
-  Compacidad & Concavidad & Puntos\_Concavos & Simetria &
-  Irregularidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & M & 17.99 & 10.38 & 122.80 & 1001.0 & 0.11840 & 0.27760 & 0.3001 &
-  0.14710 & 0.2419 & 0.07871 \\
-  1 & M & 20.57 & 17.77 & 132.90 & 1326.0 & 0.08474 & 0.07864 & 0.0869 &
-  0.07017 & 0.1812 & 0.05667 \\
-  2 & M & 19.69 & 21.25 & 130.00 & 1203.0 & 0.10960 & 0.15990 & 0.1974 &
-  0.12790 & 0.2069 & 0.05999 \\
-  3 & M & 11.42 & 20.38 & 77.58 & 386.1 & 0.14250 & 0.28390 & 0.2414 &
-  0.10520 & 0.2597 & 0.09744 \\
-  4 & M & 20.29 & 14.34 & 135.10 & 1297.0 & 0.10030 & 0.13280 & 0.1980 &
-  0.10430 & 0.1809 & 0.05883 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+  Diagnostico  Radio  Textura  Perimetro    Area  Suavidad  Compacidad  \
+0           M  17.99    10.38     122.80  1001.0   0.11840     0.27760   
+1           M  20.57    17.77     132.90  1326.0   0.08474     0.07864   
+2           M  19.69    21.25     130.00  1203.0   0.10960     0.15990   
+3           M  11.42    20.38      77.58   386.1   0.14250     0.28390   
+4           M  20.29    14.34     135.10  1297.0   0.10030     0.13280   
+
+   Concavidad  Puntos_Concavos  Simetria  Irregularidad  
+0      0.3001          0.14710    0.2419        0.07871  
+1      0.0869          0.07017    0.1812        0.05667  
+2      0.1974          0.12790    0.2069        0.05999  
+3      0.2414          0.10520    0.2597        0.09744  
+4      0.1980          0.10430    0.1809        0.05883  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -9631,39 +9177,33 @@ son:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  Diagnostico & 569 & 2 & B & 357 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  Radio & 569.0 & NaN & NaN & NaN & 14.127292 & 3.524049 & 6.981 & 11.7
-  & 13.37 & 15.78 & 28.11 \\
-  Textura & 569.0 & NaN & NaN & NaN & 19.289649 & 4.301036 & 9.71 &
-  16.17 & 18.84 & 21.8 & 39.28 \\
-  Perimetro & 569.0 & NaN & NaN & NaN & 91.969033 & 24.298981 & 43.79 &
-  75.17 & 86.24 & 104.1 & 188.5 \\
-  Area & 569.0 & NaN & NaN & NaN & 654.889104 & 351.914129 & 143.5 &
-  420.3 & 551.1 & 782.7 & 2501.0 \\
-  Suavidad & 569.0 & NaN & NaN & NaN & 0.09636 & 0.014064 & 0.05263 &
-  0.08637 & 0.09587 & 0.1053 & 0.1634 \\
-  Compacidad & 569.0 & NaN & NaN & NaN & 0.104341 & 0.052813 & 0.01938 &
-  0.06492 & 0.09263 & 0.1304 & 0.3454 \\
-  Concavidad & 569.0 & NaN & NaN & NaN & 0.088799 & 0.07972 & 0.0 &
-  0.02956 & 0.06154 & 0.1307 & 0.4268 \\
-  Puntos\_Concavos & 569.0 & NaN & NaN & NaN & 0.048919 & 0.038803 & 0.0
-  & 0.02031 & 0.0335 & 0.074 & 0.2012 \\
-  Simetria & 569.0 & NaN & NaN & NaN & 0.181162 & 0.027414 & 0.106 &
-  0.1619 & 0.1792 & 0.1957 & 0.304 \\
-  Irregularidad & 569.0 & NaN & NaN & NaN & 0.062798 & 0.00706 & 0.04996
-  & 0.0577 & 0.06154 & 0.06612 & 0.09744 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                 count unique  top freq        mean         std      min  \
+Diagnostico        569      2    B  357         NaN         NaN      NaN   
+Radio            569.0    NaN  NaN  NaN   14.127292    3.524049    6.981   
+Textura          569.0    NaN  NaN  NaN   19.289649    4.301036     9.71   
+Perimetro        569.0    NaN  NaN  NaN   91.969033   24.298981    43.79   
+Area             569.0    NaN  NaN  NaN  654.889104  351.914129    143.5   
+Suavidad         569.0    NaN  NaN  NaN     0.09636    0.014064  0.05263   
+Compacidad       569.0    NaN  NaN  NaN    0.104341    0.052813  0.01938   
+Concavidad       569.0    NaN  NaN  NaN    0.088799     0.07972      0.0   
+Puntos_Concavos  569.0    NaN  NaN  NaN    0.048919    0.038803      0.0   
+Simetria         569.0    NaN  NaN  NaN    0.181162    0.027414    0.106   
+Irregularidad    569.0    NaN  NaN  NaN    0.062798     0.00706  0.04996   
+
+                     25%      50%      75%      max  
+Diagnostico          NaN      NaN      NaN      NaN  
+Radio               11.7    13.37    15.78    28.11  
+Textura            16.17    18.84     21.8    39.28  
+Perimetro          75.17    86.24    104.1    188.5  
+Area               420.3    551.1    782.7   2501.0  
+Suavidad         0.08637  0.09587   0.1053   0.1634  
+Compacidad       0.06492  0.09263   0.1304   0.3454  
+Concavidad       0.02956  0.06154   0.1307   0.4268  
+Puntos_Concavos  0.02031   0.0335    0.074   0.2012  
+Simetria          0.1619   0.1792   0.1957    0.304  
+Irregularidad     0.0577  0.06154  0.06612  0.09744  
+\end{verbatim}
 
 \begin{Shaded}
 \begin{Highlighting}[]
@@ -9874,18 +9414,11 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & época & entrenamiento \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 1 & 0.372952 \\
-  1 & 2 & 0.237262 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   época  entrenamiento
+0      1       0.372952
+1      2       0.237262
+\end{verbatim}
 
   La red tiene \(10\times 10 + 10\) pesos en la capa oculta y \(10 + 1\)
   en la de salida, es decir, 121 parámetros en total.
@@ -10006,18 +9539,11 @@ Model: "sequential"
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lll@{}}
-  \toprule\noalign{}
-  & accuracy & loss \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 0.806593 & 0.510600 \\
-  1 & 0.920879 & 0.257695 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   accuracy      loss
+0  0.806593  0.510600
+1  0.920879  0.257695
+\end{verbatim}
 
   Con el motor de PyTorch, cada capa \texttt{Dense} guarda sus pesos en
   tensores de PyTorch, que podemos inspeccionar.
@@ -10308,29 +9834,28 @@ Numérica(0-10) \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllllllllll@{}}
-  \toprule\noalign{}
-  & tipo & meses\_barrica & acided\_fija & acided\_volatil &
-  acido\_citrico & azucar\_residual & cloruro\_sodico &
-  dioxido\_azufre\_libre & dioxido\_azufre\_total & densidad & ph &
-  sulfatos & alcohol & calidad \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & blanco & 0 & 7.0 & 0.27 & 0.36 & 20.7 & 0.045 & 45.0 & 170.0 &
-  1.0010 & 3.00 & 0.45 & 8.8 & 6 \\
-  1 & blanco & 0 & 6.3 & 0.30 & 0.34 & 1.6 & 0.049 & 14.0 & 132.0 &
-  0.9940 & 3.30 & 0.49 & 9.5 & 6 \\
-  2 & blanco & 0 & 8.1 & 0.28 & 0.40 & 6.9 & 0.050 & 30.0 & 97.0 &
-  0.9951 & 3.26 & 0.44 & 10.1 & 6 \\
-  3 & blanco & 0 & 7.2 & 0.23 & 0.32 & 8.5 & 0.058 & 47.0 & 186.0 &
-  0.9956 & 3.19 & 0.40 & 9.9 & 6 \\
-  4 & blanco & 0 & 6.2 & 0.32 & 0.16 & 7.0 & 0.045 & 30.0 & 136.0 &
-  0.9949 & 3.18 & 0.47 & 9.6 & 6 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     tipo  meses_barrica  acided_fija  acided_volatil  acido_citrico  \
+0  blanco              0          7.0            0.27           0.36   
+1  blanco              0          6.3            0.30           0.34   
+2  blanco              0          8.1            0.28           0.40   
+3  blanco              0          7.2            0.23           0.32   
+4  blanco              0          6.2            0.32           0.16   
+
+   azucar_residual  cloruro_sodico  dioxido_azufre_libre  \
+0             20.7           0.045                  45.0   
+1              1.6           0.049                  14.0   
+2              6.9           0.050                  30.0   
+3              8.5           0.058                  47.0   
+4              7.0           0.045                  30.0   
+
+   dioxido_azufre_total  densidad    ph  sulfatos  alcohol  calidad  
+0                 170.0    1.0010  3.00      0.45      8.8        6  
+1                 132.0    0.9940  3.30      0.49      9.5        6  
+2                  97.0    0.9951  3.26      0.44     10.1        6  
+3                 186.0    0.9956  3.19      0.40      9.9        6  
+4                 136.0    0.9949  3.18      0.47      9.6        6  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -10344,45 +9869,39 @@ Numérica(0-10) \\
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllll@{}}
-  \toprule\noalign{}
-  & count & unique & top & freq & mean & std & min & 25\% & 50\% & 75\%
-  & max \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  tipo & 5320 & 2 & blanco & 3961 & NaN & NaN & NaN & NaN & NaN & NaN &
-  NaN \\
-  meses\_barrica & 5320.0 & NaN & NaN & NaN & 1.231203 & 3.14432 & 0.0 &
-  0.0 & 0.0 & 0.0 & 24.0 \\
-  acided\_fija & 5320.0 & NaN & NaN & NaN & 7.215179 & 1.319671 & 3.8 &
-  6.4 & 7.0 & 7.7 & 15.9 \\
-  acided\_volatil & 5320.0 & NaN & NaN & NaN & 0.34413 & 0.168248 & 0.08
-  & 0.23 & 0.3 & 0.41 & 1.58 \\
-  acido\_citrico & 5320.0 & NaN & NaN & NaN & 0.318494 & 0.147157 & 0.0
-  & 0.24 & 0.31 & 0.4 & 1.66 \\
-  azucar\_residual & 5320.0 & NaN & NaN & NaN & 5.031989 & 4.407503 &
-  0.6 & 1.8 & 2.7 & 7.5 & 26.05 \\
-  cloruro\_sodico & 5320.0 & NaN & NaN & NaN & 0.05669 & 0.036863 &
-  0.009 & 0.038 & 0.047 & 0.066 & 0.611 \\
-  dioxido\_azufre\_libre & 5320.0 & NaN & NaN & NaN & 30.036654 &
-  17.805045 & 1.0 & 16.0 & 28.0 & 41.0 & 289.0 \\
-  dioxido\_azufre\_total & 5320.0 & NaN & NaN & NaN & 114.109023 &
-  56.774223 & 6.0 & 74.0 & 116.0 & 153.25 & 440.0 \\
-  densidad & 5320.0 & NaN & NaN & NaN & 0.994535 & 0.002966 & 0.98711 &
-  0.9922 & 0.99465 & 0.99677 & 1.03898 \\
-  ph & 5320.0 & NaN & NaN & NaN & 3.224664 & 0.160379 & 2.72 & 3.11 &
-  3.21 & 3.33 & 4.01 \\
-  sulfatos & 5320.0 & NaN & NaN & NaN & 0.533357 & 0.149743 & 0.22 &
-  0.43 & 0.51 & 0.6 & 2.0 \\
-  alcohol & 5320.0 & NaN & NaN & NaN & 10.549241 & 1.185933 & 8.0 & 9.5
-  & 10.4 & 11.4 & 14.9 \\
-  calidad & 5320.0 & NaN & NaN & NaN & 5.795677 & 0.879772 & 3.0 & 5.0 &
-  6.0 & 6.0 & 9.0 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+                       count unique     top  freq        mean        std  \
+tipo                    5320      2  blanco  3961         NaN        NaN   
+meses_barrica         5320.0    NaN     NaN   NaN    1.231203    3.14432   
+acided_fija           5320.0    NaN     NaN   NaN    7.215179   1.319671   
+acided_volatil        5320.0    NaN     NaN   NaN     0.34413   0.168248   
+acido_citrico         5320.0    NaN     NaN   NaN    0.318494   0.147157   
+azucar_residual       5320.0    NaN     NaN   NaN    5.031989   4.407503   
+cloruro_sodico        5320.0    NaN     NaN   NaN     0.05669   0.036863   
+dioxido_azufre_libre  5320.0    NaN     NaN   NaN   30.036654  17.805045   
+dioxido_azufre_total  5320.0    NaN     NaN   NaN  114.109023  56.774223   
+densidad              5320.0    NaN     NaN   NaN    0.994535   0.002966   
+ph                    5320.0    NaN     NaN   NaN    3.224664   0.160379   
+sulfatos              5320.0    NaN     NaN   NaN    0.533357   0.149743   
+alcohol               5320.0    NaN     NaN   NaN   10.549241   1.185933   
+calidad               5320.0    NaN     NaN   NaN    5.795677   0.879772   
+
+                          min     25%      50%      75%      max  
+tipo                      NaN     NaN      NaN      NaN      NaN  
+meses_barrica             0.0     0.0      0.0      0.0     24.0  
+acided_fija               3.8     6.4      7.0      7.7     15.9  
+acided_volatil           0.08    0.23      0.3     0.41     1.58  
+acido_citrico             0.0    0.24     0.31      0.4     1.66  
+azucar_residual           0.6     1.8      2.7      7.5    26.05  
+cloruro_sodico          0.009   0.038    0.047    0.066    0.611  
+dioxido_azufre_libre      1.0    16.0     28.0     41.0    289.0  
+dioxido_azufre_total      6.0    74.0    116.0   153.25    440.0  
+densidad              0.98711  0.9922  0.99465  0.99677  1.03898  
+ph                       2.72    3.11     3.21     3.33     4.01  
+sulfatos                 0.22    0.43     0.51      0.6      2.0  
+alcohol                   8.0     9.5     10.4     11.4     14.9  
+calidad                   3.0     5.0      6.0      6.0      9.0  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -10613,24 +10132,15 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & \multicolumn{2}{l}{%
-  Exactitud} & \multicolumn{2}{l@{}}{%
-  AUC} \\
-  & mean & std & mean & std \\
-  Neuronas & & & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  10 & 0.592572 & 0.027176 & 0.767606 & 0.015600 \\
-  15 & 0.592806 & 0.019868 & 0.773599 & 0.015840 \\
-  20 & 0.589049 & 0.017771 & 0.775547 & 0.017682 \\
-  25 & 0.589750 & 0.024215 & 0.773586 & 0.016402 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         Exactitud                 AUC          
+              mean       std      mean       std
+Neuronas                                        
+10        0.592572  0.027176  0.767606  0.015600
+15        0.592806  0.019868  0.773599  0.015840
+20        0.589049  0.017771  0.775547  0.017682
+25        0.589750  0.024215  0.773586  0.016402
+\end{verbatim}
 
   Observa que la función \texttt{entrenar\_modulo} aplicaba
   \texttt{squeeze(1)} a la salida de la red, pensando en el caso binario
@@ -10674,24 +10184,15 @@ Name: count, dtype: int64
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllll@{}}
-  \toprule\noalign{}
-  & \multicolumn{2}{l}{%
-  Exactitud} & \multicolumn{2}{l@{}}{%
-  AUC} \\
-  & mean & std & mean & std \\
-  Neuronas & & & & \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  10 & 0.590223 & 0.013938 & 0.766634 & 0.010476 \\
-  15 & 0.585994 & 0.021476 & 0.771959 & 0.015409 \\
-  20 & 0.595391 & 0.020123 & 0.774167 & 0.012356 \\
-  25 & 0.590461 & 0.013503 & 0.774749 & 0.010860 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+         Exactitud                 AUC          
+              mean       std      mean       std
+Neuronas                                        
+10        0.590223  0.013938  0.766634  0.010476
+15        0.585994  0.021476  0.771959  0.015409
+20        0.595391  0.020123  0.774167  0.012356
+25        0.590461  0.013503  0.774749  0.010860
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -10817,28 +10318,28 @@ ciudad.
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllllllllll@{}}
-  \toprule\noalign{}
-  & precio & area & dormitorios & baños & habitaciones & calleprincipal
-  & huespedes & sotano & calentador & climatizacion & garaje & centrico
-  & amueblado \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 13300000 & 7420 & 4 & 2 & 3 & si & no & no & no & si & 2 & si &
-  amueblado \\
-  1 & 12250000 & 8960 & 4 & 4 & 4 & si & no & no & no & si & 3 & no &
-  amueblado \\
-  2 & 12250000 & 9960 & 3 & 2 & 2 & si & no & si & no & no & 2 & si &
-  semi-amueblado \\
-  3 & 12215000 & 7500 & 4 & 2 & 2 & si & no & si & no & si & 3 & si &
-  amueblado \\
-  4 & 11410000 & 7420 & 4 & 1 & 2 & si & si & si & no & si & 2 & no &
-  amueblado \\
-  \end{longtable}
-  }
+\begin{verbatim}
+     precio  area  dormitorios  baños  habitaciones calleprincipal  \
+0  13300000  7420            4      2             3             si   
+1  12250000  8960            4      4             4             si   
+2  12250000  9960            3      2             2             si   
+3  12215000  7500            4      2             2             si   
+4  11410000  7420            4      1             2             si   
+
+  huespedes sotano calentador climatizacion  garaje centrico  \
+0        no     no         no            si       2       si   
+1        no     no         no            si       3       no   
+2        no     si         no            no       2       si   
+3        no     si         no            si       3       si   
+4        si     si         no            si       2       no   
+
+        amueblado  
+0       amueblado  
+1       amueblado  
+2  semi-amueblado  
+3       amueblado  
+4       amueblado  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -11357,23 +10858,21 @@ Coste final: 3.3553e+06
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}lllllllllllll@{}}
-  \toprule\noalign{}
-  & area & dormitorios & baños & habitaciones & calleprincipal &
-  huespedes & sotano & calentador & climatizacion & garaje & centrico &
-  amueblado \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & 7420 & 4 & 2 & 3 & 1.0 & 0.0 & 0.0 & 0.0 & 1.0 & 2 & 1.0 & 2 \\
-  1 & 8960 & 4 & 4 & 4 & 1.0 & 0.0 & 0.0 & 0.0 & 1.0 & 3 & 0.0 & 2 \\
-  2 & 9960 & 3 & 2 & 2 & 1.0 & 0.0 & 1.0 & 0.0 & 0.0 & 2 & 1.0 & 1 \\
-  3 & 7500 & 4 & 2 & 2 & 1.0 & 0.0 & 1.0 & 0.0 & 1.0 & 3 & 1.0 & 2 \\
-  4 & 7420 & 4 & 1 & 2 & 1.0 & 1.0 & 1.0 & 0.0 & 1.0 & 2 & 0.0 & 2 \\
-  \end{longtable}
-  }
+\begin{verbatim}
+   area  dormitorios  baños  habitaciones  calleprincipal  huespedes  \
+0  7420            4      2             3             1.0        0.0   
+1  8960            4      4             4             1.0        0.0   
+2  9960            3      2             2             1.0        0.0   
+3  7500            4      2             2             1.0        0.0   
+4  7420            4      1             2             1.0        1.0   
+
+   sotano  calentador  climatizacion  garaje  centrico  amueblado  
+0     0.0         0.0            1.0       2       1.0          2  
+1     0.0         0.0            1.0       3       0.0          2  
+2     1.0         0.0            0.0       2       1.0          1  
+3     1.0         0.0            1.0       3       1.0          2  
+4     1.0         0.0            1.0       2       0.0          2  
+\end{verbatim}
 
   \end{tcolorbox}
 \item
@@ -11500,22 +10999,21 @@ variables:
 \end{Highlighting}
 \end{Shaded}
 
-  {\def\LTcaptype{none} % do not increment counter
-  \begin{longtable}[]{@{}llllllll@{}}
-  \toprule\noalign{}
-  & Especie & Isla & Longitud\_pico & Profundidad\_pico & Longitud\_ala
-  & Peso & Sexo \\
-  \midrule\noalign{}
-  \endhead
-  \bottomrule\noalign{}
-  \endlastfoot
-  0 & Adelie & Torgersen & 39.1 & 18.7 & 181.0 & 3750.0 & macho \\
-  1 & Adelie & Torgersen & 39.5 & 17.4 & 186.0 & 3800.0 & hembra \\
-  2 & Adelie & Torgersen & 40.3 & 18.0 & 195.0 & 3250.0 & hembra \\
-  3 & Adelie & Torgersen & NaN & NaN & NaN & NaN & NaN \\
-  4 & Adelie & Torgersen & 36.7 & 19.3 & 193.0 & 3450.0 & hembra \\
-  \end{longtable}
-  }
+\begin{verbatim}
+  Especie       Isla  Longitud_pico  Profundidad_pico  Longitud_ala  \
+0  Adelie  Torgersen           39.1              18.7         181.0   
+1  Adelie  Torgersen           39.5              17.4         186.0   
+2  Adelie  Torgersen           40.3              18.0         195.0   
+3  Adelie  Torgersen            NaN               NaN           NaN   
+4  Adelie  Torgersen           36.7              19.3         193.0   
+
+     Peso    Sexo  
+0  3750.0   macho  
+1  3800.0  hembra  
+2  3250.0  hembra  
+3     NaN     NaN  
+4  3450.0  hembra  
+\end{verbatim}
 
   \end{tcolorbox}
 \item

@@ -505,7 +505,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 </div>
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="ef59959b" class="cell" data-execution_count="3">
+<div id="6e843c9f" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fibonacci(n):</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> np.zeros(n, dtype<span class="op">=</span>np.float32)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    a[<span class="dv">0</span>] <span class="op">=</span> a[<span class="dv">1</span>] <span class="op">=</span> <span class="dv">1</span></span>
@@ -535,7 +535,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Las capas recurrentes de PyTorch (con <code>batch_first=True</code>) y de Keras esperan las entradas en un tensor de dimensiones (secuencias, pasos, características). Aquí cada paso tiene una sola característica.</p>
-<div id="6c0e213f" class="cell" data-execution_count="4">
+<div id="21d44049" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> crear_secuencias(serie, tamaño):</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(serie) <span class="op">-</span> tamaño</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> np.stack([serie[i:i <span class="op">+</span> tamaño] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(n)])[:, :, <span class="va">None</span>]  <span class="co"># (n, tamaño, 1)</span></span>
@@ -573,7 +573,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <p>Con un estado oculto de tamaño 1, la neurona tiene solo dos pesos: <span class="math inline">\(w_x\)</span> para la entrada y <span class="math inline">\(w_h\)</span> para el estado. Recorremos los pasos de la secuencia con un bucle, actualizando el estado en cada paso: <span class="math inline">\(h_t = w_x x_t + w_h h_{t-1}\)</span>.</p>
-<div id="e1a26abe" class="cell" data-execution_count="5">
+<div id="3309b99c" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">1234</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>w_x <span class="op">=</span> torch.randn(<span class="dv">1</span>, requires_grad<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>w_h <span class="op">=</span> torch.randn(<span class="dv">1</span>, requires_grad<span class="op">=</span><span class="va">True</span>)</span>
@@ -594,7 +594,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 </div>
 <div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <p>La capa <code>SimpleRNN</code> admite cualquier función de activación.</p>
-<div id="9c6454bb" class="cell" data-execution_count="6">
+<div id="50e1b40f" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>keras.utils.set_random_seed(<span class="dv">1234</span>)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>rnn_keras <span class="op">=</span> keras.Sequential([</span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    keras.Input(shape<span class="op">=</span>(tamaño, <span class="dv">1</span>)),</span>
@@ -627,7 +627,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Tensores (desde cero)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Keras 3</a></li></ul>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
-<div id="300db9e3" class="cell" data-execution_count="7">
+<div id="ff86cda0" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>Xt_fib, Yt_fib <span class="op">=</span> torch.tensor(X_fib), torch.tensor(Y_fib)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> coste(X, Y):</span>
@@ -640,7 +640,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 </div>
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div id="66f265ed" class="cell" data-execution_count="8">
+<div id="9aa06165" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>rnn_keras.<span class="bu">compile</span>(optimizer<span class="op">=</span>keras.optimizers.Adam(learning_rate<span class="op">=</span><span class="fl">0.1</span>), loss<span class="op">=</span><span class="st">"mse"</span>)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>rnn_keras.evaluate(X_fib, Y_fib, verbose<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="7">
@@ -672,7 +672,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <p>El gradiente se propaga hacia atrás a través de todos los pasos de la secuencia (retropropagación a través del tiempo), y PyTorch lo calcula automáticamente.</p>
-<div id="56b40584" class="cell" data-execution_count="9">
+<div id="9c82f9ed" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>optimizador <span class="op">=</span> torch.optim.Adam([w_x, w_h], lr<span class="op">=</span><span class="fl">0.1</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>costes <span class="op">=</span> []</span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> epoca <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>):</span>
@@ -688,11 +688,11 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 </div>
 </div>
 <div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<div id="0f84f985" class="cell" data-execution_count="10">
+<div id="fd30e368" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>historial <span class="op">=</span> rnn_keras.fit(X_fib, Y_fib, epochs<span class="op">=</span><span class="dv">200</span>, batch_size<span class="op">=</span><span class="bu">len</span>(X_fib), verbose<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Coste final: </span><span class="sc">{</span>historial<span class="sc">.</span>history[<span class="st">'loss'</span>][<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Coste final: 10.4536</code></pre>
+<pre><code>Coste final: 10.4541</code></pre>
 </div>
 </div>
 </div>
@@ -714,7 +714,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="1c4b86fe" class="cell" data-execution_count="11">
+<div id="30e3811a" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>plt.plot(costes, label<span class="op">=</span><span class="st">"Desde cero"</span>)</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>plt.plot(historial.history[<span class="st">"loss"</span>], label<span class="op">=</span><span class="st">"Keras 3"</span>)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>plt.yscale(<span class="st">"log"</span>)</span>
@@ -725,7 +725,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-11-output-1.png" width="609" height="442" class="figure-img"></p>
+<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-11-output-1.png" width="607" height="441" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -747,7 +747,7 @@ h_t = f(W_{x} x_t + W_{h} h_{t-1} + b),
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Predecimos el término 30 a partir de los términos 26 a 29, que no se han usado en el entrenamiento.</p>
-<div id="1979374b" class="cell" data-execution_count="12">
+<div id="09212308" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fib30 <span class="op">=</span> fibonacci(<span class="dv">30</span>)</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>X_nuevo <span class="op">=</span> fib30[<span class="op">-</span>tamaño <span class="op">-</span> <span class="dv">1</span>:<span class="op">-</span><span class="dv">1</span>].reshape(<span class="dv">1</span>, tamaño, <span class="dv">1</span>)</span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
@@ -776,7 +776,7 @@ Término 30 de la sucesión de Fibonacci: 832040</code></pre>
 </div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="c8c46fec" class="cell" data-execution_count="13">
+<div id="c0252aa5" class="cell" data-execution_count="12">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Desde cero: w_x = </span><span class="sc">{</span>w_x<span class="sc">.</span>item()<span class="sc">:.4f}</span><span class="ss">, w_h = </span><span class="sc">{</span>w_h<span class="sc">.</span>item()<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Keras 3: w_x = </span><span class="sc">{</span>rnn_keras<span class="sc">.</span>get_weights()[<span class="dv">0</span>]<span class="sc">.</span>item()<span class="sc">:.4f}</span><span class="ss">, w_h = </span><span class="sc">{</span>rnn_keras<span class="sc">.</span>get_weights()[<span class="dv">1</span>]<span class="sc">.</span>item()<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -806,7 +806,7 @@ Keras 3: w_x = 1.7088, w_h = -0.0910</code></pre>
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="3f6fd342" class="cell" data-execution_count="14">
+<div id="a6a24bed" class="cell" data-execution_count="13">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"datos/stock.csv"</span>, parse_dates<span class="op">=</span>[<span class="st">"dia"</span>])</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>plt.plot(df[<span class="st">"dia"</span>], df[<span class="st">"precio"</span>])</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Día"</span>)</span>
@@ -816,7 +816,7 @@ Keras 3: w_x = 1.7088, w_h = -0.0910</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-14-output-1.png" width="619" height="459" class="figure-img"></p>
+<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-14-output-1.png" width="618" height="458" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -837,7 +837,7 @@ Keras 3: w_x = 1.7088, w_h = -0.0910</code></pre>
 </div>
 <div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="e5d9913d" class="cell" data-execution_count="15">
+<div id="2e9d3455" class="cell" data-execution_count="14">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>media, desv <span class="op">=</span> df[<span class="st">"precio"</span>].mean(), df[<span class="st">"precio"</span>].std()</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>serie <span class="op">=</span> ((df[<span class="st">"precio"</span>] <span class="op">-</span> media) <span class="op">/</span> desv).to_numpy(dtype<span class="op">=</span>np.float32)</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>serie[:<span class="dv">5</span>]</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -863,7 +863,7 @@ Keras 3: w_x = 1.7088, w_h = -0.0910</code></pre>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Reutilizamos la función <code>crear_secuencias</code> del ejercicio anterior.</p>
-<div id="e4f10a8b" class="cell" data-execution_count="16">
+<div id="314c4c63" class="cell" data-execution_count="15">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>X_s, Y_s <span class="op">=</span> crear_secuencias(serie, <span class="dv">50</span>)</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>X_s.shape, Y_s.shape</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="15">
@@ -887,7 +887,7 @@ Keras 3: w_x = 1.7088, w_h = -0.0910</code></pre>
 <div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>En las series temporales no se deben barajar los datos al dividirlos: el conjunto de prueba tiene que estar formado por las secuencias más recientes, para simular que predecimos el futuro a partir del pasado.</p>
-<div id="7b9fd069" class="cell" data-execution_count="17">
+<div id="427e886e" class="cell" data-execution_count="16">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>X_ent, Y_ent <span class="op">=</span> X_s[:<span class="dv">200</span>], Y_s[:<span class="dv">200</span>]</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>X_test, Y_test <span class="op">=</span> X_s[<span class="dv">200</span>:], Y_s[<span class="dv">200</span>:]</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>X_ent.shape, X_test.shape</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
@@ -916,7 +916,7 @@ Keras 3: w_x = 1.7088, w_h = -0.0910</code></pre>
 <div class="tab-content">
 <div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
 <p>La capa <code>nn.RNN</code> devuelve los estados ocultos de todos los pasos; nos quedamos con el último y se lo pasamos a la capa densa. Para combinar varias capas con un cálculo propio se define una clase que hereda de <a href="https://pytorch.org/docs/stable/generated/torch.nn.Module.html"><code>nn.Module</code></a> e implementa el método <code>forward</code>.</p>
-<div id="3f9c34cb" class="cell" data-execution_count="18">
+<div id="2dd8097b" class="cell" data-execution_count="17">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> RedRecurrente(nn.Module):</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_ocultas):</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
@@ -941,7 +941,7 @@ Número de parámetros: 4353</code></pre>
 </div>
 </div>
 <div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div id="f2f765fe" class="cell" data-execution_count="19">
+<div id="5b797c8c" class="cell" data-execution_count="18">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>keras.utils.set_random_seed(<span class="dv">1234</span>)</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>red_stock_keras <span class="op">=</span> keras.Sequential([</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>    keras.Input(shape<span class="op">=</span>(<span class="dv">50</span>, <span class="dv">1</span>)),</span>
@@ -999,7 +999,7 @@ Número de parámetros: 4353</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Keras 3</a></li></ul>
 <div class="tab-content">
 <div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
-<div id="ab261c64" class="cell" data-execution_count="20">
+<div id="d68de5ec" class="cell" data-execution_count="19">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Xt_ent, Yt_ent <span class="op">=</span> torch.tensor(X_ent), torch.tensor(Y_ent)</span>
 <span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>Xt_test, Yt_test <span class="op">=</span> torch.tensor(X_test), torch.tensor(Y_test)</span>
 <span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>coste_ecm <span class="op">=</span> nn.MSELoss()</span>
@@ -1011,11 +1011,11 @@ Número de parámetros: 4353</code></pre>
 </div>
 </div>
 <div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div id="c9fd5bff" class="cell" data-execution_count="21">
+<div id="88d68997" class="cell" data-execution_count="20">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>red_stock_keras.<span class="bu">compile</span>(optimizer<span class="op">=</span>keras.optimizers.Adam(learning_rate<span class="op">=</span><span class="fl">0.01</span>), loss<span class="op">=</span><span class="st">"mse"</span>)</span>
 <span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>red_stock_keras.evaluate(X_ent, Y_ent, verbose<span class="op">=</span><span class="dv">0</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="20">
-<pre><code>2.037470817565918</code></pre>
+<pre><code>2.0374696254730225</code></pre>
 </div>
 </div>
 </div>
@@ -1041,7 +1041,7 @@ Número de parámetros: 4353</code></pre>
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">PyTorch</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Keras 3</a></li></ul>
 <div class="tab-content">
 <div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
-<div id="b29e6019" class="cell" data-execution_count="22">
+<div id="357de354" class="cell" data-execution_count="21">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>optimizador <span class="op">=</span> torch.optim.Adam(red_stock.parameters(), lr<span class="op">=</span><span class="fl">0.01</span>)</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>costes_ent, costes_test <span class="op">=</span> [], []</span>
 <span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> epoca <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">300</span>):</span>
@@ -1054,17 +1054,17 @@ Número de parámetros: 4353</code></pre>
 <span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>        costes_test.append(coste_ecm(red_stock(Xt_test), Yt_test).item())</span>
 <span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Coste final en entrenamiento: </span><span class="sc">{</span>costes_ent[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">, en test: </span><span class="sc">{</span>costes_test[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Coste final en entrenamiento: 0.0643, en test: 0.0961</code></pre>
+<pre><code>Coste final en entrenamiento: 0.0740, en test: 0.2158</code></pre>
 </div>
 </div>
 </div>
 <div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div id="2b83dcc6" class="cell" data-execution_count="23">
+<div id="33ddbec5" class="cell" data-execution_count="22">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>historial <span class="op">=</span> red_stock_keras.fit(X_ent, Y_ent, epochs<span class="op">=</span><span class="dv">300</span>, batch_size<span class="op">=</span><span class="bu">len</span>(X_ent),</span>
 <span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>                                validation_data<span class="op">=</span>(X_test, Y_test), verbose<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Coste final en entrenamiento: </span><span class="sc">{</span>historial<span class="sc">.</span>history[<span class="st">'loss'</span>][<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">, en test: </span><span class="sc">{</span>historial<span class="sc">.</span>history[<span class="st">'val_loss'</span>][<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Coste final en entrenamiento: 0.0063, en test: 0.1636</code></pre>
+<pre><code>Coste final en entrenamiento: 0.0328, en test: 0.1539</code></pre>
 </div>
 </div>
 </div>
@@ -1086,7 +1086,7 @@ Número de parámetros: 4353</code></pre>
 </div>
 <div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="27f176c1" class="cell" data-execution_count="24">
+<div id="2290bcfc" class="cell" data-execution_count="23">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(costes_ent, label<span class="op">=</span><span class="st">"Entrenamiento"</span>)</span>
 <span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(costes_test, label<span class="op">=</span><span class="st">"Test"</span>)</span>
@@ -1103,7 +1103,7 @@ Número de parámetros: 4353</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-24-output-1.png" width="981" height="386" class="figure-img"></p>
+<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-24-output-1.png" width="980" height="386" class="figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1125,7 +1125,7 @@ Número de parámetros: 4353</code></pre>
 <div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Para cada uno de los 50 últimos días, la red predice el precio a partir de los 50 precios reales anteriores (predicción a un paso). Deshacemos la normalización para obtener los precios en euros.</p>
-<div id="b3d19d14" class="cell" data-execution_count="25">
+<div id="df06f3ec" class="cell" data-execution_count="24">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
 <span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    pred_torch <span class="op">=</span> red_stock(Xt_test).numpy().ravel() <span class="op">*</span> desv <span class="op">+</span> media</span>
 <span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>pred_keras <span class="op">=</span> red_stock_keras.predict(X_test, verbose<span class="op">=</span><span class="dv">0</span>).ravel() <span class="op">*</span> desv <span class="op">+</span> media</span>
@@ -1144,17 +1144,17 @@ Número de parámetros: 4353</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-25-output-1.png" width="619" height="438" class="figure-img"></p>
+<p><img src="08-redes-neuronales-recurrentes_files/figure-html/cell-25-output-1.png" width="618" height="437" class="figure-img"></p>
 </figure>
 </div>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>RMSE PyTorch: 1.394 €
-RMSE Keras 3: 1.819 €</code></pre>
+<pre><code>RMSE PyTorch: 2.089 €
+RMSE Keras 3: 1.764 €</code></pre>
 </div>
 </div>
 <p>Como referencia, comparamos con el modelo más simple posible, que predice que el precio de mañana será igual al de hoy.</p>
-<div id="b659cfa5" class="cell" data-execution_count="26">
+<div id="dd01903f" class="cell" data-execution_count="25">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>ingenuo <span class="op">=</span> X_test[:, <span class="op">-</span><span class="dv">1</span>, <span class="dv">0</span>] <span class="op">*</span> desv <span class="op">+</span> media</span>
 <span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"RMSE del modelo ingenuo: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((ingenuo <span class="op">-</span> reales) <span class="op">**</span> <span class="dv">2</span>))<span class="sc">:.3f}</span><span class="ss"> €"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
