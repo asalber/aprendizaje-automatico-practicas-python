@@ -9419,7 +9419,7 @@ Numérica(0-10) \\
 
 \bookmarksetup{startatroot}
 
-\chapter{Redes Neuronales}\label{redes-neuronales}
+\chapter{Redes neuronales}\label{redes-neuronales}
 
 Las redes de neuronas artificiales son un modelo computacional inspirado
 en el funcionamiento del cerebro humano. Una neurona artificial es una
@@ -10509,10 +10509,10 @@ dtype: object
 \begin{Highlighting}[]
 \NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
 \CommentTok{\# Capa oculta de 6 neuronas con activación ReLU y capa de salida con una neurona por especie.}
-\NormalTok{red\_p }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
+\NormalTok{red }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
 \CommentTok{\# Optimizador Adam con tasa de aprendizaje 0.01.}
-\NormalTok{optimizador\_p }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red\_p.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{)}
-\NormalTok{red\_p}
+\NormalTok{optimizador }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{)}
+\NormalTok{red}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10530,14 +10530,14 @@ Sequential(
 \begin{Highlighting}[]
 \NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
 \CommentTok{\# En Keras la capa de salida aplica directamente la función softmax.}
-\NormalTok{red\_p\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
+\NormalTok{red\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
 \NormalTok{    keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{3}\NormalTok{,)),}
 \NormalTok{    keras.layers.Dense(}\DecValTok{6}\NormalTok{, activation}\OperatorTok{=}\StringTok{"relu"}\NormalTok{),}
 \NormalTok{    keras.layers.Dense(}\DecValTok{3}\NormalTok{, activation}\OperatorTok{=}\StringTok{"softmax"}\NormalTok{)])}
 \CommentTok{\# Entropía cruzada para clases codificadas como enteros.}
-\NormalTok{red\_p\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
-\NormalTok{                    loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
-\NormalTok{red\_p\_keras.summary()}
+\NormalTok{red\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
+\NormalTok{                  loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
+\NormalTok{red\_keras.summary()}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10616,7 +10616,7 @@ Model: "sequential_2"
         \ControlFlowTok{return}\NormalTok{ torch.softmax(red(torch.tensor(X)), dim}\OperatorTok{=}\DecValTok{1}\NormalTok{).numpy()}
 
 \CommentTok{\# Evaluamos la red sin entrenar.}
-\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, X\_test), Y\_test)}
+\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red, X\_test), Y\_test)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10634,7 +10634,7 @@ Entropía cruzada: 12.6920
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), Y\_test)}
+\NormalTok{evaluar\_pinguinos(red\_keras.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), Y\_test)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10695,9 +10695,9 @@ Entropía cruzada: 10.2155
     \ControlFlowTok{return}\NormalTok{ historial}
 
 \CommentTok{\# Entrenamos 100 épocas con lotes de 10 ejemplos.}
-\NormalTok{perdidas\_p }\OperatorTok{=}\NormalTok{ entrenar\_modulo(red\_p, torch.tensor(X\_entr), torch.tensor(Y\_entr), epocas}\OperatorTok{=}\DecValTok{100}\NormalTok{,}
-\NormalTok{                             funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(), optimizador}\OperatorTok{=}\NormalTok{optimizador\_p, tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, X\_test), Y\_test)}
+\NormalTok{perdidas }\OperatorTok{=}\NormalTok{ entrenar\_modulo(red, torch.tensor(X\_entr), torch.tensor(Y\_entr), epocas}\OperatorTok{=}\DecValTok{100}\NormalTok{,}
+\NormalTok{                           funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(), optimizador}\OperatorTok{=}\NormalTok{optimizador, tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red, X\_test), Y\_test)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10716,8 +10716,8 @@ Entropía cruzada: 0.0217
 \begin{Shaded}
 \begin{Highlighting}[]
 \CommentTok{\# Entrenamos 100 épocas con lotes de 10 ejemplos.}
-\NormalTok{red\_p\_keras.fit(X\_entr, Y\_entr, epochs}\OperatorTok{=}\DecValTok{100}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), Y\_test)}
+\NormalTok{red\_keras.fit(X\_entr, Y\_entr, epochs}\OperatorTok{=}\DecValTok{100}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(red\_keras.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), Y\_test)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10756,14 +10756,14 @@ Entropía cruzada: 10.2155
 \begin{Shaded}
 \begin{Highlighting}[]
 \CommentTok{\# Estandarizamos con la media y la desviación típica del conjunto de entrenamiento.}
-\NormalTok{media\_p, desv\_p }\OperatorTok{=}\NormalTok{ X\_entr.mean(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{), X\_entr.std(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{Z\_entr, Z\_test }\OperatorTok{=}\NormalTok{ (X\_entr }\OperatorTok{{-}}\NormalTok{ media\_p) }\OperatorTok{/}\NormalTok{ desv\_p, (X\_test }\OperatorTok{{-}}\NormalTok{ media\_p) }\OperatorTok{/}\NormalTok{ desv\_p}
+\NormalTok{media, desv }\OperatorTok{=}\NormalTok{ X\_entr.mean(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{), X\_entr.std(axis}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{Z\_entr, Z\_test }\OperatorTok{=}\NormalTok{ (X\_entr }\OperatorTok{{-}}\NormalTok{ media) }\OperatorTok{/}\NormalTok{ desv, (X\_test }\OperatorTok{{-}}\NormalTok{ media) }\OperatorTok{/}\NormalTok{ desv}
 \NormalTok{torch.manual\_seed(}\DecValTok{123}\NormalTok{)}
 \CommentTok{\# Creamos una red nueva y la entrenamos una sola época con los datos estandarizados.}
-\NormalTok{red\_p }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
-\NormalTok{entrenar\_modulo(red\_p, torch.tensor(Z\_entr), torch.tensor(Y\_entr), epocas}\OperatorTok{=}\DecValTok{1}\NormalTok{, funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(),}
-\NormalTok{                optimizador}\OperatorTok{=}\NormalTok{torch.optim.Adam(red\_p.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red\_p, Z\_test), Y\_test)}
+\NormalTok{red }\OperatorTok{=}\NormalTok{ nn.Sequential(nn.Linear(}\DecValTok{3}\NormalTok{, }\DecValTok{6}\NormalTok{), nn.ReLU(), nn.Linear(}\DecValTok{6}\NormalTok{, }\DecValTok{3}\NormalTok{))}
+\NormalTok{entrenar\_modulo(red, torch.tensor(Z\_entr), torch.tensor(Y\_entr), epocas}\OperatorTok{=}\DecValTok{1}\NormalTok{, funcion\_perdida}\OperatorTok{=}\NormalTok{nn.CrossEntropyLoss(),}
+\NormalTok{                optimizador}\OperatorTok{=}\NormalTok{torch.optim.Adam(red.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{), tam\_lote}\OperatorTok{=}\DecValTok{10}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(proba\_pinguinos(red, Z\_test), Y\_test)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -10783,14 +10783,14 @@ Entropía cruzada: 0.7357
 \begin{Highlighting}[]
 \NormalTok{keras.utils.set\_random\_seed(}\DecValTok{123}\NormalTok{)}
 \CommentTok{\# Creamos una red nueva y la entrenamos una sola época con los datos estandarizados.}
-\NormalTok{red\_p\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
+\NormalTok{red\_keras }\OperatorTok{=}\NormalTok{ keras.Sequential([}
 \NormalTok{    keras.Input(shape}\OperatorTok{=}\NormalTok{(}\DecValTok{3}\NormalTok{,)),}
 \NormalTok{    keras.layers.Dense(}\DecValTok{6}\NormalTok{, activation}\OperatorTok{=}\StringTok{"relu"}\NormalTok{),}
 \NormalTok{    keras.layers.Dense(}\DecValTok{3}\NormalTok{, activation}\OperatorTok{=}\StringTok{"softmax"}\NormalTok{)])}
-\NormalTok{red\_p\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
-\NormalTok{                    loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
-\NormalTok{red\_p\_keras.fit(Z\_entr, Y\_entr, epochs}\OperatorTok{=}\DecValTok{1}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
-\NormalTok{evaluar\_pinguinos(red\_p\_keras.predict(Z\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), Y\_test)}
+\NormalTok{red\_keras.}\BuiltInTok{compile}\NormalTok{(optimizer}\OperatorTok{=}\NormalTok{keras.optimizers.Adam(learning\_rate}\OperatorTok{=}\FloatTok{0.01}\NormalTok{),}
+\NormalTok{                  loss}\OperatorTok{=}\StringTok{"sparse\_categorical\_crossentropy"}\NormalTok{, metrics}\OperatorTok{=}\NormalTok{[}\StringTok{"accuracy"}\NormalTok{])}
+\NormalTok{red\_keras.fit(Z\_entr, Y\_entr, epochs}\OperatorTok{=}\DecValTok{1}\NormalTok{, batch\_size}\OperatorTok{=}\DecValTok{10}\NormalTok{, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\NormalTok{evaluar\_pinguinos(red\_keras.predict(Z\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{), Y\_test)}
 \end{Highlighting}
 \end{Shaded}
 
@@ -12136,8 +12136,8 @@ contienen son:
 
 \bookmarksetup{startatroot}
 
-\chapter{Redes de neuronas
-recurrentes}\label{redes-de-neuronas-recurrentes}
+\chapter{Redes neuronales
+recurrentes}\label{redes-neuronales-recurrentes}
 
 Las redes de neuronas artificiales recurrentes (RNN por sus siglas en
 inglés) son un tipo de redes neuronales diseñadas para trabajar con
@@ -12229,8 +12229,8 @@ array([ 1.,  1.,  2.,  3.,  5.,  8., 13., 21., 34., 55.], dtype=float32)
   \end{tcolorbox}
 \item
   Dividir la secuencia de los 25 primeros términos de la sucesión de
-  Fibonacci en subsecuencias de longitud 5. Para cada una de estas
-  subsecuencias, guardar los vectores de los cuatro primeros términos en
+  Fibonacci en subsecuencias de longitud 3. Para cada una de estas
+  subsecuencias, guardar los vectores de los dos primeros términos en
   una matriz de entrada y el último valor en una matriz de salida.
 
   \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
@@ -12251,8 +12251,8 @@ array([ 1.,  1.,  2.,  3.,  5.,  8., 13., 21., 34., 55.], dtype=float32)
     \ControlFlowTok{return}\NormalTok{ X.astype(np.float32), Y.astype(np.float32)}
 
 \NormalTok{fib }\OperatorTok{=}\NormalTok{ fibonacci(}\DecValTok{25}\NormalTok{)}
-\NormalTok{tamaño }\OperatorTok{=} \DecValTok{4}
-\CommentTok{\# Creamos las subsecuencias de 4 términos y el término siguiente de cada una.}
+\NormalTok{tamaño }\OperatorTok{=} \DecValTok{2}
+\CommentTok{\# Creamos las subsecuencias de 2 términos y el término siguiente de cada una.}
 \NormalTok{X, Y }\OperatorTok{=}\NormalTok{ crear\_secuencias(fib, tamaño)}
 \BuiltInTok{print}\NormalTok{(X.shape, Y.shape)}
 \BuiltInTok{print}\NormalTok{(X[}\DecValTok{0}\NormalTok{].ravel(), Y[}\DecValTok{0}\NormalTok{])}
@@ -12260,8 +12260,8 @@ array([ 1.,  1.,  2.,  3.,  5.,  8., 13., 21., 34., 55.], dtype=float32)
 \end{Shaded}
 
 \begin{verbatim}
-(21, 4, 1) (21, 1)
-[1. 1. 2. 3.] [5.]
+(23, 2, 1) (23, 1)
+[1. 1.] [2.]
 \end{verbatim}
 
   \end{tcolorbox}
@@ -12349,7 +12349,7 @@ array([ 1.,  1.,  2.,  3.,  5.,  8., 13., 21., 34., 55.], dtype=float32)
 \end{Shaded}
 
 \begin{verbatim}
-tensor(4.0152e+08, grad_fn=<MeanBackward0>)
+tensor(3.6829e+08, grad_fn=<MeanBackward0>)
 \end{verbatim}
 
   \section{Keras 3}
@@ -12363,13 +12363,13 @@ tensor(4.0152e+08, grad_fn=<MeanBackward0>)
 \end{Shaded}
 
 \begin{verbatim}
-3820112896.0
+2326641920.0
 \end{verbatim}
 
   \end{tcolorbox}
 \item
   Entrenar la red neuronal con el algoritmo de optimización
-  \texttt{Adam} tomando una tasa de aprendizaje 0.1. Realizar 200
+  \texttt{Adam} tomando una tasa de aprendizaje 0.1. Realizar 500
   épocas.
 
   \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
@@ -12387,7 +12387,7 @@ tensor(4.0152e+08, grad_fn=<MeanBackward0>)
 \CommentTok{\# Optimizador Adam sobre los dos pesos de la red.}
 \NormalTok{optimizador }\OperatorTok{=}\NormalTok{ torch.optim.Adam([w\_x, w\_h], lr}\OperatorTok{=}\FloatTok{0.1}\NormalTok{)}
 \NormalTok{costes }\OperatorTok{=}\NormalTok{ []}
-\ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{200}\NormalTok{):}
+\ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{500}\NormalTok{):}
     \CommentTok{\# Ponemos los gradientes a cero, calculamos el coste y su gradiente, y actualizamos los pesos.}
 \NormalTok{    optimizador.zero\_grad()}
 \NormalTok{    perdida }\OperatorTok{=}\NormalTok{ coste(X\_t, Y\_t)}
@@ -12399,21 +12399,21 @@ tensor(4.0152e+08, grad_fn=<MeanBackward0>)
 \end{Shaded}
 
 \begin{verbatim}
-Coste final: 0.0949
+Coste final: 0.0001
 \end{verbatim}
 
   \section{Keras 3}
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\CommentTok{\# Entrenamos 200 épocas usando todas las secuencias en cada lote.}
-\NormalTok{historial }\OperatorTok{=}\NormalTok{ rnn\_keras.fit(X, Y, epochs}\OperatorTok{=}\DecValTok{200}\NormalTok{, batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(X), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
+\CommentTok{\# Entrenamos 500 épocas usando todas las secuencias en cada lote.}
+\NormalTok{historial }\OperatorTok{=}\NormalTok{ rnn\_keras.fit(X, Y, epochs}\OperatorTok{=}\DecValTok{500}\NormalTok{, batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(X), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
 \begin{verbatim}
-Coste final: 10.4541
+Coste final: 0.0078
 \end{verbatim}
 
   \end{tcolorbox}
@@ -12441,17 +12441,17 @@ Coste final: 10.4541
   \end{tcolorbox}
 \item
   Usar la red neuronal entrenada para predecir el siguiente término de
-  la serie de Fibonacci a partir de los 4 últimos términos de la serie.
+  la serie de Fibonacci a partir de los 2 últimos términos de la serie.
 
   \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
 
-  Predecimos el término 30 a partir de los términos 26 a 29, que no se
+  Predecimos el término 30 a partir de los términos 28 y 29, que no se
   han usado en el entrenamiento.
 
 \begin{Shaded}
 \begin{Highlighting}[]
 \NormalTok{fib30 }\OperatorTok{=}\NormalTok{ fibonacci(}\DecValTok{30}\NormalTok{)}
-\CommentTok{\# Los 4 términos anteriores al último, con la forma (secuencias, pasos, variables).}
+\CommentTok{\# Los 2 términos anteriores al último, con la forma (secuencias, pasos, variables).}
 \NormalTok{X\_nuevo }\OperatorTok{=}\NormalTok{ fib30[}\OperatorTok{{-}}\NormalTok{tamaño }\OperatorTok{{-}} \DecValTok{1}\NormalTok{:}\OperatorTok{{-}}\DecValTok{1}\NormalTok{].reshape(}\DecValTok{1}\NormalTok{, tamaño, }\DecValTok{1}\NormalTok{)}
 \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
     \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Predicción (desde cero): }\SpecialCharTok{\{}\NormalTok{rnn(torch.tensor(X\_nuevo))}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.1f\}}\SpecialStringTok{"}\NormalTok{)}
@@ -12461,8 +12461,8 @@ Coste final: 10.4541
 \end{Shaded}
 
 \begin{verbatim}
-Predicción (desde cero): 832023.7
-Predicción (Keras 3): 831917.9
+Predicción (desde cero): 832040.0
+Predicción (Keras 3): 832040.0
 Término 30 de la sucesión de Fibonacci: 832040
 \end{verbatim}
 
@@ -12474,24 +12474,25 @@ Término 30 de la sucesión de Fibonacci: 832040
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\CommentTok{\# Si la red ha aprendido la sucesión, w\_x y w\_h deberían estar cerca de 1.}
+\CommentTok{\# Pesos aprendidos por cada red.}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Desde cero: w\_x = }\SpecialCharTok{\{}\NormalTok{w\_x}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4f\}}\SpecialStringTok{, w\_h = }\SpecialCharTok{\{}\NormalTok{w\_h}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Keras 3: w\_x = }\SpecialCharTok{\{}\NormalTok{rnn\_keras}\SpecialCharTok{.}\NormalTok{get\_weights()[}\DecValTok{0}\NormalTok{]}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4f\}}\SpecialStringTok{, w\_h = }\SpecialCharTok{\{}\NormalTok{rnn\_keras}\SpecialCharTok{.}\NormalTok{get\_weights()[}\DecValTok{1}\NormalTok{]}\SpecialCharTok{.}\NormalTok{item()}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
 \begin{verbatim}
-Desde cero: w_x = 0.9738, w_h = 0.6734
-Keras 3: w_x = 1.7088, w_h = -0.0910
+Desde cero: w_x = 1.0433, w_h = 0.8914
+Keras 3: w_x = 1.5378, w_h = 0.0844
 \end{verbatim}
 
   Desarrollando la recurrencia, la salida de la red es
-  \(h_4 = w_x(x_4 + w_h x_3 + w_h^2 x_2 + w_h^3 x_1)\). Como en la
-  sucesión de Fibonacci el cociente entre términos consecutivos tiende
-  al número áureo \(\varphi = \frac{1+\sqrt 5}{2} \approx 1.618\), la
-  red puede aproximar el siguiente término con distintas combinaciones
-  de \(w_x\) y \(w_h\) que cumplan
-  \(w_x(1 + w_h/\varphi + w_h^2/\varphi^2 + w_h^3/\varphi^3) \approx \varphi\).
+  \(h_2 = w_x(x_2 + w_h x_1)\). Como en la sucesión de Fibonacci el
+  cociente entre términos consecutivos tiende al número áureo
+  \(\varphi = \frac{1+\sqrt 5}{2} \approx 1.618\), la red puede
+  aproximar el siguiente término con distintas combinaciones de \(w_x\)
+  y \(w_h\) que cumplan \(w_x(1 + w_h/\varphi) \approx \varphi\), entre
+  ellas la solución exacta \(w_x = w_h = 1\), que da
+  \(h_2 = x_1 + x_2\).
 
   \end{tcolorbox}
 \end{enumerate}
@@ -12517,6 +12518,8 @@ los 300 primeros días del año 2020.
 \NormalTok{df }\OperatorTok{=}\NormalTok{ pd.read\_csv(}\StringTok{"https://aprendeconalf.es/aprendizaje{-}automatico{-}practicas{-}python/datos/stock.csv"}\NormalTok{, parse\_dates}\OperatorTok{=}\NormalTok{[}\StringTok{"dia"}\NormalTok{])}
 \NormalTok{plt.plot(df[}\StringTok{"dia"}\NormalTok{], df[}\StringTok{"precio"}\NormalTok{])}
 \NormalTok{plt.xlabel(}\StringTok{"Día"}\NormalTok{)}
+\CommentTok{\# Inclinamos las fechas para que no se solapen.}
+\NormalTok{plt.xticks(rotation}\OperatorTok{=}\DecValTok{45}\NormalTok{)}
 \NormalTok{plt.ylabel(}\StringTok{"Precio de la acción (€)"}\NormalTok{)}
 \NormalTok{plt.title(}\StringTok{"Evolución del precio de la acción"}\NormalTok{)}
 \NormalTok{plt.show()}
@@ -12626,6 +12629,9 @@ array([-1.2770239 , -1.4749433 , -1.2481145 , -0.87451404, -0.8789616 ],
 \CommentTok{\# Creamos la red con 64 neuronas en el estado oculto.}
 \NormalTok{red\_stock }\OperatorTok{=}\NormalTok{ RedRecurrente(}\DecValTok{64}\NormalTok{)}
 \BuiltInTok{print}\NormalTok{(red\_stock)}
+\CommentTok{\# Mostramos las dimensiones de las matrices de pesos de la red.}
+\ControlFlowTok{for}\NormalTok{ nombre, p }\KeywordTok{in}\NormalTok{ red\_stock.named\_parameters():}
+    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"}\SpecialCharTok{\{}\NormalTok{nombre}\SpecialCharTok{\}}\SpecialStringTok{: }\SpecialCharTok{\{}\NormalTok{p}\SpecialCharTok{.}\NormalTok{shape}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
 \CommentTok{\# Contamos el número de elementos de todos los tensores de parámetros.}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Número de parámetros: }\SpecialCharTok{\{}\BuiltInTok{sum}\NormalTok{(p.numel() }\ControlFlowTok{for}\NormalTok{ p }\KeywordTok{in}\NormalTok{ red\_stock.parameters())}\SpecialCharTok{\}}\SpecialStringTok{"}\NormalTok{)}
 \end{Highlighting}
@@ -12636,6 +12642,12 @@ RedRecurrente(
   (rnn): RNN(1, 64, batch_first=True)
   (densa): Linear(in_features=64, out_features=1, bias=True)
 )
+rnn.weight_ih_l0: torch.Size([64, 1])
+rnn.weight_hh_l0: torch.Size([64, 64])
+rnn.bias_ih_l0: torch.Size([64])
+rnn.bias_hh_l0: torch.Size([64])
+densa.weight: torch.Size([1, 64])
+densa.bias: torch.Size([1])
 Número de parámetros: 4353
 \end{verbatim}
 
@@ -12694,13 +12706,13 @@ Model: "sequential_1"
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\CommentTok{\# Convertimos los datos en tensores de PyTorch.}
-\NormalTok{X\_entr\_t, Y\_entr\_t }\OperatorTok{=}\NormalTok{ torch.tensor(X\_entr), torch.tensor(Y\_entr)}
-\NormalTok{X\_test\_t, Y\_test\_t }\OperatorTok{=}\NormalTok{ torch.tensor(X\_test), torch.tensor(Y\_test)}
+\CommentTok{\# Convertimos los datos en tensores de PyTorch. Keras también admite tensores de PyTorch.}
+\NormalTok{X\_entr, Y\_entr }\OperatorTok{=}\NormalTok{ torch.tensor(X\_entr), torch.tensor(Y\_entr)}
+\NormalTok{X\_test, Y\_test }\OperatorTok{=}\NormalTok{ torch.tensor(X\_test), torch.tensor(Y\_test)}
 \CommentTok{\# Función de coste del error cuadrático medio.}
 \NormalTok{coste\_ecm }\OperatorTok{=}\NormalTok{ nn.MSELoss()}
 \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-    \BuiltInTok{print}\NormalTok{(coste\_ecm(red\_stock(X\_entr\_t), Y\_entr\_t))}
+    \BuiltInTok{print}\NormalTok{(coste\_ecm(red\_stock(X\_entr), Y\_entr))}
 \end{Highlighting}
 \end{Shaded}
 
@@ -12725,7 +12737,7 @@ tensor(0.5460)
   \end{tcolorbox}
 \item
   Entrenar la red neuronal con el algoritmo de optimización
-  \texttt{Adam} tomando una tasa de aprendizaje 0.01. Realizar 300
+  \texttt{Adam} tomando una tasa de aprendizaje 0.01. Realizar 100
   épocas.
 
   \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
@@ -12737,37 +12749,37 @@ tensor(0.5460)
 \CommentTok{\# Optimizador Adam con tasa de aprendizaje 0.01.}
 \NormalTok{optimizador }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red\_stock.parameters(), lr}\OperatorTok{=}\FloatTok{0.01}\NormalTok{)}
 \NormalTok{costes\_ent, costes\_test }\OperatorTok{=}\NormalTok{ [], []}
-\ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{300}\NormalTok{):}
+\ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(}\DecValTok{100}\NormalTok{):}
     \CommentTok{\# Paso de entrenamiento con todas las secuencias de entrenamiento.}
 \NormalTok{    optimizador.zero\_grad()}
-\NormalTok{    perdida }\OperatorTok{=}\NormalTok{ coste\_ecm(red\_stock(X\_entr\_t), Y\_entr\_t)}
+\NormalTok{    perdida }\OperatorTok{=}\NormalTok{ coste\_ecm(red\_stock(X\_entr), Y\_entr)}
 \NormalTok{    perdida.backward()}
 \NormalTok{    optimizador.step()}
 \NormalTok{    costes\_ent.append(perdida.item())}
     \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
         \CommentTok{\# Guardamos también el coste en el conjunto de test.}
-\NormalTok{        costes\_test.append(coste\_ecm(red\_stock(X\_test\_t), Y\_test\_t).item())}
+\NormalTok{        costes\_test.append(coste\_ecm(red\_stock(X\_test), Y\_test).item())}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final en entrenamiento: }\SpecialCharTok{\{}\NormalTok{costes\_ent[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4f\}}\SpecialStringTok{, en test: }\SpecialCharTok{\{}\NormalTok{costes\_test[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
 \begin{verbatim}
-Coste final en entrenamiento: 0.0740, en test: 0.2158
+Coste final en entrenamiento: 0.0612, en test: 0.0963
 \end{verbatim}
 
   \section{Keras 3}
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\CommentTok{\# Entrenamos 300 épocas evaluando también el coste en el conjunto de test.}
-\NormalTok{historial }\OperatorTok{=}\NormalTok{ red\_stock\_keras.fit(X\_entr, Y\_entr, epochs}\OperatorTok{=}\DecValTok{300}\NormalTok{, batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(X\_entr),}
+\CommentTok{\# Entrenamos 100 épocas evaluando también el coste en el conjunto de test.}
+\NormalTok{historial }\OperatorTok{=}\NormalTok{ red\_stock\_keras.fit(X\_entr, Y\_entr, epochs}\OperatorTok{=}\DecValTok{100}\NormalTok{, batch\_size}\OperatorTok{=}\BuiltInTok{len}\NormalTok{(X\_entr),}
 \NormalTok{                                validation\_data}\OperatorTok{=}\NormalTok{(X\_test, Y\_test), verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{)}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"Coste final en entrenamiento: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4f\}}\SpecialStringTok{, en test: }\SpecialCharTok{\{}\NormalTok{historial}\SpecialCharTok{.}\NormalTok{history[}\StringTok{\textquotesingle{}val\_loss\textquotesingle{}}\NormalTok{][}\OperatorTok{{-}}\DecValTok{1}\NormalTok{]}\SpecialCharTok{:.4f\}}\SpecialStringTok{"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
 \begin{verbatim}
-Coste final en entrenamiento: 0.0328, en test: 0.1539
+Coste final en entrenamiento: 0.0667, en test: 0.1007
 \end{verbatim}
 
   \end{tcolorbox}
@@ -12777,26 +12789,39 @@ Coste final en entrenamiento: 0.0328, en test: 0.1539
 
   \begin{tcolorbox}[enhanced jigsaw, arc=.35mm, bottomrule=.15mm, bottomtitle=1mm, breakable, colback=white, colbacktitle=quarto-callout-tip-color!10!white, colframe=quarto-callout-tip-color-frame, coltitle=black, left=2mm, leftrule=.75mm, opacityback=0, opacitybacktitle=0.6, rightrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Solución}, titlerule=0mm, toprule=.15mm, toptitle=1mm]
 
+  \section{PyTorch}
+
 \begin{Shaded}
 \begin{Highlighting}[]
-\CommentTok{\# Un gráfico para cada librería con los costes de entrenamiento y test.}
-\NormalTok{fig, axes }\OperatorTok{=}\NormalTok{ plt.subplots(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{, figsize}\OperatorTok{=}\NormalTok{(}\DecValTok{12}\NormalTok{, }\DecValTok{4}\NormalTok{), sharey}\OperatorTok{=}\VariableTok{True}\NormalTok{)}
-\NormalTok{axes[}\DecValTok{0}\NormalTok{].plot(costes\_ent, label}\OperatorTok{=}\StringTok{"Entrenamiento"}\NormalTok{)}
-\NormalTok{axes[}\DecValTok{0}\NormalTok{].plot(costes\_test, label}\OperatorTok{=}\StringTok{"Test"}\NormalTok{)}
-\NormalTok{axes[}\DecValTok{0}\NormalTok{].set\_title(}\StringTok{"PyTorch"}\NormalTok{)}
-\NormalTok{axes[}\DecValTok{1}\NormalTok{].plot(historial.history[}\StringTok{"loss"}\NormalTok{], label}\OperatorTok{=}\StringTok{"Entrenamiento"}\NormalTok{)}
-\NormalTok{axes[}\DecValTok{1}\NormalTok{].plot(historial.history[}\StringTok{"val\_loss"}\NormalTok{], label}\OperatorTok{=}\StringTok{"Test"}\NormalTok{)}
-\NormalTok{axes[}\DecValTok{1}\NormalTok{].set\_title(}\StringTok{"Keras 3"}\NormalTok{)}
-\ControlFlowTok{for}\NormalTok{ ax }\KeywordTok{in}\NormalTok{ axes:}
-\NormalTok{    ax.set\_yscale(}\StringTok{"log"}\NormalTok{)}
-\NormalTok{    ax.set\_xlabel(}\StringTok{"Época"}\NormalTok{)}
-\NormalTok{    ax.legend()}
-\NormalTok{axes[}\DecValTok{0}\NormalTok{].set\_ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
+\CommentTok{\# Evolución de los costes de entrenamiento y test en escala logarítmica.}
+\NormalTok{plt.plot(costes\_ent, label}\OperatorTok{=}\StringTok{"Entrenamiento"}\NormalTok{)}
+\NormalTok{plt.plot(costes\_test, label}\OperatorTok{=}\StringTok{"Test"}\NormalTok{)}
+\NormalTok{plt.yscale(}\StringTok{"log"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Época"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
+\NormalTok{plt.legend()}
 \NormalTok{plt.show()}
 \end{Highlighting}
 \end{Shaded}
 
   \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-24-output-1.pdf}}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Keras guarda los costes de entrenamiento y validación de cada época en el historial.}
+\NormalTok{plt.plot(historial.history[}\StringTok{"loss"}\NormalTok{], label}\OperatorTok{=}\StringTok{"Entrenamiento"}\NormalTok{)}
+\NormalTok{plt.plot(historial.history[}\StringTok{"val\_loss"}\NormalTok{], label}\OperatorTok{=}\StringTok{"Test"}\NormalTok{)}
+\NormalTok{plt.yscale(}\StringTok{"log"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Época"}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Error cuadrático medio"}\NormalTok{)}
+\NormalTok{plt.legend()}
+\NormalTok{plt.show()}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-25-output-1.pdf}}
 
   \end{tcolorbox}
 \item
@@ -12811,32 +12836,62 @@ Coste final en entrenamiento: 0.0328, en test: 0.1539
 
 \begin{Shaded}
 \begin{Highlighting}[]
-\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-    \CommentTok{\# Deshacemos la normalización para obtener los precios en euros.}
-\NormalTok{    pred\_torch }\OperatorTok{=}\NormalTok{ red\_stock(X\_test\_t).numpy().ravel() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
-\NormalTok{pred\_keras }\OperatorTok{=}\NormalTok{ red\_stock\_keras.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{).ravel() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
-\NormalTok{reales }\OperatorTok{=}\NormalTok{ Y\_test.ravel() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
+\CommentTok{\# Precios reales de los 50 últimos días, deshaciendo la normalización.}
+\NormalTok{reales }\OperatorTok{=}\NormalTok{ Y\_test.numpy().ravel() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
 \CommentTok{\# Fechas de los 50 últimos días.}
 \NormalTok{dias\_test }\OperatorTok{=}\NormalTok{ df[}\StringTok{"dia"}\NormalTok{].iloc[}\OperatorTok{{-}}\DecValTok{50}\NormalTok{:]}
-
-\NormalTok{plt.plot(df[}\StringTok{"dia"}\NormalTok{], df[}\StringTok{"precio"}\NormalTok{], color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Real"}\NormalTok{)}
-\NormalTok{plt.plot(dias\_test, pred\_torch, label}\OperatorTok{=}\StringTok{"Predicción PyTorch"}\NormalTok{)}
-\NormalTok{plt.plot(dias\_test, pred\_keras, label}\OperatorTok{=}\StringTok{"Predicción Keras 3"}\NormalTok{)}
-\NormalTok{plt.xlabel(}\StringTok{"Día"}\NormalTok{)}
-\NormalTok{plt.ylabel(}\StringTok{"Precio de la acción (€)"}\NormalTok{)}
-\NormalTok{plt.legend()}
-\NormalTok{plt.show()}
-\CommentTok{\# RMSE de cada modelo en euros.}
-\ControlFlowTok{for}\NormalTok{ nombre, pred }\KeywordTok{in}\NormalTok{ [(}\StringTok{"PyTorch"}\NormalTok{, pred\_torch), (}\StringTok{"Keras 3"}\NormalTok{, pred\_keras)]:}
-    \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"RMSE }\SpecialCharTok{\{}\NormalTok{nombre}\SpecialCharTok{\}}\SpecialStringTok{: }\SpecialCharTok{\{}\NormalTok{np}\SpecialCharTok{.}\NormalTok{sqrt(np.mean((pred }\OperatorTok{{-}}\NormalTok{ reales) }\OperatorTok{**} \DecValTok{2}\NormalTok{))}\SpecialCharTok{:.3f\}}\SpecialStringTok{ €"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-25-output-1.pdf}}
+  \section{PyTorch}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
+    \CommentTok{\# Deshacemos la normalización para obtener los precios en euros.}
+\NormalTok{    pred\_torch }\OperatorTok{=}\NormalTok{ red\_stock(X\_test).numpy().ravel() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
+\NormalTok{plt.plot(df[}\StringTok{"dia"}\NormalTok{], df[}\StringTok{"precio"}\NormalTok{], color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Real"}\NormalTok{)}
+\NormalTok{plt.plot(dias\_test, pred\_torch, color}\OperatorTok{=}\StringTok{"tab:blue"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Predicción PyTorch"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Día"}\NormalTok{)}
+\CommentTok{\# Inclinamos las fechas para que no se solapen.}
+\NormalTok{plt.xticks(rotation}\OperatorTok{=}\DecValTok{45}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Precio de la acción (€)"}\NormalTok{)}
+\NormalTok{plt.legend()}
+\NormalTok{plt.show()}
+\CommentTok{\# RMSE del modelo en euros.}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"RMSE PyTorch: }\SpecialCharTok{\{}\NormalTok{np}\SpecialCharTok{.}\NormalTok{sqrt(np.mean((pred\_torch }\OperatorTok{{-}}\NormalTok{ reales) }\OperatorTok{**} \DecValTok{2}\NormalTok{))}\SpecialCharTok{:.3f\}}\SpecialStringTok{ €"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-27-output-1.pdf}}
 
 \begin{verbatim}
-RMSE PyTorch: 2.089 €
-RMSE Keras 3: 1.764 €
+RMSE PyTorch: 1.396 €
+\end{verbatim}
+
+  \section{Keras 3}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Deshacemos la normalización para obtener los precios en euros.}
+\NormalTok{pred\_keras }\OperatorTok{=}\NormalTok{ red\_stock\_keras.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{).ravel() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
+\NormalTok{plt.plot(df[}\StringTok{"dia"}\NormalTok{], df[}\StringTok{"precio"}\NormalTok{], color}\OperatorTok{=}\StringTok{"gray"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Real"}\NormalTok{)}
+\NormalTok{plt.plot(dias\_test, pred\_keras, color}\OperatorTok{=}\StringTok{"tab:orange"}\NormalTok{, label}\OperatorTok{=}\StringTok{"Predicción Keras 3"}\NormalTok{)}
+\NormalTok{plt.xlabel(}\StringTok{"Día"}\NormalTok{)}
+\CommentTok{\# Inclinamos las fechas para que no se solapen.}
+\NormalTok{plt.xticks(rotation}\OperatorTok{=}\DecValTok{45}\NormalTok{)}
+\NormalTok{plt.ylabel(}\StringTok{"Precio de la acción (€)"}\NormalTok{)}
+\NormalTok{plt.legend()}
+\NormalTok{plt.show()}
+\CommentTok{\# RMSE del modelo en euros.}
+\BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"RMSE Keras 3: }\SpecialCharTok{\{}\NormalTok{np}\SpecialCharTok{.}\NormalTok{sqrt(np.mean((pred\_keras }\OperatorTok{{-}}\NormalTok{ reales) }\OperatorTok{**} \DecValTok{2}\NormalTok{))}\SpecialCharTok{:.3f\}}\SpecialStringTok{ €"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-28-output-1.pdf}}
+
+\begin{verbatim}
+RMSE Keras 3: 1.427 €
 \end{verbatim}
 
   Como referencia, comparamos con el modelo más simple posible, que
@@ -12845,7 +12900,7 @@ RMSE Keras 3: 1.764 €
 \begin{Shaded}
 \begin{Highlighting}[]
 \CommentTok{\# El modelo ingenuo predice que el precio de mañana será igual al de hoy.}
-\NormalTok{ingenuo }\OperatorTok{=}\NormalTok{ X\_test[:, }\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{] }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
+\NormalTok{ingenuo }\OperatorTok{=}\NormalTok{ X\_test[:, }\OperatorTok{{-}}\DecValTok{1}\NormalTok{, }\DecValTok{0}\NormalTok{].numpy() }\OperatorTok{*}\NormalTok{ desv }\OperatorTok{+}\NormalTok{ media}
 \BuiltInTok{print}\NormalTok{(}\SpecialStringTok{f"RMSE del modelo ingenuo: }\SpecialCharTok{\{}\NormalTok{np}\SpecialCharTok{.}\NormalTok{sqrt(np.mean((ingenuo }\OperatorTok{{-}}\NormalTok{ reales) }\OperatorTok{**} \DecValTok{2}\NormalTok{))}\SpecialCharTok{:.3f\}}\SpecialStringTok{ €"}\NormalTok{)}
 \end{Highlighting}
 \end{Shaded}
@@ -12854,14 +12909,14 @@ RMSE Keras 3: 1.764 €
 RMSE del modelo ingenuo: 1.683 €
 \end{verbatim}
 
-  En esta ejecución, la red de PyTorch mejora algo al modelo ingenuo,
-  mientras que la de Keras, aunque tiene un coste mucho menor en
-  entrenamiento, es peor que el modelo ingenuo en test: ha sobreajustado
-  los datos de entrenamiento, como se veía en la gráfica de los costes.
-  Los resultados cambian bastante con la inicialización aleatoria de los
-  pesos, y en general predecir el precio de una acción es muy difícil,
-  por lo que siempre conviene comparar con un modelo de referencia
-  sencillo como este.
+  En esta ejecución, la red de Keras predice algo mejor que la de
+  PyTorch, pero ninguna de las dos mejora al modelo ingenuo. Ambas
+  tienen un coste en test bastante mayor que en entrenamiento, como se
+  veía en las gráficas de los costes, lo que indica que han
+  sobreajustado los datos de entrenamiento. Los resultados cambian
+  bastante con la inicialización aleatoria de los pesos, y en general
+  predecir el precio de una acción es muy difícil, por lo que siempre
+  conviene comparar con un modelo de referencia sencillo como este.
 
   \end{tcolorbox}
 \end{enumerate}
@@ -13022,7 +13077,7 @@ fecha
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-30-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-33-output-1.pdf}}
 
   La volatilidad se mantiene baja la mayor parte del tiempo y se dispara
   en las crisis. La de 2008 y la de 2020 son las más intensas, mientras
@@ -13054,7 +13109,7 @@ fecha
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-31-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-34-output-1.pdf}}
 
   Las autocorrelaciones de los rendimientos son prácticamente nulas: el
   rendimiento de hoy apenas dice nada sobre el de mañana, por lo que es
@@ -13289,28 +13344,30 @@ dtype: float64
 
 \begin{Shaded}
 \begin{Highlighting}[]
+\CommentTok{\# Convertimos los datos de entrenamiento y validación en tensores de PyTorch. Keras también admite tensores de PyTorch.}
+\NormalTok{X\_entr, Y\_entr }\OperatorTok{=}\NormalTok{ torch.tensor(X\_entr), torch.tensor(Y\_entr)}
+\NormalTok{X\_val, Y\_val }\OperatorTok{=}\NormalTok{ torch.tensor(X\_val), torch.tensor(Y\_val)}
+
 \KeywordTok{def}\NormalTok{ entrenar\_red\_volatilidad(capa, semilla}\OperatorTok{=}\DecValTok{42}\NormalTok{, epocas}\OperatorTok{=}\DecValTok{100}\NormalTok{,}
 \NormalTok{                             paciencia}\OperatorTok{=}\DecValTok{10}\NormalTok{):}
 \NormalTok{    torch.manual\_seed(semilla)}
 \NormalTok{    red }\OperatorTok{=}\NormalTok{ RedVolatilidad(capa)}
 \NormalTok{    optimizador }\OperatorTok{=}\NormalTok{ torch.optim.Adam(red.parameters(), lr}\OperatorTok{=}\FloatTok{0.001}\NormalTok{)}
 \NormalTok{    coste }\OperatorTok{=}\NormalTok{ nn.MSELoss()}
-\NormalTok{    X\_entr\_t, Y\_entr\_t }\OperatorTok{=}\NormalTok{ torch.tensor(X\_entr), torch.tensor(Y\_entr)}
-\NormalTok{    X\_val\_t, Y\_val\_t }\OperatorTok{=}\NormalTok{ torch.tensor(X\_val), torch.tensor(Y\_val)}
     \CommentTok{\# Mejor coste en validación, épocas seguidas sin mejora y costes de validación de cada época.}
 \NormalTok{    mejor, sin\_mejora, costes\_val }\OperatorTok{=}\NormalTok{ np.inf, }\DecValTok{0}\NormalTok{, []}
     \ControlFlowTok{for}\NormalTok{ epoca }\KeywordTok{in} \BuiltInTok{range}\NormalTok{(epocas):}
 \NormalTok{        red.train()}
         \CommentTok{\# Barajamos los ejemplos y los recorremos en lotes de 64.}
-        \ControlFlowTok{for}\NormalTok{ lote }\KeywordTok{in}\NormalTok{ torch.randperm(}\BuiltInTok{len}\NormalTok{(X\_entr\_t)).split(}\DecValTok{64}\NormalTok{):}
+        \ControlFlowTok{for}\NormalTok{ lote }\KeywordTok{in}\NormalTok{ torch.randperm(}\BuiltInTok{len}\NormalTok{(X\_entr)).split(}\DecValTok{64}\NormalTok{):}
 \NormalTok{            optimizador.zero\_grad()}
-\NormalTok{            perdida }\OperatorTok{=}\NormalTok{ coste(red(X\_entr\_t[lote]), Y\_entr\_t[lote])}
+\NormalTok{            perdida }\OperatorTok{=}\NormalTok{ coste(red(X\_entr[lote]), Y\_entr[lote])}
 \NormalTok{            perdida.backward()}
 \NormalTok{            optimizador.step()}
 \NormalTok{        red.}\BuiltInTok{eval}\NormalTok{()}
         \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
             \CommentTok{\# Coste en el conjunto de validación al final de cada época.}
-\NormalTok{            costes\_val.append(coste(red(X\_val\_t), Y\_val\_t).item())}
+\NormalTok{            costes\_val.append(coste(red(X\_val), Y\_val).item())}
         \CommentTok{\# Guardamos una copia de los pesos cada vez que mejora el coste en validación.}
         \ControlFlowTok{if}\NormalTok{ costes\_val[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{] }\OperatorTok{\textless{}}\NormalTok{ mejor:}
 \NormalTok{            mejor, sin\_mejora }\OperatorTok{=}\NormalTok{ costes\_val[}\OperatorTok{{-}}\DecValTok{1}\NormalTok{], }\DecValTok{0}
@@ -13444,10 +13501,9 @@ dtype: float64
 \begin{Shaded}
 \begin{Highlighting}[]
 \ControlFlowTok{with}\NormalTok{ torch.no\_grad():}
-\NormalTok{    X\_test\_t }\OperatorTok{=}\NormalTok{ torch.tensor(X\_test)}
     \CommentTok{\# Ponemos las redes en modo evaluación (sin dropout) y predecimos.}
-\NormalTok{    predicciones[}\StringTok{"LSTM PyTorch"}\NormalTok{] }\OperatorTok{=}\NormalTok{ lstm.}\BuiltInTok{eval}\NormalTok{()(X\_test\_t).numpy()}
-\NormalTok{    predicciones[}\StringTok{"GRU PyTorch"}\NormalTok{] }\OperatorTok{=}\NormalTok{ gru.}\BuiltInTok{eval}\NormalTok{()(X\_test\_t).numpy()}
+\NormalTok{    predicciones[}\StringTok{"LSTM PyTorch"}\NormalTok{] }\OperatorTok{=}\NormalTok{ lstm.}\BuiltInTok{eval}\NormalTok{()(torch.tensor(X\_test)).numpy()}
+\NormalTok{    predicciones[}\StringTok{"GRU PyTorch"}\NormalTok{] }\OperatorTok{=}\NormalTok{ gru.}\BuiltInTok{eval}\NormalTok{()(torch.tensor(X\_test)).numpy()}
 \ControlFlowTok{for}\NormalTok{ nombre, red }\KeywordTok{in}\NormalTok{ [(}\StringTok{"LSTM Keras"}\NormalTok{, lstm\_keras), (}\StringTok{"GRU Keras"}\NormalTok{, gru\_keras)]:}
 \NormalTok{    predicciones[nombre] }\OperatorTok{=}\NormalTok{ red.predict(X\_test, verbose}\OperatorTok{=}\DecValTok{0}\NormalTok{).ravel()}
 
@@ -13506,7 +13562,7 @@ GRU Keras        0.3009  0.2248  0.2618
 \end{Highlighting}
 \end{Shaded}
 
-  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-43-output-1.pdf}}
+  \pandocbounded{\includegraphics[keepaspectratio]{08-redes-neuronales-recurrentes_files/figure-pdf/cell-46-output-1.pdf}}
 
   Todos los modelos siguen bien la tendencia general de la volatilidad,
   pero no son capaces de anticipar los picos, como el de abril de 2025

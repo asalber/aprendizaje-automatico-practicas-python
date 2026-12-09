@@ -1,5 +1,5 @@
 ---
-title: Redes de neuronas recurrentes
+title: Redes neuronales recurrentes
 lang: es
 ---
 
@@ -88,7 +88,7 @@ a.  Construir una función para generar la sucesión de Fibonacci.
     ```
     :::
 
-a.  Dividir la secuencia de los 25 primeros términos de la sucesión de Fibonacci en subsecuencias de longitud 5. Para cada una de estas subsecuencias, guardar los vectores de los cuatro primeros términos en una matriz de entrada y el último valor en una matriz de salida. 
+a.  Dividir la secuencia de los 25 primeros términos de la sucesión de Fibonacci en subsecuencias de longitud 3. Para cada una de estas subsecuencias, guardar los vectores de los dos primeros términos en una matriz de entrada y el último valor en una matriz de salida. 
 
     :::{.callout-tip collapse="true"}
     ## Solución
@@ -105,8 +105,8 @@ a.  Dividir la secuencia de los 25 primeros términos de la sucesión de Fibonac
         return X.astype(np.float32), Y.astype(np.float32)
 
     fib = fibonacci(25)
-    tamaño = 4
-    # Creamos las subsecuencias de 4 términos y el término siguiente de cada una.
+    tamaño = 2
+    # Creamos las subsecuencias de 2 términos y el término siguiente de cada una.
     X, Y = crear_secuencias(fib, tamaño)
     print(X.shape, Y.shape)
     print(X[0].ravel(), Y[0])
@@ -185,7 +185,7 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     :::
     :::
 
-a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando una tasa de aprendizaje 0.1. Realizar 200 épocas.
+a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando una tasa de aprendizaje 0.1. Realizar 500 épocas.
 
     :::{.callout-tip collapse="true"}
     ## Solución
@@ -200,7 +200,7 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     # Optimizador Adam sobre los dos pesos de la red.
     optimizador = torch.optim.Adam([w_x, w_h], lr=0.1)
     costes = []
-    for epoca in range(200):
+    for epoca in range(500):
         # Ponemos los gradientes a cero, calculamos el coste y su gradiente, y actualizamos los pesos.
         optimizador.zero_grad()
         perdida = coste(X_t, Y_t)
@@ -213,8 +213,8 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     ## Keras 3
 
     ```{python}
-    # Entrenamos 200 épocas usando todas las secuencias en cada lote.
-    historial = rnn_keras.fit(X, Y, epochs=200, batch_size=len(X), verbose=0)
+    # Entrenamos 500 épocas usando todas las secuencias en cada lote.
+    historial = rnn_keras.fit(X, Y, epochs=500, batch_size=len(X), verbose=0)
     print(f"Coste final: {historial.history['loss'][-1]:.4f}")
     ```
     :::
@@ -237,15 +237,15 @@ a.  Dibujar la evolución de los costes durante el proceso de entrenamiento.
     ```
     :::
 
-a.  Usar la red neuronal entrenada para predecir el siguiente término de la serie de Fibonacci a partir de los 4 últimos términos de la serie.
+a.  Usar la red neuronal entrenada para predecir el siguiente término de la serie de Fibonacci a partir de los 2 últimos términos de la serie.
 
     :::{.callout-tip collapse="true"}
     ## Solución
-    Predecimos el término 30 a partir de los términos 26 a 29, que no se han usado en el entrenamiento.
+    Predecimos el término 30 a partir de los términos 28 y 29, que no se han usado en el entrenamiento.
 
     ```{python}
     fib30 = fibonacci(30)
-    # Los 4 términos anteriores al último, con la forma (secuencias, pasos, variables).
+    # Los 2 términos anteriores al último, con la forma (secuencias, pasos, variables).
     X_nuevo = fib30[-tamaño - 1:-1].reshape(1, tamaño, 1)
     with torch.no_grad():
         print(f"Predicción (desde cero): {rnn(torch.tensor(X_nuevo)).item():.1f}")
@@ -260,12 +260,12 @@ a.  Mostrar los pesos de la red neuronal entrenada.
     ## Solución
 
     ```{python}
-    # Si la red ha aprendido la sucesión, w_x y w_h deberían estar cerca de 1.
+    # Pesos aprendidos por cada red.
     print(f"Desde cero: w_x = {w_x.item():.4f}, w_h = {w_h.item():.4f}")
     print(f"Keras 3: w_x = {rnn_keras.get_weights()[0].item():.4f}, w_h = {rnn_keras.get_weights()[1].item():.4f}")
     ```
 
-    Desarrollando la recurrencia, la salida de la red es $h_4 = w_x(x_4 + w_h x_3 + w_h^2 x_2 + w_h^3 x_1)$. Como en la sucesión de Fibonacci el cociente entre términos consecutivos tiende al número áureo $\varphi = \frac{1+\sqrt 5}{2} \approx 1.618$, la red puede aproximar el siguiente término con distintas combinaciones de $w_x$ y $w_h$ que cumplan $w_x(1 + w_h/\varphi + w_h^2/\varphi^2 + w_h^3/\varphi^3) \approx \varphi$.
+    Desarrollando la recurrencia, la salida de la red es $h_2 = w_x(x_2 + w_h x_1)$. Como en la sucesión de Fibonacci el cociente entre términos consecutivos tiende al número áureo $\varphi = \frac{1+\sqrt 5}{2} \approx 1.618$, la red puede aproximar el siguiente término con distintas combinaciones de $w_x$ y $w_h$ que cumplan $w_x(1 + w_h/\varphi) \approx \varphi$, entre ellas la solución exacta $w_x = w_h = 1$, que da $h_2 = x_1 + x_2$.
     :::
 :::
 
@@ -282,6 +282,8 @@ a.  Cargar el conjunto de datos y dibujar la serie temporal.
     df = pd.read_csv("https://aprendeconalf.es/aprendizaje-automatico-practicas-python/datos/stock.csv", parse_dates=["dia"])
     plt.plot(df["dia"], df["precio"])
     plt.xlabel("Día")
+    # Inclinamos las fechas para que no se solapen.
+    plt.xticks(rotation=45)
     plt.ylabel("Precio de la acción (€)")
     plt.title("Evolución del precio de la acción")
     plt.show()
@@ -353,6 +355,9 @@ a.  Definir una red neuronal con una capa recurrente con un estado oculto de tam
     # Creamos la red con 64 neuronas en el estado oculto.
     red_stock = RedRecurrente(64)
     print(red_stock)
+    # Mostramos las dimensiones de las matrices de pesos de la red.
+    for nombre, p in red_stock.named_parameters():
+        print(f"{nombre}: {p.shape}")
     # Contamos el número de elementos de todos los tensores de parámetros.
     print(f"Número de parámetros: {sum(p.numel() for p in red_stock.parameters())}")
     ```
@@ -382,13 +387,13 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     ## PyTorch
 
     ```{python}
-    # Convertimos los datos en tensores de PyTorch.
-    X_entr_t, Y_entr_t = torch.tensor(X_entr), torch.tensor(Y_entr)
-    X_test_t, Y_test_t = torch.tensor(X_test), torch.tensor(Y_test)
+    # Convertimos los datos en tensores de PyTorch. Keras también admite tensores de PyTorch.
+    X_entr, Y_entr = torch.tensor(X_entr), torch.tensor(Y_entr)
+    X_test, Y_test = torch.tensor(X_test), torch.tensor(Y_test)
     # Función de coste del error cuadrático medio.
     coste_ecm = nn.MSELoss()
     with torch.no_grad():
-        print(coste_ecm(red_stock(X_entr_t), Y_entr_t))
+        print(coste_ecm(red_stock(X_entr), Y_entr))
     ```
 
     ## Keras 3
@@ -401,7 +406,7 @@ a.  Definir como función de coste el error cuadrático medio para todas las sec
     :::
     :::
 
-a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando una tasa de aprendizaje 0.01. Realizar 300 épocas.
+a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando una tasa de aprendizaje 0.01. Realizar 100 épocas.
 
     :::{.callout-tip collapse="true"}
     ## Solución
@@ -413,24 +418,24 @@ a.  Entrenar la red neuronal con el algoritmo de optimización `Adam` tomando un
     # Optimizador Adam con tasa de aprendizaje 0.01.
     optimizador = torch.optim.Adam(red_stock.parameters(), lr=0.01)
     costes_ent, costes_test = [], []
-    for epoca in range(300):
+    for epoca in range(100):
         # Paso de entrenamiento con todas las secuencias de entrenamiento.
         optimizador.zero_grad()
-        perdida = coste_ecm(red_stock(X_entr_t), Y_entr_t)
+        perdida = coste_ecm(red_stock(X_entr), Y_entr)
         perdida.backward()
         optimizador.step()
         costes_ent.append(perdida.item())
         with torch.no_grad():
             # Guardamos también el coste en el conjunto de test.
-            costes_test.append(coste_ecm(red_stock(X_test_t), Y_test_t).item())
+            costes_test.append(coste_ecm(red_stock(X_test), Y_test).item())
     print(f"Coste final en entrenamiento: {costes_ent[-1]:.4f}, en test: {costes_test[-1]:.4f}")
     ```
 
     ## Keras 3
 
     ```{python}
-    # Entrenamos 300 épocas evaluando también el coste en el conjunto de test.
-    historial = red_stock_keras.fit(X_entr, Y_entr, epochs=300, batch_size=len(X_entr),
+    # Entrenamos 100 épocas evaluando también el coste en el conjunto de test.
+    historial = red_stock_keras.fit(X_entr, Y_entr, epochs=100, batch_size=len(X_entr),
                                     validation_data=(X_test, Y_test), verbose=0)
     print(f"Coste final en entrenamiento: {historial.history['loss'][-1]:.4f}, en test: {historial.history['val_loss'][-1]:.4f}")
     ```
@@ -442,22 +447,34 @@ a.  Dibujar la evolución de los costes durante el proceso de entrenamiento.
     :::{.callout-tip collapse="true"}
     ## Solución
 
+    :::{.panel-tabset}
+
+    ## PyTorch
+
     ```{python}
-    # Un gráfico para cada librería con los costes de entrenamiento y test.
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4), sharey=True)
-    axes[0].plot(costes_ent, label="Entrenamiento")
-    axes[0].plot(costes_test, label="Test")
-    axes[0].set_title("PyTorch")
-    axes[1].plot(historial.history["loss"], label="Entrenamiento")
-    axes[1].plot(historial.history["val_loss"], label="Test")
-    axes[1].set_title("Keras 3")
-    for ax in axes:
-        ax.set_yscale("log")
-        ax.set_xlabel("Época")
-        ax.legend()
-    axes[0].set_ylabel("Error cuadrático medio")
+    # Evolución de los costes de entrenamiento y test en escala logarítmica.
+    plt.plot(costes_ent, label="Entrenamiento")
+    plt.plot(costes_test, label="Test")
+    plt.yscale("log")
+    plt.xlabel("Época")
+    plt.ylabel("Error cuadrático medio")
+    plt.legend()
     plt.show()
     ```
+
+    ## Keras 3
+
+    ```{python}
+    # Keras guarda los costes de entrenamiento y validación de cada época en el historial.
+    plt.plot(historial.history["loss"], label="Entrenamiento")
+    plt.plot(historial.history["val_loss"], label="Test")
+    plt.yscale("log")
+    plt.xlabel("Época")
+    plt.ylabel("Error cuadrático medio")
+    plt.legend()
+    plt.show()
+    ```
+    :::
     :::
 
 a.  Predecir el precio de las acciones de los próximos 50 días usando el conjunto de prueba. 
@@ -467,35 +484,59 @@ a.  Predecir el precio de las acciones de los próximos 50 días usando el conju
     Para cada uno de los 50 últimos días, la red predice el precio a partir de los 50 precios reales anteriores (predicción a un paso). Deshacemos la normalización para obtener los precios en euros.
 
     ```{python}
-    with torch.no_grad():
-        # Deshacemos la normalización para obtener los precios en euros.
-        pred_torch = red_stock(X_test_t).numpy().ravel() * desv + media
-    pred_keras = red_stock_keras.predict(X_test, verbose=0).ravel() * desv + media
-    reales = Y_test.ravel() * desv + media
+    # Precios reales de los 50 últimos días, deshaciendo la normalización.
+    reales = Y_test.numpy().ravel() * desv + media
     # Fechas de los 50 últimos días.
     dias_test = df["dia"].iloc[-50:]
+    ```
 
+    :::{.panel-tabset}
+
+    ## PyTorch
+
+    ```{python}
+    with torch.no_grad():
+        # Deshacemos la normalización para obtener los precios en euros.
+        pred_torch = red_stock(X_test).numpy().ravel() * desv + media
     plt.plot(df["dia"], df["precio"], color="gray", label="Real")
-    plt.plot(dias_test, pred_torch, label="Predicción PyTorch")
-    plt.plot(dias_test, pred_keras, label="Predicción Keras 3")
+    plt.plot(dias_test, pred_torch, color="tab:blue", label="Predicción PyTorch")
     plt.xlabel("Día")
+    # Inclinamos las fechas para que no se solapen.
+    plt.xticks(rotation=45)
     plt.ylabel("Precio de la acción (€)")
     plt.legend()
     plt.show()
-    # RMSE de cada modelo en euros.
-    for nombre, pred in [("PyTorch", pred_torch), ("Keras 3", pred_keras)]:
-        print(f"RMSE {nombre}: {np.sqrt(np.mean((pred - reales) ** 2)):.3f} €")
+    # RMSE del modelo en euros.
+    print(f"RMSE PyTorch: {np.sqrt(np.mean((pred_torch - reales) ** 2)):.3f} €")
     ```
+
+    ## Keras 3
+
+    ```{python}
+    # Deshacemos la normalización para obtener los precios en euros.
+    pred_keras = red_stock_keras.predict(X_test, verbose=0).ravel() * desv + media
+    plt.plot(df["dia"], df["precio"], color="gray", label="Real")
+    plt.plot(dias_test, pred_keras, color="tab:orange", label="Predicción Keras 3")
+    plt.xlabel("Día")
+    # Inclinamos las fechas para que no se solapen.
+    plt.xticks(rotation=45)
+    plt.ylabel("Precio de la acción (€)")
+    plt.legend()
+    plt.show()
+    # RMSE del modelo en euros.
+    print(f"RMSE Keras 3: {np.sqrt(np.mean((pred_keras - reales) ** 2)):.3f} €")
+    ```
+    :::
 
     Como referencia, comparamos con el modelo más simple posible, que predice que el precio de mañana será igual al de hoy.
 
     ```{python}
     # El modelo ingenuo predice que el precio de mañana será igual al de hoy.
-    ingenuo = X_test[:, -1, 0] * desv + media
+    ingenuo = X_test[:, -1, 0].numpy() * desv + media
     print(f"RMSE del modelo ingenuo: {np.sqrt(np.mean((ingenuo - reales) ** 2)):.3f} €")
     ```
 
-    En esta ejecución, la red de PyTorch mejora algo al modelo ingenuo, mientras que la de Keras, aunque tiene un coste mucho menor en entrenamiento, es peor que el modelo ingenuo en test: ha sobreajustado los datos de entrenamiento, como se veía en la gráfica de los costes. Los resultados cambian bastante con la inicialización aleatoria de los pesos, y en general predecir el precio de una acción es muy difícil, por lo que siempre conviene comparar con un modelo de referencia sencillo como este.
+    En esta ejecución, la red de Keras predice algo mejor que la de PyTorch, pero ninguna de las dos mejora al modelo ingenuo. Ambas tienen un coste en test bastante mayor que en entrenamiento, como se veía en las gráficas de los costes, lo que indica que han sobreajustado los datos de entrenamiento. Los resultados cambian bastante con la inicialización aleatoria de los pesos, y en general predecir el precio de una acción es muy difícil, por lo que siempre conviene comparar con un modelo de referencia sencillo como este.
     :::
 :::
 
@@ -742,28 +783,30 @@ a.  Definir una red neuronal con una capa LSTM con un estado oculto de tamaño 3
     El bucle de entrenamiento recorre en cada época los lotes en orden aleatorio y, al terminar la época, calcula el error en validación. El método `train()` activa el _dropout_ y el método `eval()` lo desactiva.
 
     ```{python}
+    # Convertimos los datos de entrenamiento y validación en tensores de PyTorch. Keras también admite tensores de PyTorch.
+    X_entr, Y_entr = torch.tensor(X_entr), torch.tensor(Y_entr)
+    X_val, Y_val = torch.tensor(X_val), torch.tensor(Y_val)
+
     def entrenar_red_volatilidad(capa, semilla=42, epocas=100,
                                  paciencia=10):
         torch.manual_seed(semilla)
         red = RedVolatilidad(capa)
         optimizador = torch.optim.Adam(red.parameters(), lr=0.001)
         coste = nn.MSELoss()
-        X_entr_t, Y_entr_t = torch.tensor(X_entr), torch.tensor(Y_entr)
-        X_val_t, Y_val_t = torch.tensor(X_val), torch.tensor(Y_val)
         # Mejor coste en validación, épocas seguidas sin mejora y costes de validación de cada época.
         mejor, sin_mejora, costes_val = np.inf, 0, []
         for epoca in range(epocas):
             red.train()
             # Barajamos los ejemplos y los recorremos en lotes de 64.
-            for lote in torch.randperm(len(X_entr_t)).split(64):
+            for lote in torch.randperm(len(X_entr)).split(64):
                 optimizador.zero_grad()
-                perdida = coste(red(X_entr_t[lote]), Y_entr_t[lote])
+                perdida = coste(red(X_entr[lote]), Y_entr[lote])
                 perdida.backward()
                 optimizador.step()
             red.eval()
             with torch.no_grad():
                 # Coste en el conjunto de validación al final de cada época.
-                costes_val.append(coste(red(X_val_t), Y_val_t).item())
+                costes_val.append(coste(red(X_val), Y_val).item())
             # Guardamos una copia de los pesos cada vez que mejora el coste en validación.
             if costes_val[-1] < mejor:
                 mejor, sin_mejora = costes_val[-1], 0
@@ -861,10 +904,9 @@ a.  Evaluar todos los modelos en el conjunto de test con la raíz del error cuad
 
     ```{python}
     with torch.no_grad():
-        X_test_t = torch.tensor(X_test)
         # Ponemos las redes en modo evaluación (sin dropout) y predecimos.
-        predicciones["LSTM PyTorch"] = lstm.eval()(X_test_t).numpy()
-        predicciones["GRU PyTorch"] = gru.eval()(X_test_t).numpy()
+        predicciones["LSTM PyTorch"] = lstm.eval()(torch.tensor(X_test)).numpy()
+        predicciones["GRU PyTorch"] = gru.eval()(torch.tensor(X_test)).numpy()
     for nombre, red in [("LSTM Keras", lstm_keras), ("GRU Keras", gru_keras)]:
         predicciones[nombre] = red.predict(X_test, verbose=0).ravel()
 

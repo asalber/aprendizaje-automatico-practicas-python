@@ -1,5 +1,5 @@
 ---
-title: Redes Neuronales
+title: Redes neuronales
 lang: es
 ---
 
@@ -665,10 +665,10 @@ a.  Crear un modelo de red neuronal con la siguiente estructura.
     ```{python}
     torch.manual_seed(123)
     # Capa oculta de 6 neuronas con activación ReLU y capa de salida con una neurona por especie.
-    red_p = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
+    red = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
     # Optimizador Adam con tasa de aprendizaje 0.01.
-    optimizador_p = torch.optim.Adam(red_p.parameters(), lr=0.01)
-    red_p
+    optimizador = torch.optim.Adam(red.parameters(), lr=0.01)
+    red
     ```
 
     ## Keras 3
@@ -676,14 +676,14 @@ a.  Crear un modelo de red neuronal con la siguiente estructura.
     ```{python}
     keras.utils.set_random_seed(123)
     # En Keras la capa de salida aplica directamente la función softmax.
-    red_p_keras = keras.Sequential([
+    red_keras = keras.Sequential([
         keras.Input(shape=(3,)),
         keras.layers.Dense(6, activation="relu"),
         keras.layers.Dense(3, activation="softmax")])
     # Entropía cruzada para clases codificadas como enteros.
-    red_p_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01),
-                        loss="sparse_categorical_crossentropy", metrics=["accuracy"])
-    red_p_keras.summary()
+    red_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01),
+                      loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+    red_keras.summary()
     ```
     :::
     :::
@@ -725,13 +725,13 @@ a.  Entrenar el modelo con el conjunto de ejemplos de entrenamiento y predecir l
             return torch.softmax(red(torch.tensor(X)), dim=1).numpy()
 
     # Evaluamos la red sin entrenar.
-    evaluar_pinguinos(proba_pinguinos(red_p, X_test), Y_test)
+    evaluar_pinguinos(proba_pinguinos(red, X_test), Y_test)
     ```
 
     ## Keras 3
 
     ```{python}
-    evaluar_pinguinos(red_p_keras.predict(X_test, verbose=0), Y_test)
+    evaluar_pinguinos(red_keras.predict(X_test, verbose=0), Y_test)
     ```
     :::
 
@@ -768,17 +768,17 @@ a.  Entrenar el modelo durante 100 épocas y evaluar de nuevo la precisión del 
         return historial
 
     # Entrenamos 100 épocas con lotes de 10 ejemplos.
-    perdidas_p = entrenar_modulo(red_p, torch.tensor(X_entr), torch.tensor(Y_entr), epocas=100,
-                                 funcion_perdida=nn.CrossEntropyLoss(), optimizador=optimizador_p, tam_lote=10)
-    evaluar_pinguinos(proba_pinguinos(red_p, X_test), Y_test)
+    perdidas = entrenar_modulo(red, torch.tensor(X_entr), torch.tensor(Y_entr), epocas=100,
+                               funcion_perdida=nn.CrossEntropyLoss(), optimizador=optimizador, tam_lote=10)
+    evaluar_pinguinos(proba_pinguinos(red, X_test), Y_test)
     ```
 
     ## Keras 3
 
     ```{python}
     # Entrenamos 100 épocas con lotes de 10 ejemplos.
-    red_p_keras.fit(X_entr, Y_entr, epochs=100, batch_size=10, verbose=0)
-    evaluar_pinguinos(red_p_keras.predict(X_test, verbose=0), Y_test)
+    red_keras.fit(X_entr, Y_entr, epochs=100, batch_size=10, verbose=0)
+    evaluar_pinguinos(red_keras.predict(X_test, verbose=0), Y_test)
     ```
     :::
 
@@ -797,14 +797,14 @@ a.  Estandarizar las variables de entrada y volver a entrenar el modelo una sola
 
     ```{python}
     # Estandarizamos con la media y la desviación típica del conjunto de entrenamiento.
-    media_p, desv_p = X_entr.mean(axis=0), X_entr.std(axis=0)
-    Z_entr, Z_test = (X_entr - media_p) / desv_p, (X_test - media_p) / desv_p
+    media, desv = X_entr.mean(axis=0), X_entr.std(axis=0)
+    Z_entr, Z_test = (X_entr - media) / desv, (X_test - media) / desv
     torch.manual_seed(123)
     # Creamos una red nueva y la entrenamos una sola época con los datos estandarizados.
-    red_p = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
-    entrenar_modulo(red_p, torch.tensor(Z_entr), torch.tensor(Y_entr), epocas=1, funcion_perdida=nn.CrossEntropyLoss(),
-                    optimizador=torch.optim.Adam(red_p.parameters(), lr=0.01), tam_lote=10)
-    evaluar_pinguinos(proba_pinguinos(red_p, Z_test), Y_test)
+    red = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
+    entrenar_modulo(red, torch.tensor(Z_entr), torch.tensor(Y_entr), epocas=1, funcion_perdida=nn.CrossEntropyLoss(),
+                    optimizador=torch.optim.Adam(red.parameters(), lr=0.01), tam_lote=10)
+    evaluar_pinguinos(proba_pinguinos(red, Z_test), Y_test)
     ```
 
     ## Keras 3
@@ -812,14 +812,14 @@ a.  Estandarizar las variables de entrada y volver a entrenar el modelo una sola
     ```{python}
     keras.utils.set_random_seed(123)
     # Creamos una red nueva y la entrenamos una sola época con los datos estandarizados.
-    red_p_keras = keras.Sequential([
+    red_keras = keras.Sequential([
         keras.Input(shape=(3,)),
         keras.layers.Dense(6, activation="relu"),
         keras.layers.Dense(3, activation="softmax")])
-    red_p_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01),
-                        loss="sparse_categorical_crossentropy", metrics=["accuracy"])
-    red_p_keras.fit(Z_entr, Y_entr, epochs=1, batch_size=10, verbose=0)
-    evaluar_pinguinos(red_p_keras.predict(Z_test, verbose=0), Y_test)
+    red_keras.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01),
+                      loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+    red_keras.fit(Z_entr, Y_entr, epochs=1, batch_size=10, verbose=0)
+    evaluar_pinguinos(red_keras.predict(Z_test, verbose=0), Y_test)
     ```
     :::
 

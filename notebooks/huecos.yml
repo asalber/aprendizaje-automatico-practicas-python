@@ -517,10 +517,10 @@
       Y = df["Especie"].cat.codes.to_numpy().astype("int64")
     instrucciones: Obtener los códigos numéricos de la especie (cat.codes) como enteros de 64 bits.
   - codigo: |
-      red_p = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
+      red = nn.Sequential(nn.Linear(3, 6), nn.ReLU(), nn.Linear(6, 3))
     instrucciones: Crear con nn.Sequential una capa lineal de 3 a 6 neuronas, la activación ReLU y una capa lineal de 6 a 3 neuronas.
   - codigo: |
-      optimizador_p = torch.optim.Adam(red_p.parameters(), lr=0.01)
+      optimizador = torch.optim.Adam(red.parameters(), lr=0.01)
     instrucciones: Crear un optimizador Adam para los parámetros de la red con tasa de aprendizaje 0.01.
   - codigo: |
       keras.layers.Dense(6, activation="relu"),
@@ -546,7 +546,7 @@
       optimizador.step()                                     # actualización de los pesos
     instrucciones: Actualizar los pesos con el optimizador.
   - codigo: |
-      Z_entr, Z_test = (X_entr - media_p) / desv_p, (X_test - media_p) / desv_p
+      Z_entr, Z_test = (X_entr - media) / desv, (X_test - media) / desv
     instrucciones: Estandarizar los conjuntos de entrenamiento y de test con la media y la desviación típica del de entrenamiento.
   - codigo: |
       Y = (df["Diagnostico"] == "M").astype(int).to_numpy()
@@ -656,8 +656,8 @@
       optimizador.step()
     instrucciones: Actualizar los pesos con el optimizador.
   - codigo: |
-      historial = rnn_keras.fit(X, Y, epochs=200, batch_size=len(X), verbose=0)
-    instrucciones: Entrenar el modelo de Keras durante 200 épocas usando todas las secuencias en cada lote.
+      historial = rnn_keras.fit(X, Y, epochs=500, batch_size=len(X), verbose=0)
+    instrucciones: Entrenar el modelo de Keras durante 500 épocas usando todas las secuencias en cada lote.
   - codigo: |
       serie = ((df["precio"] - media) / desv).to_numpy(dtype=np.float32)
     instrucciones: Normalizar los precios y convertirlos a un array de tipo float32.
@@ -680,18 +680,18 @@
       keras.layers.SimpleRNN(64),      # activación tanh; devuelve solo el último estado
     instrucciones: Capa SimpleRNN con un estado oculto de tamaño 64.
   - codigo: |
-      perdida = coste_ecm(red_stock(X_entr_t), Y_entr_t)
+      perdida = coste_ecm(red_stock(X_entr), Y_entr)
     instrucciones: Calcular el error cuadrático medio de la red en el conjunto de entrenamiento.
   - codigo: |
-      costes_test.append(coste_ecm(red_stock(X_test_t), Y_test_t).item())
+      costes_test.append(coste_ecm(red_stock(X_test), Y_test).item())
     hueco: |
       costes_test.append(___)
     instrucciones: Calcular el error cuadrático medio en el conjunto de test (con item() para obtener un número).
   - codigo: |
-      pred_torch = red_stock(X_test_t).numpy().ravel() * desv + media
+      pred_torch = red_stock(X_test).numpy().ravel() * desv + media
     instrucciones: Predecir el conjunto de test y deshacer la normalización.
   - codigo: |
-      ingenuo = X_test[:, -1, 0] * desv + media
+      ingenuo = X_test[:, -1, 0].numpy() * desv + media
     instrucciones: El modelo ingenuo predice el último precio de cada secuencia (sin normalizar).
   - codigo: |
       datos["r"] = np.log(datos["spx"]).diff()
@@ -726,7 +726,7 @@
       estados, _ = self.recurrente(self.dropout(X))
     instrucciones: Aplicar el dropout a las entradas y pasarlas por la capa recurrente.
   - codigo: |
-      perdida = coste(red(X_entr_t[lote]), Y_entr_t[lote])
+      perdida = coste(red(X_entr[lote]), Y_entr[lote])
     instrucciones: Calcular el error cuadrático medio de la red en el lote.
   - codigo: |
       if costes_val[-1] < mejor:
